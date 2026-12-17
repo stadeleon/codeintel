@@ -243,13 +243,13 @@ rebuilding the configuration by hand; `bin/project-import.sh` merges it into the
 
 ```sh
 # exporting machine (reads the overlay; GET requests to the rules service, agent key only)
-bin/project-export.sh demo --out /tmp/demo.tgz [--no-rules] [--with-results]
+bin/project-export.sh demo --out /tmp/demo.tgz [--no-rules] [--with-results] [--with-catalogue]
 
 # importing machine: look first, then import
 bin/project-import.sh demo.tgz --repo-path ~/src/demo --dry-run
 bin/project-import.sh demo.tgz --repo-path ~/src/demo [--take-shared] [--catalogue-path ~/src/dev-rules]
-# then the commands it prints: services up, reindex, docs, rules, links, mcp; and, once the rules service knows the
-# project and has the catalogue commit named in the archive:
+# then the commands it prints: services up, reindex, docs, rules, services/rules/import-catalogue.sh, links, mcp; and,
+# once the rules service knows the project and has the catalogue commit named in the archive:
 bin/project-import.sh demo.tgz --rules-only [--settings]
 ```
 
@@ -260,6 +260,7 @@ bin/project-import.sh demo.tgz --rules-only [--settings]
 | installation-wide files it relies on: guards, Semgrep rules and fixtures, `codeintel.mk`, `rules/rules.yaml` (+ files it names), the common agent layer | added when absent; when yours differ they are **kept** unless `--take-shared` |
 | its lines of `docs/libraries.txt` | missing `name version` lines appended |
 | rules settings, exceptions, stack decisions (`--with-results`: latest findings, for reference) | sent with the owner session: the owner key only in a mode-600 header file; equal ones are skipped; settings that discovery set are skipped unless `--settings` |
+| `--with-catalogue`: a `git bundle` of the rules catalogue (`rules.yaml` `catalogue.path`), its branch at the commit the settings are pinned to (without rules data: its HEAD); every blob, commit and path of that history is scanned | with `--catalogue-path <dir>` (absent or empty) cloned there, no remote; a checkout that already has the commit is left alone |
 | `manifest.json`: format, core and overlay commits, catalogue commit, checksums, what is excluded and why | checked on import (format, checksums, no unsafe paths) |
 
 Never exported: the worklog (a personal time log), secrets (`secrets.env`, `services/*/secrets/`, `.env` values), graph,

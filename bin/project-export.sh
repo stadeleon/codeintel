@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Export ONE project of the private overlay as a tarball a colleague imports with bin/project-import.sh.
 #
-#   bin/project-export.sh <project> [--out <file.tgz>] [--no-rules] [--with-results]
+#   bin/project-export.sh <project> [--out <file.tgz>] [--no-rules] [--with-results] [--with-catalogue]
 #
 # Inside (see bin/project_transfer.py for the layout): the registry entry as a standalone YAML document, the project's own
 # overlay files (agent layer, rules mapping and runner, runtime readers), the installation-wide files it relies on (guards,
@@ -9,6 +9,10 @@
 # per-project data that is not derivable (settings, exceptions, stack decisions; --with-results adds the latest findings of
 # the registry branch) and manifest.json (versions, commits, what is included and what is excluded and why).
 # Host paths become placeholders __CODEINTEL_<NAME>__. The worklog is never exported.
+# --with-catalogue adds a `git bundle` of the rules catalogue repository (rules.yaml catalogue.path): one branch (the
+# catalogue's current branch name) at the commit the project's settings are pinned to (manifest catalogue.sha; with
+# --no-rules: the catalogue's HEAD), with all history it needs. Every blob and commit message in the bundle is scanned like the
+# other files; project-import.sh --catalogue-path restores it.
 #
 # The rules data is read with GET requests and the agent key only (RULES_URL, default http://rules.codeintel.localhost);
 # nothing is stopped, restarted or written in any service. --no-rules skips it (the manifest says so).
@@ -22,17 +26,18 @@ TRANSFER_NAME=project-export
 . "$O/bin/scan-lib.sh"
 . "$O/bin/transfer-lib.sh"
 
-project=""; out=""; rules=1; results=0
+project=""; out=""; rules=1; results=0; with_cat=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --out) out="${2:?--out needs a file}"; shift 2 ;;
     --no-rules) rules=0; shift ;;
     --with-results) results=1; shift ;;
+    --with-catalogue) with_cat=1; shift ;;
     -*) tdie "unknown argument $1" ;;
     *) [ -z "$project" ] || tdie "one project only"; project="$1"; shift ;;
   esac
 done
-[ -n "$project" ] || tdie "usage: project-export.sh <project> [--out <file.tgz>] [--no-rules] [--with-results]"
+[ -n "$project" ] || tdie "usage: project-export.sh <project> [--out <file.tgz>] [--no-rules] [--with-results] [--with-catalogue]"
 [[ "$project" =~ ^[a-z0-9][a-z0-9_-]*$ ]] || tdie "bad project key: $project"
 PRIV="$(realdir "$PRIV")"; O="$(realdir "$O")"
 [ -f "$PRIV/codeintel-projects.yaml" ] || tdie "no registry in $PRIV"
@@ -80,9 +85,35 @@ fi
 # ---- versions ------------------------------------------------------------------------------------------------------
 printf '{"core":%s,"overlay":%s}\n' "$(git_state "$O")" "$(git_state "$PRIV")" > "$work/meta.json"
 
+# ---- the rules catalogue as a git bundle (--with-catalogue) -------------------------------------------------------------
+cat_arg=()
+if [ "$with_cat" = 1 ]; then
+  cat_path="$(pyrun catalogue-path --priv "$PRIV")" || tdie "--with-catalogue: no catalogue.path in $PRIV/rules/rules.yaml" 1
+  [ -e "$cat_path/.git" ] || tdie "--with-catalogue: $cat_path is not a git checkout" 1
+  cat_path="$(realdir "$cat_path")"
+  csha=""
+  [ "$rules" = 0 ] || csha="$(pyrun jget "$work/raw/settings.json" catalogue.sha || true)"
+  [ -n "$csha" ] || csha="$(gitc "$cat_path" rev-parse HEAD)"
+  gitc "$cat_path" cat-file -e "$csha^{commit}" 2>/dev/null || tdie "--with-catalogue: commit $csha is not in $cat_path" 1
+  cbr="$(gitc "$cat_path" symbolic-ref --short -q HEAD || echo main)"
+  GIT_RO=("$cat_path"); GIT_RW=("$work")
+  gitx clone -q --bare --no-local "$cat_path" "$work/cat.git"
+  gitx -C "$work/cat.git" update-ref "refs/heads/$cbr" "$csha"
+  gitx -C "$work/cat.git" bundle create -q "$work/catalogue.bundle" "$cbr"
+  # what the bundle carries, as text for the scan: every blob, every commit (author, committer, message), every path
+  gitx -C "$work/cat.git" rev-list --objects "$cbr" > "$work/cat-objects"
+  mkdir -p "$work/catalogue-scan"
+  cut -s -d' ' -f2- "$work/cat-objects" > "$work/catalogue-scan/_paths.txt"
+  cut -d' ' -f1 "$work/cat-objects" | gitx -C "$work/cat.git" cat-file --batch > "$work/cat-batch"
+  n="$(pyrun dump-objects --batch "$work/cat-batch" --out "$work/catalogue-scan")" || tdie "--with-catalogue: unreadable objects" 1
+  rm -f "$work/cat-batch"
+  tsay "catalogue bundle: $cbr at $csha (${n%%$'\t'*} blobs, ${n#*$'\t'} commits)"
+  cat_arg=(--catalogue-bundle "$work/catalogue.bundle" --catalogue-sha "$csha" --catalogue-branch "$cbr")
+fi
+
 # ---- stage, scan, pack ---------------------------------------------------------------------------------------------
 pyrun export --core "$O" --priv "$PRIV" --project "$project" --stage "$work/stage" --meta "$work/meta.json" \
-  --home "$HOME" "${raw_arg[@]+"${raw_arg[@]}"}" || tdie "staging refused" 1
+  --home "$HOME" "${raw_arg[@]+"${raw_arg[@]}"}" "${cat_arg[@]+"${cat_arg[@]}"}" || tdie "staging refused" 1
 
 pats="$work/patterns"; vals="$work/values"
 scan_builtin_patterns > "$pats"
@@ -100,7 +131,13 @@ fi
 scan_named_secret_values "$vals" "${envs[@]+"${envs[@]}"}"
 tsay "scanning $(find "$work/stage" -type f | wc -l | tr -d ' ') staged files (secret values from secrets.env, services/*/secrets/* and ${#envs[@]} .env file(s) of the project)"
 scan_tree "$work/stage" "$pats" "$vals"
-[ "$SCAN_HITS" -eq 0 ] || tdie "REFUSED — $SCAN_HITS secret hit(s) in the staged files; nothing written" 1
+hits=$SCAN_HITS
+if [ "$with_cat" = 1 ]; then
+  tsay "scanning the catalogue bundle: $(find "$work/catalogue-scan" -type f | wc -l | tr -d ' ') files (blobs, commits, paths of its history)"
+  scan_tree "$work/catalogue-scan" "$pats" "$vals"
+  hits=$((hits + SCAN_HITS))
+fi
+[ "$hits" -eq 0 ] || tdie "REFUSED — $hits secret hit(s); nothing written" 1
 rm -f "$vals"
 
 res="$(pyrun pack --stage "$work/stage" --out "$out")"

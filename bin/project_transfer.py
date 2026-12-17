@@ -10,6 +10,8 @@ directories it is given; it never talks to the network: the shell scripts fetch 
     project_transfer.py rules-plan --stage S --catalogue J --target J --out D [--discovery J] [--settings]
     project_transfer.py jget    FILE KEY[.KEY…]           (prints a scalar of a JSON file; exit 1 when absent)
     project_transfer.py info    --priv P --project K      (prints: branch<TAB>repo_path)
+    project_transfer.py catalogue-path --priv P          (prints catalogue.path of rules/rules.yaml; exit 1 when absent)
+    project_transfer.py dump-objects --batch F --out D   (blobs and commits of a `git cat-file --batch` stream, for the scan)
 
 Exit codes: 0 done, 1 refused (the reason is printed), 2 usage or a broken input.
 
@@ -20,6 +22,7 @@ Layout of the archive (everything under one top directory ``codeintel-export/``)
     shared/<overlay path>         installation-wide files this project relies on (guards, Semgrep, codeintel.mk, rules.yaml…)
     shared/docs/libraries.txt     only the catalogue lines of the libraries the project names
     rules/settings.json, rules/overrides.json, rules/stack-decisions.json, [rules/results.json]
+    [catalogue/catalogue.bundle]  (--with-catalogue) `git bundle` of the rules catalogue, one branch at the manifest commit
 
 Host paths of the exporting machine are replaced by placeholders ``__CODEINTEL_<NAME>__`` (valid in YAML, inert in shell):
 REPO_PATH, CORE_DIR, PRIVATE_DIR, CATALOGUE_PATH, HOME. The importer substitutes its own values.
@@ -308,8 +311,16 @@ def cmd_export(a) -> None:
     rules_info = {"included": False}
     if a.rules_raw:
         rules_info = export_rules(Path(a.rules_raw), root, manifest_files)
-    leftovers = sorted({m["path"] for m in manifest_files
-                        if re.search(r"/(Users|home)/[^/\s]+/", (root / m["path"]).read_text(encoding="utf-8", errors="ignore"))})
+    catalogue_info = None
+    if a.catalogue_bundle:
+        data = Path(a.catalogue_bundle).read_bytes()
+        (root / "catalogue").mkdir(parents=True, exist_ok=True)
+        (root / "catalogue/catalogue.bundle").write_bytes(data)
+        manifest_files.append({"path": "catalogue/catalogue.bundle", "kind": "catalogue", "source": "git bundle",
+                               "sha256": sha256(data), "bytes": len(data), "mode": "644"})
+        catalogue_info = {"sha": a.catalogue_sha, "branch": a.catalogue_branch, "bundle": "catalogue/catalogue.bundle"}
+    leftovers = sorted({m["path"] for m in manifest_files if m["kind"] != "catalogue" and
+                        re.search(r"/(Users|home)/[^/\s]+/", (root / m["path"]).read_text(encoding="utf-8", errors="ignore"))})
     manifest = {
         "format": FORMAT, "project": key, "title": entry.get("title"),
         "created_at": dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat(),
@@ -318,6 +329,7 @@ def cmd_export(a) -> None:
                      "services": [s.get("name") for s in (entry.get("graph") or {}).get("services") or []],
                      "docs_libraries": libs},
         "rules": rules_info,
+        "catalogue": catalogue_info,
         "placeholders": {n: f"{PH.format(n)}" for n in PLACEHOLDERS if values.get(n)},
         "other_home_paths": leftovers,
         "files": sorted(manifest_files, key=lambda m: m["path"]),
@@ -327,7 +339,8 @@ def cmd_export(a) -> None:
     print(f"staged {len(manifest_files)} files of project {key}"
           f" (project {sum(m['kind'] == 'project' for m in manifest_files)},"
           f" shared {sum(m['kind'] in ('shared', 'libraries') for m in manifest_files)},"
-          f" rules {sum(m['kind'] == 'rules' for m in manifest_files)})")
+          f" rules {sum(m['kind'] == 'rules' for m in manifest_files)},"
+          f" catalogue bundle {sum(m['kind'] == 'catalogue' for m in manifest_files)})")
     if leftovers:
         print("note: other home-directory paths remain in: " + ", ".join(leftovers))
 
@@ -471,7 +484,7 @@ def cmd_plan(a) -> None:
     refused = []
     for f in manifest["files"]:
         arc, kind = f["path"], f["kind"]
-        if kind in ("registry", "rules", "libraries"):
+        if kind in ("registry", "rules", "libraries", "catalogue"):
             continue
         rel = f["source"]
         new = resolved(arc, rel)
@@ -644,6 +657,41 @@ def cmd_info(a) -> None:
     print(f"{e.get('branch', '')}\t{e.get('repo_path', '')}")
 
 
+def cmd_catalogue_path(a) -> None:
+    p = Path(a.priv) / "rules/rules.yaml"
+    cfg = yaml.safe_load(p.read_text(encoding="utf-8")) if p.is_file() else None
+    path = ((cfg or {}).get("catalogue") or {}).get("path")
+    if not path:
+        die(f"no catalogue.path in {p}", 1)
+    print(path)
+
+
+def cmd_dump_objects(a) -> None:
+    """Write every blob (as <sha>) and all commit objects (one file) of a `git cat-file --batch` stream into ``--out``, so
+    that the text scan sees the content and history a binary bundle would carry."""
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    blobs = commits = 0
+    with open(a.batch, "rb") as f, open(out / "_commits.txt", "wb") as cf:
+        while True:
+            header = f.readline()
+            if not header:
+                break
+            parts = header.split()
+            if len(parts) == 2 and parts[1] == b"missing":
+                raise Refused(f"object {parts[0].decode()} is missing")
+            sha, kind, size = parts[0].decode(), parts[1], int(parts[2])
+            body = f.read(size)
+            f.read(1)   # the newline after the content
+            if kind == b"blob":
+                (out / sha).write_bytes(body)
+                blobs += 1
+            elif kind == b"commit":
+                cf.write(body + b"\n")
+                commits += 1
+    print(f"{blobs}\t{commits}")
+
+
 def main(argv: list[str]) -> None:
     ap = argparse.ArgumentParser(prog="project_transfer.py")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -652,6 +700,9 @@ def main(argv: list[str]) -> None:
         p.add_argument(k, required=True)
     p.add_argument("--rules-raw")
     p.add_argument("--meta")
+    p.add_argument("--catalogue-bundle")
+    p.add_argument("--catalogue-sha")
+    p.add_argument("--catalogue-branch")
     p.add_argument("--home")
     p = sub.add_parser("pack")
     p.add_argument("--stage", required=True)
@@ -675,13 +726,19 @@ def main(argv: list[str]) -> None:
     p = sub.add_parser("jget")
     p.add_argument("file")
     p.add_argument("key")
+    p = sub.add_parser("catalogue-path")
+    p.add_argument("--priv", required=True)
+    p = sub.add_parser("dump-objects")
+    p.add_argument("--batch", required=True)
+    p.add_argument("--out", required=True)
     p = sub.add_parser("info")
     p.add_argument("--priv", required=True)
     p.add_argument("--project", required=True)
     a = ap.parse_args(argv)
     try:
         {"export": cmd_export, "pack": cmd_pack, "unpack": cmd_unpack, "plan": cmd_plan, "rules-plan": cmd_rules_plan,
-         "jget": cmd_jget, "info": cmd_info}[a.cmd](a)
+         "jget": cmd_jget, "info": cmd_info, "catalogue-path": cmd_catalogue_path,
+         "dump-objects": cmd_dump_objects}[a.cmd](a)
     except Refused as e:
         die(f"REFUSED: {e}", 1)
 

@@ -49,3 +49,16 @@ agent_header() { # agent_header <file>
   : > "$1"; chmod 600 "$1"
   printf 'X-Codeintel-Token: %s\n' "$CODEINTEL_PROXY_TOKEN" > "$1"
 }
+
+GIT_RO=(); GIT_RW=()   # directories gitx may read / write (mounted at the same path)
+gitx() { # gitx <git arguments…> — git with the GIT_RO / GIT_RW mounts (for clone, bundle, cat-file --batch)
+  if [ -n "${CODEINTEL_GIT:-}" ]; then
+    # shellcheck disable=SC2086
+    $CODEINTEL_GIT -c safe.directory='*' "$@"; return
+  fi
+  local m=() d seen=" "
+  for d in "${GIT_RW[@]+"${GIT_RW[@]}"}"; do case "$seen" in *" $d "*) ;; *) m+=(-v "$d:$d"); seen="$seen$d ";; esac; done
+  for d in "${GIT_RO[@]+"${GIT_RO[@]}"}"; do case "$seen" in *" $d "*) ;; *) m+=(-v "$d:$d:ro"); seen="$seen$d ";; esac; done
+  docker run --rm -i --network none --user "$(id -u):$(id -g)" -e HOME=/tmp "${m[@]}" "$TRANSFER_GIT_IMAGE" \
+    -c safe.directory='*' "$@"
+}

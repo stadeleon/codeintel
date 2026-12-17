@@ -4,6 +4,11 @@
   replaced by ``__CODEINTEL_<NAME>__``, the rules settings and exceptions read with GET, and a manifest; never the worklog, notes,
   other projects or any key. A token shape, a value of secrets.env or a secret-named value of the project's .env in a staged
   file refuses the export and writes nothing; the output names counts and files, never the value.
+* --with-catalogue: a `git bundle` of the catalogue at the commit the settings are pinned to (not its HEAD); a secret anywhere
+  in the history it carries refuses the export; import --catalogue-path restores it (no remote), leaves a checkout that has the
+  commit alone and refuses any other non-empty directory.
+* services/rules/import-catalogue.sh reads rules.yaml from the private overlay (never the core's services/rules/), refuses a
+  dirty catalogue, and imports the catalogue's HEAD.
 * import: --dry-run writes nothing and shows the diff; the registry entry is merged and validated; an existing key is refused
   without --force; a runtime-readers file of another project is not overwritten; unresolved placeholders refuse; the rules data
   goes through the owner session (the owner key only in a mode-600 header file: never argv, never output); a second run sends
@@ -28,7 +33,7 @@ from pathlib import Path
 import uvicorn
 import yaml
 
-from support import OWNER_TOKEN, TOKEN
+from support import OWNER_TOKEN, TOKEN, git
 from world import World
 
 OVERLAY = Path("/overlay")   # the core under test (read only)
@@ -88,6 +93,8 @@ class TransferCase(unittest.TestCase):
         self.core = self.tmp / "core"
         shutil.copytree(OVERLAY / "bin", self.core / "bin")
         (self.core / "services/graph/server").mkdir(parents=True)
+        (self.core / "services/rules").mkdir(parents=True)
+        shutil.copy(OVERLAY / "services/rules/import-catalogue.sh", self.core / "services/rules/import-catalogue.sh")
         shutil.copy(OVERLAY / "services/graph/server/projects.py", self.core / "services/graph/server/projects.py")
         (self.core / "secrets.env").write_text(f"CODEINTEL_PROXY_TOKEN={TOKEN}\nCODEINTEL_OWNER_TOKEN={OWNER_TOKEN}\n")
         os.chmod(self.core / "secrets.env", 0o600)
@@ -405,6 +412,121 @@ class ImportTest(TransferCase):
         self.assertIn("unsafe", r.stderr)
         self.assertEqual(tree_digest(dst), before)
         self.assertFalse((self.tmp / "escape.txt").exists())
+
+
+class CatalogueTest(TransferCase):
+    def setUp(self):
+        super().setUp()
+        self.cat = self.tmp / "dev-rules"
+        shutil.copytree(self.a.env.catalogue_dir, self.cat, symlinks=True)
+        self.pinned = self.a.env.catalogue_sha
+        self.ahead = self.commit({"later.md": "a later commit the settings are not pinned to\n"}, "later")
+        (self.src / "rules/rules.yaml").write_text(f"catalogue:\n  path: {self.cat}   # host path\n")
+
+    def commit(self, files, message):
+        for rel, body in files.items():
+            if body is None:
+                (self.cat / rel).unlink()
+            else:
+                (self.cat / rel).write_text(body)
+        git(self.cat, "add", "-A")
+        git(self.cat, "commit", "-q", "-m", message)
+        return git(self.cat, "rev-parse", "HEAD")
+
+    def test_the_bundle_is_pinned_to_the_settings_commit_and_restores_without_a_remote(self):
+        r, tgz = self.export("--with-catalogue")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        files = self.members(tgz)
+        m = json.loads(files["manifest.json"])
+        self.assertEqual(m["catalogue"]["sha"], self.pinned)
+        self.assertNotEqual(self.pinned, self.ahead)
+        self.assertIn("catalogue/catalogue.bundle", files)
+        self.assertIn("scanning the catalogue bundle", r.stdout)
+        dst = self.fresh_overlay()
+        target = self.tmp / "colleague" / "dev-rules"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        imp = lambda *a: self.run_sh("project-import.sh", str(tgz), "--repo-path", str(self.repo), "--no-rules",
+                                     "--catalogue-path", str(target), *a, priv=dst)
+        dry = imp("--dry-run")
+        self.assertEqual(dry.returncode, 0, dry.stdout + dry.stderr)
+        self.assertIn("would restore", dry.stdout)
+        self.assertFalse(target.exists())
+        done = imp()
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual(git(target, "rev-parse", "HEAD"), self.pinned)
+        self.assertEqual(git(target, "remote"), "")
+        self.assertEqual(git(target, "status", "--porcelain"), "")
+        self.assertFalse((target / "later.md").exists())
+        again = imp("--force")
+        self.assertEqual(again.returncode, 0, again.stdout + again.stderr)
+        self.assertIn("already has", again.stdout)
+
+    def test_a_non_empty_foreign_directory_is_refused(self):
+        r, tgz = self.export("--with-catalogue", "--no-rules")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(json.loads(self.members(tgz)["manifest.json"])["catalogue"]["sha"], self.ahead)  # no settings: HEAD
+        target = self.tmp / "busy"
+        target.mkdir()
+        (target / "mine.txt").write_text("keep\n")
+        dst = self.fresh_overlay()
+        r = self.run_sh("project-import.sh", str(tgz), "--repo-path", str(self.repo), "--no-rules", "--catalogue-path",
+                        str(target), priv=dst)
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertEqual(sorted(p.name for p in target.iterdir()), ["mine.txt"])
+
+    def test_a_secret_anywhere_in_the_catalogue_history_refuses_the_export(self):
+        self.commit({"leak.md": f"token {GH}\n"}, "oops")
+        self.commit({"leak.md": None}, "remove the token")   # gone from the tree, still in the history
+        r, tgz = self.export("--with-catalogue", "--no-rules")
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertFalse(tgz.exists())
+        self.assertNotIn(GH, r.stdout + r.stderr)
+        self.commit({"note.md": f"{OWNER_TOKEN}\n"}, "value of secrets.env")
+        r, tgz = self.export("--with-catalogue", "--no-rules", name="v.tgz")
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assert_no_keys(r.stdout, r.stderr)
+
+
+class ImportCatalogueScriptTest(TransferCase):
+    """services/rules/import-catalogue.sh against instance B: rules.yaml comes from the private overlay."""
+
+    def setUp(self):
+        super().setUp()
+        self.cat = Path(self.b.env.catalogue_dir)   # the instance reads this very checkout (its /catalogue)
+        (self.src / "rules/rules.yaml").write_text(f"catalogue:\n  path: {self.cat}\n")
+        # a decoy where the script used to look: it must not be read
+        (self.core / "services/rules/rules.yaml").write_text("catalogue:\n  path: /nonexistent/decoy\n")
+
+    def run_ic(self, **env):
+        return self.run_sh("../services/rules/import-catalogue.sh", url=URL_B, **env)
+
+    def versions(self):
+        return [v["sha"] for v in self.b.client.get("/api/catalogue", headers=self.b.H).json()["versions"]]
+
+    def test_it_reads_rules_yaml_from_the_overlay_and_imports_head(self):
+        (self.cat / "extra.md").write_text("a new commit of the catalogue\n")
+        git(self.cat, "add", "-A")
+        git(self.cat, "commit", "-q", "-m", "extra")
+        head = git(self.cat, "rev-parse", "HEAD")
+        self.assertNotIn(head, self.versions())
+        r = self.run_ic()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn(head, self.versions())
+        self.assertNotIn("decoy", r.stdout + r.stderr)
+        self.assert_no_keys(r.stdout, r.stderr)
+
+    def test_a_dirty_catalogue_or_a_missing_rules_yaml_is_refused(self):
+        (self.cat / "uncommitted.md").write_text("x\n")
+        self.addCleanup(lambda: (self.cat / "uncommitted.md").unlink(missing_ok=True))
+        before = self.versions()
+        r = self.run_ic()
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("uncommitted.md", r.stderr)
+        self.assertEqual(self.versions(), before)
+        (self.src / "rules/rules.yaml").unlink()
+        r = self.run_ic()
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn(str(self.src / "rules/rules.yaml"), r.stderr)
 
 
 if __name__ == "__main__":

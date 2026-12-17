@@ -17,6 +17,9 @@
 #    output; the session is closed at the end. Settings that discovery set at export time are skipped unless --settings
 #    (this installation's discovery derives them). When the service does not know the project yet (it reads the registry
 #    when it starts), the step is deferred: start the services, then run again with --rules-only.
+# 1b. Rules catalogue: when the archive carries a catalogue bundle (export --with-catalogue) and --catalogue-path names an
+#    absent or empty directory, the catalogue is cloned there from the bundle (its branch, checked out at the manifest commit,
+#    no remote). A checkout that already has that commit is left alone; any other non-empty directory is refused.
 # Nothing is stopped or restarted. Exit 0 = done (or deferred), 1 = refused, 2 = usage or setup error.
 set -euo pipefail
 O="${CODEINTEL_DIR:-$(cd "$(dirname "$0")/.." && pwd)}"; export CODEINTEL_DIR="$O"
@@ -49,7 +52,11 @@ if [ "$overlay" = 1 ]; then
   [ -e "$repo/.git" ] || tsay "warning: $repo has no .git — the graph and rules services mount <repo>/.git"
   repo="$(realdir "$repo")"
 fi
-[ -z "$catalogue" ] || { [ -d "$catalogue" ] || tdie "--catalogue-path $catalogue does not exist"; catalogue="$(realdir "$catalogue")"; }
+if [ -n "$catalogue" ]; then   # may not exist yet: the archive's catalogue bundle is restored there
+  case "$catalogue" in /*) ;; *) tdie "--catalogue-path must be absolute" ;; esac
+  [ -d "$(dirname "$catalogue")" ] || tdie "--catalogue-path: no directory $(dirname "$catalogue")"
+  catalogue="$(realdir "$(dirname "$catalogue")")/$(basename "$catalogue")"
+fi
 [ -d "$PRIV" ] || { [ "$dry" = 0 ] && mkdir -p "$PRIV"; } || tdie "no overlay directory $PRIV"
 PRIV="$(realdir "$PRIV")"; O="$(realdir "$O")"
 tgz="$(realdir "$(dirname "$tgz")")/$(basename "$tgz")"
@@ -72,6 +79,33 @@ if [ "$overlay" = 1 ]; then
     PY_RO+=("$PRIV"); pyrun "${args[@]}" || tdie "the overlay import was refused (nothing written)" 1
   else
     PY_RW+=("$PRIV"); pyrun "${args[@]}" --apply || tdie "the overlay import was refused (nothing written)" 1
+  fi
+fi
+
+# ---- 1b. rules catalogue from the bundle (after the overlay: a refused overlay writes nothing) ------------------
+cat_sha="$(pyrun jget "$work/stage/codeintel-export/manifest.json" catalogue.sha 2>/dev/null || true)"
+if [ -n "$cat_sha" ]; then
+  cbr="$(pyrun jget "$work/stage/codeintel-export/manifest.json" catalogue.branch)"
+  bundle="$work/stage/codeintel-export/catalogue/catalogue.bundle"
+  GIT_RO=("$work")
+  if [ -z "$catalogue" ]; then
+    tsay "catalogue: the archive carries $cbr at $cat_sha — pass --catalogue-path <dir> to restore it"
+  elif [ -e "$catalogue/.git" ]; then
+    GIT_RO+=("$catalogue")
+    gitx -C "$catalogue" cat-file -e "$cat_sha^{commit}" 2>/dev/null \
+      || tdie "catalogue: $catalogue is a checkout without commit $cat_sha — fetch it from the bundle yourself (nothing changed)" 1
+    tsay "catalogue: $catalogue already has $cat_sha"
+  elif [ -e "$catalogue" ] && [ -n "$(ls -A "$catalogue")" ]; then
+    tdie "catalogue: $catalogue exists, is not empty and not a git checkout — refusing to write into it" 1
+  elif [ "$dry" = 1 ]; then
+    tsay "catalogue: would restore $cbr at $cat_sha into $catalogue"
+  else
+    parent="$(dirname "$catalogue")"; GIT_RW=("$parent")
+    gitx clone -q -b "$cbr" "$bundle" "$catalogue"
+    gitx -C "$catalogue" remote remove origin
+    head="$(gitx -C "$catalogue" rev-parse HEAD)"
+    [ "$head" = "$cat_sha" ] || tdie "catalogue: restored HEAD $head is not $cat_sha" 1
+    tsay "catalogue: restored $cbr at $cat_sha into $catalogue"
   fi
 fi
 
@@ -159,7 +193,7 @@ Next, on this machine (from $O):
   services/serena/up.sh                               # the Serena mirror of the new checkout
   services/docs/index.sh                              # library docs and $project-docs
   services/rules/up.sh                                # the rules service learns the new project (registry, mappings)
-  services/rules/import-catalogue.sh                  # if the catalogue commit named in the archive is not imported yet
+  services/rules/import-catalogue.sh                  # imports the catalogue's HEAD (rules.yaml catalogue.path) if not yet
   bin/project-import.sh $(basename "$tgz") --rules-only   # settings, exceptions, stack decisions (if deferred above)
   ./install.sh links                                  # AGENTS.local.md / CLAUDE.local.md in the checkout
   MCP_PROJECTS="${repo:-<checkout>}" ./install.sh mcp   # MCP servers for that checkout
