@@ -2,7 +2,7 @@
 # Import a project exported by bin/project-export.sh into THIS installation's private overlay and rules service.
 #
 #   bin/project-import.sh <file.tgz> --repo-path <checkout> [--catalogue-path <dir>] [--dry-run] [--force]
-#                         [--take-shared] [--no-rules | --rules-only] [--settings]
+#                         [--take-shared] [--drop-example] [--no-rules | --rules-only] [--settings]
 #
 # 1. Overlay ($CODEINTEL_PRIVATE_DIR): the registry entry is merged into codeintel-projects.yaml (validated with the graph
 #    service's registry checker before anything is written); the project's own files are added; installation-wide files are
@@ -10,7 +10,10 @@
 #    __CODEINTEL_<NAME>__ become this machine's paths (REPO_PATH from --repo-path, CATALOGUE_PATH from --catalogue-path or
 #    your rules.yaml). An existing project key is refused unless --force (then its entry and its own files are replaced).
 #    --take-shared overwrites installation-wide files that differ (an overlay fresh from examples/ differs in all of them).
-#    --dry-run prints the plan and the diffs and writes nothing.
+#    --drop-example removes the example project(s) of <core>/examples/private still untouched in the overlay (an overlay
+#    copied from examples/ has `demo`, whose repo does not exist): its registry entry (and `default:`), its unchanged
+#    files (projects/<k>/, rules/mappings/<k>.yaml, rules/runners/<k>.sh) and its unchanged work log entry. Without it the
+#    plan names such a project. --dry-run prints the plan and the diffs and writes nothing.
 # 2. Rules service (RULES_URL, default http://rules.codeintel.localhost): settings, exceptions and stack decisions through
 #    the owner-authorised path — the owner key (secrets.env) goes ONLY in a mode-600 header file to /api/owner-ticket, the
 #    one-time ticket in a mode-600 body file to /api/owner-login, the session cookie in a mode-600 jar; never argv, never
@@ -27,7 +30,7 @@ TRANSFER_NAME=project-import
 . "$O/bin/lib.sh"
 . "$O/bin/transfer-lib.sh"
 
-tgz=""; repo=""; catalogue=""; dry=0; force=0; take=0; rules=1; overlay=1; settings_flag=()
+tgz=""; repo=""; catalogue=""; dry=0; force=0; take=0; drop=0; rules=1; overlay=1; settings_flag=()
 while [ $# -gt 0 ]; do
   case "$1" in
     --repo-path) repo="${2:?--repo-path needs a directory}"; shift 2 ;;
@@ -35,6 +38,7 @@ while [ $# -gt 0 ]; do
     --dry-run) dry=1; shift ;;
     --force) force=1; shift ;;
     --take-shared) take=1; shift ;;
+    --drop-example) drop=1; shift ;;
     --no-rules) rules=0; shift ;;
     --rules-only) overlay=0; shift ;;
     --settings) settings_flag=(--settings); shift ;;
@@ -42,7 +46,7 @@ while [ $# -gt 0 ]; do
     *) [ -z "$tgz" ] || tdie "one archive only"; tgz="$1"; shift ;;
   esac
 done
-usage="usage: project-import.sh <file.tgz> --repo-path <checkout> [--catalogue-path <dir>] [--dry-run] [--force] [--take-shared] [--no-rules|--rules-only] [--settings]"
+usage="usage: project-import.sh <file.tgz> --repo-path <checkout> [--catalogue-path <dir>] [--dry-run] [--force] [--take-shared] [--drop-example] [--no-rules|--rules-only] [--settings]"
 [ -n "$tgz" ] && [ -f "$tgz" ] || tdie "$usage"
 [ "$overlay" = 1 ] || [ "$rules" = 1 ] || tdie "--no-rules and --rules-only exclude each other"
 if [ "$overlay" = 1 ]; then
@@ -75,6 +79,7 @@ if [ "$overlay" = 1 ]; then
   [ -z "$catalogue" ] || args+=(--catalogue-path "$catalogue")
   [ "$force" = 0 ] || args+=(--force)
   [ "$take" = 0 ] || args+=(--take-shared)
+  [ "$drop" = 0 ] || args+=(--drop-example)
   if [ "$dry" = 1 ]; then
     PY_RO+=("$PRIV"); pyrun "${args[@]}" || tdie "the overlay import was refused (nothing written)" 1
   else
@@ -114,71 +119,76 @@ rules_state="skipped (--no-rules)"
 if [ "$rules" = 1 ] && [ ! -f "$work/stage/codeintel-export/rules/settings.json" ]; then
   rules_state="not in the archive (exported with --no-rules)"
 elif [ "$rules" = 1 ]; then
-  load_secrets
-  [ -n "${CODEINTEL_PROXY_TOKEN:-}" ] || tdie "no CODEINTEL_PROXY_TOKEN in secrets.env — ./install.sh proxy first"
-  url="${RULES_URL:-http://rules.codeintel.localhost}"
-  hdr="$work/hdr"; agent_header "$hdr"
-  get() { local c; c="$(curl -s -o "$2" -w '%{http_code}' --max-time 60 -H @"$hdr" "$url$1" || true)"; echo "${c:-000}"; }
-  code="$(get "/api/projects/$project/settings" "$work/target.json")"
-  case "$code" in
-    200) ;;
-    401|403) tdie "the rules service refused the agent key (HTTP $code) — is RULES_URL the service this secrets.env belongs to?" 1 ;;
-    404) rules_state="DEFERRED: the rules service does not know $project yet (it reads the registry when it starts): services/rules/up.sh, then --rules-only" ;;
-    *) rules_state="DEFERRED: the rules service is not reachable at $url (HTTP $code): start it, then --rules-only" ;;
-  esac
-  if [ "$code" = 200 ]; then
-    get /api/catalogue "$work/catalogue.json" >/dev/null
-    disc=()   # the latest discovery holds the current stack decisions: equal ones are not sent again
-    if [ "$(get "/api/projects/$project/discoveries?limit=1" "$work/discoveries.json")" = 200 ] \
-       && did="$(pyrun jget "$work/discoveries.json" discoveries.0.id)" \
-       && [ "$(get "/api/projects/$project/discoveries/$did" "$work/discovery.json")" = 200 ]; then
-      disc=(--discovery "$work/discovery.json")
+  # a fresh install imports before ./install.sh proxy: then the rules step waits (--rules-only later); --rules-only is strict
+  [ ! -f "$SECRETS" ] || load_secrets
+  if [ -z "${CODEINTEL_PROXY_TOKEN:-}" ]; then
+    [ "$overlay" = 1 ] || tdie "no CODEINTEL_PROXY_TOKEN in $SECRETS — ./install.sh proxy first" 1
+    rules_state="DEFERRED: no proxy token yet (./install.sh proxy), then --rules-only"
+  else
+    url="${RULES_URL:-http://rules.codeintel.localhost}"
+    hdr="$work/hdr"; agent_header "$hdr"
+    get() { local c; c="$(curl -s -o "$2" -w '%{http_code}' --max-time 60 -H @"$hdr" "$url$1" || true)"; echo "${c:-000}"; }
+    code="$(get "/api/projects/$project/settings" "$work/target.json")"
+    case "$code" in
+      200) ;;
+      401|403) tdie "the rules service refused the agent key (HTTP $code) — is RULES_URL the service this secrets.env belongs to?" 1 ;;
+      404) rules_state="DEFERRED: the rules service does not know $project yet (it reads the registry when it starts): services/rules/up.sh, then --rules-only" ;;
+      *) rules_state="DEFERRED: the rules service is not reachable at $url (HTTP $code): start it, then --rules-only" ;;
+    esac
+    if [ "$code" = 200 ]; then
+      get /api/catalogue "$work/catalogue.json" >/dev/null
+      disc=()   # the latest discovery holds the current stack decisions: equal ones are not sent again
+      if [ "$(get "/api/projects/$project/discoveries?limit=1" "$work/discoveries.json")" = 200 ] \
+         && did="$(pyrun jget "$work/discoveries.json" discoveries.0.id)" \
+         && [ "$(get "/api/projects/$project/discoveries/$did" "$work/discovery.json")" = 200 ]; then
+        disc=(--discovery "$work/discovery.json")
+      fi
+      tsay "rules service plan:"
+      pyrun rules-plan --stage "$work/stage" --catalogue "$work/catalogue.json" --target "$work/target.json" \
+        --out "$work/rules" "${disc[@]+"${disc[@]}"}" "${settings_flag[@]+"${settings_flag[@]}"}" | sed 's/^/  /'
+      todo="$(find "$work/rules" -name '*.json' 2>/dev/null | wc -l | tr -d ' ')"
+      if [ "$dry" = 1 ]; then
+        rules_state="dry run: $todo request(s) would be sent"
+      elif [ "$todo" = 0 ]; then
+        rules_state="nothing to change"
+      else
+        [ -n "${CODEINTEL_OWNER_TOKEN:-}" ] || tdie "no CODEINTEL_OWNER_TOKEN in secrets.env — services/rules/up.sh generates it" 1
+        ohdr="$work/ohdr"; : > "$ohdr"; chmod 600 "$ohdr"
+        printf 'Authorization: Bearer %s\n' "$CODEINTEL_OWNER_TOKEN" > "$ohdr"
+        code="$(curl -s -o "$work/ticket.json" -w '%{http_code}' --max-time 20 -X POST -H @"$ohdr" "$url/api/owner-ticket" || true)"
+        rm -f "$ohdr"
+        [ "$code" = 200 ] || tdie "the rules service gave no owner ticket (HTTP ${code:-000}) — does secrets.env hold the key it was started with?" 1
+        ticket="$(pyrun jget "$work/ticket.json" ticket)" || tdie "no ticket in the answer" 1
+        body="$work/login.json"; : > "$body"; chmod 600 "$body"; printf '{"ticket":"%s"}' "$ticket" > "$body"; unset ticket
+        jar="$work/jar"; : > "$jar"; chmod 600 "$jar"
+        code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -c "$jar" -H @"$hdr" -H 'Content-Type: application/json' \
+          --data @"$body" "$url/api/owner-login" || true)"
+        rm -f "$body" "$work/ticket.json"
+        [ "$code" = 200 ] || tdie "owner login failed (HTTP ${code:-000})" 1
+        send() { # send <method> <path> <body file> → HTTP code; the answer goes to $work/answer
+          local c; c="$(curl -s -o "$work/answer" -w '%{http_code}' --max-time 60 -X "$1" -b "$jar" -H @"$hdr" \
+            -H 'Content-Type: application/json' --data @"$3" "$url$2" || true)"; echo "${c:-000}"; }
+        ok=0; failed=0
+        report() { # report <what> <code>
+          if [ "$2" = 200 ]; then ok=$((ok + 1)); tsay "  $1: ok"
+          else failed=$((failed + 1)); tsay "  $1: HTTP $2 $(head -c 300 "$work/answer" 2>/dev/null | tr '\n' ' ')"; fi; }
+        [ ! -f "$work/rules/settings.json" ] || report "settings" "$(send PUT "/api/projects/$project/settings" "$work/rules/settings.json")"
+        for f in "$work"/rules/override-*.json; do
+          [ -f "$f" ] || continue
+          report "exception $(basename "$f" .json)" "$(send POST "/api/projects/$project/overrides" "$f")"
+        done
+        for f in "$work"/rules/decision-*.json; do
+          [ -f "$f" ] || continue
+          report "stack decision $(cat "${f%.json}.path")" "$(send POST "/api/projects/$project/stack/$(cat "${f%.json}.path")/decision" "$f")"
+        done
+        curl -s -o /dev/null --max-time 20 -X POST -b "$jar" -H @"$hdr" "$url/api/owner-logout" || true
+        rm -f "$jar"
+        rules_state="sent: $ok ok, $failed failed"
+        [ "$failed" = 0 ] || { tsay "rules service: $rules_state"; exit 1; }
+      fi
     fi
-    tsay "rules service plan:"
-    pyrun rules-plan --stage "$work/stage" --catalogue "$work/catalogue.json" --target "$work/target.json" \
-      --out "$work/rules" "${disc[@]+"${disc[@]}"}" "${settings_flag[@]+"${settings_flag[@]}"}" | sed 's/^/  /'
-    todo="$(find "$work/rules" -name '*.json' 2>/dev/null | wc -l | tr -d ' ')"
-    if [ "$dry" = 1 ]; then
-      rules_state="dry run: $todo request(s) would be sent"
-    elif [ "$todo" = 0 ]; then
-      rules_state="nothing to change"
-    else
-      [ -n "${CODEINTEL_OWNER_TOKEN:-}" ] || tdie "no CODEINTEL_OWNER_TOKEN in secrets.env — services/rules/up.sh generates it" 1
-      ohdr="$work/ohdr"; : > "$ohdr"; chmod 600 "$ohdr"
-      printf 'Authorization: Bearer %s\n' "$CODEINTEL_OWNER_TOKEN" > "$ohdr"
-      code="$(curl -s -o "$work/ticket.json" -w '%{http_code}' --max-time 20 -X POST -H @"$ohdr" "$url/api/owner-ticket" || true)"
-      rm -f "$ohdr"
-      [ "$code" = 200 ] || tdie "the rules service gave no owner ticket (HTTP ${code:-000}) — does secrets.env hold the key it was started with?" 1
-      ticket="$(pyrun jget "$work/ticket.json" ticket)" || tdie "no ticket in the answer" 1
-      body="$work/login.json"; : > "$body"; chmod 600 "$body"; printf '{"ticket":"%s"}' "$ticket" > "$body"; unset ticket
-      jar="$work/jar"; : > "$jar"; chmod 600 "$jar"
-      code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -c "$jar" -H @"$hdr" -H 'Content-Type: application/json' \
-        --data @"$body" "$url/api/owner-login" || true)"
-      rm -f "$body" "$work/ticket.json"
-      [ "$code" = 200 ] || tdie "owner login failed (HTTP ${code:-000})" 1
-      send() { # send <method> <path> <body file> → HTTP code; the answer goes to $work/answer
-        local c; c="$(curl -s -o "$work/answer" -w '%{http_code}' --max-time 60 -X "$1" -b "$jar" -H @"$hdr" \
-          -H 'Content-Type: application/json' --data @"$3" "$url$2" || true)"; echo "${c:-000}"; }
-      ok=0; failed=0
-      report() { # report <what> <code>
-        if [ "$2" = 200 ]; then ok=$((ok + 1)); tsay "  $1: ok"
-        else failed=$((failed + 1)); tsay "  $1: HTTP $2 $(head -c 300 "$work/answer" 2>/dev/null | tr '\n' ' ')"; fi; }
-      [ ! -f "$work/rules/settings.json" ] || report "settings" "$(send PUT "/api/projects/$project/settings" "$work/rules/settings.json")"
-      for f in "$work"/rules/override-*.json; do
-        [ -f "$f" ] || continue
-        report "exception $(basename "$f" .json)" "$(send POST "/api/projects/$project/overrides" "$f")"
-      done
-      for f in "$work"/rules/decision-*.json; do
-        [ -f "$f" ] || continue
-        report "stack decision $(cat "${f%.json}.path")" "$(send POST "/api/projects/$project/stack/$(cat "${f%.json}.path")/decision" "$f")"
-      done
-      curl -s -o /dev/null --max-time 20 -X POST -b "$jar" -H @"$hdr" "$url/api/owner-logout" || true
-      rm -f "$jar"
-      rules_state="sent: $ok ok, $failed failed"
-      [ "$failed" = 0 ] || { tsay "rules service: $rules_state"; exit 1; }
-    fi
+    rm -f "$hdr"
   fi
-  rm -f "$hdr"
 fi
 tsay "rules service: $rules_state"
 

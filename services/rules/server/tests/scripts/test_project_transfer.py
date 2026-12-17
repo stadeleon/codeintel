@@ -9,6 +9,9 @@
   commit alone and refuses any other non-empty directory.
 * services/rules/import-catalogue.sh reads rules.yaml from the private overlay (never the core's services/rules/), refuses a
   dirty catalogue, and imports the catalogue's HEAD.
+* bin/projects.sh check fails when a registry repo_path is not a git checkout on this host.
+* --drop-example removes the untouched example project of examples/private (registry entry and `default:`, its unchanged
+  files, its unchanged work log entry); without it the plan names it; a changed example entry or file is left alone.
 * import: --dry-run writes nothing and shows the diff; the registry entry is merged and validated; an existing key is refused
   without --force; a runtime-readers file of another project is not overwritten; unresolved placeholders refuse; the rules data
   goes through the owner session (the owner key only in a mode-600 header file: never argv, never output); a second run sends
@@ -95,6 +98,7 @@ class TransferCase(unittest.TestCase):
         (self.core / "services/graph/server").mkdir(parents=True)
         (self.core / "services/rules").mkdir(parents=True)
         shutil.copy(OVERLAY / "services/rules/import-catalogue.sh", self.core / "services/rules/import-catalogue.sh")
+        shutil.copytree(OVERLAY / "examples", self.core / "examples")
         shutil.copy(OVERLAY / "services/graph/server/projects.py", self.core / "services/graph/server/projects.py")
         (self.core / "secrets.env").write_text(f"CODEINTEL_PROXY_TOKEN={TOKEN}\nCODEINTEL_OWNER_TOKEN={OWNER_TOKEN}\n")
         os.chmod(self.core / "secrets.env", 0o600)
@@ -398,6 +402,24 @@ class ImportTest(TransferCase):
         self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
         self.assertIn("refused the agent key", r.stderr)
 
+    def test_a_fresh_install_without_a_proxy_token_imports_the_overlay_and_defers_the_rules(self):
+        # the normal order on a new machine: import first, ./install.sh proxy later; --rules-only stays strict
+        for case, secrets in (("no secrets.env", None), ("no token in it", "CONTEXT7_API_KEY=\n")):
+            with self.subTest(case=case):
+                if secrets is None:
+                    (self.core / "secrets.env").unlink(missing_ok=True)
+                else:
+                    (self.core / "secrets.env").write_text(secrets)
+                dst = self.fresh_overlay()
+                r = self.imp(dst)
+                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+                self.assertIn("sample", yaml.safe_load((dst / "codeintel-projects.yaml").read_text())["projects"])
+                self.assertIn("DEFERRED: no proxy token yet (./install.sh proxy), then --rules-only", r.stdout)
+                self.assertIn("services/graph/reindex.sh --project sample", r.stdout)
+                strict = self.run_sh("project-import.sh", str(self.tgz), "--rules-only", priv=dst, url=URL_B)
+                self.assertNotEqual(strict.returncode, 0, strict.stdout + strict.stderr)
+                self.assertIn("CODEINTEL_PROXY_TOKEN", strict.stderr)
+
     def test_an_unsafe_archive_member_is_refused(self):
         bad = self.out / "bad.tgz"
         with tarfile.open(bad, "w:gz") as t:
@@ -527,6 +549,95 @@ class ImportCatalogueScriptTest(TransferCase):
         r = self.run_ic()
         self.assertNotEqual(r.returncode, 0)
         self.assertIn(str(self.src / "rules/rules.yaml"), r.stderr)
+
+
+class ExampleOverlayTest(TransferCase):
+    """A colleague's overlay copied from examples/private still holds the example project `demo`."""
+
+    def setUp(self):
+        super().setUp()
+        r, self.tgz = self.export("--no-rules")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.target_repo = self.tmp / "colleague" / "sample"
+        self.target_repo.mkdir(parents=True)
+        git(self.target_repo, "init", "-q")
+        self.dst = self.tmp / "examples-copy"
+        shutil.copytree(self.core / "examples/private", self.dst)
+
+    def imp(self, *args):
+        return self.run_sh("project-import.sh", str(self.tgz), "--repo-path", str(self.target_repo), "--no-rules", *args,
+                           priv=self.dst)
+
+    def check(self):
+        return self.run_sh("projects.sh", "check", priv=self.dst)
+
+    def test_projects_check_fails_on_a_repo_path_that_is_not_a_checkout(self):
+        r = self.check()
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn("projects.demo.repo_path: /home/dev/src/demo-app does not exist on this host", r.stderr)
+        self.assertIn("--drop-example", r.stderr)
+        reg = self.dst / "codeintel-projects.yaml"
+        plain = self.tmp / "no-git"
+        plain.mkdir()
+        reg.write_text(reg.read_text().replace("/home/dev/src/demo-app", str(plain)))
+        r = self.check()
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn("is not a git checkout (no .git)", r.stderr)
+        git(plain, "init", "-q")
+        r = self.check()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("demo:", r.stdout)
+
+    def test_without_the_flag_the_example_is_named_and_kept(self):
+        r = self.imp()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("example project demo (repo /home/dev/src/demo-app) is still in the registry", r.stdout)
+        self.assertIn("demo", yaml.safe_load((self.dst / "codeintel-projects.yaml").read_text())["projects"])
+        self.assertTrue((self.dst / "projects/demo/AGENTS.local.md").is_file())
+
+    def test_drop_example_dry_run_shows_the_removal_and_writes_nothing(self):
+        before = tree_digest(self.dst)
+        r = self.imp("--drop-example", "--dry-run")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(tree_digest(self.dst), before)
+        self.assertIn("delete      projects/demo/AGENTS.local.md", r.stdout)
+        self.assertIn("delete      rules/mappings/demo.yaml", r.stdout)
+        self.assertIn("-  demo:", r.stdout)                           # the registry diff removes the entry
+        self.assertIn("+++ b/worklog/projects.yaml", r.stdout)
+        self.assertIn("-default: demo", r.stdout)
+
+    def test_drop_example_removes_the_untouched_example_and_check_passes(self):
+        r = self.imp("--drop-example")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        reg = yaml.safe_load((self.dst / "codeintel-projects.yaml").read_text())
+        self.assertEqual(list(reg["projects"]), ["sample"])
+        self.assertFalse((self.dst / "projects/demo").exists())
+        self.assertFalse((self.dst / "rules/mappings/demo.yaml").exists())
+        wl = yaml.safe_load((self.dst / "worklog/projects.yaml").read_text())
+        self.assertNotIn("demo", wl["projects"])
+        self.assertIn("notes", wl["projects"])                      # the other example work log stays
+        self.assertNotIn("default", wl)
+        self.assertIn("# worklog projects", (self.dst / "worklog/projects.yaml").read_text())   # comments kept
+        r = self.check()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_a_changed_example_file_or_entry_is_left_alone(self):
+        (self.dst / "projects/demo/AGENTS.local.md").write_text("my own notes\n")
+        r = self.imp("--drop-example")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual((self.dst / "projects/demo/AGENTS.local.md").read_text(), "my own notes\n")
+        self.assertFalse((self.dst / "rules/mappings/demo.yaml").exists())
+        self.assertNotIn("demo", yaml.safe_load((self.dst / "codeintel-projects.yaml").read_text())["projects"])
+        # an example entry somebody edited is not an untouched example
+        dst2 = self.tmp / "edited"
+        shutil.copytree(self.core / "examples/private", dst2)
+        reg = dst2 / "codeintel-projects.yaml"
+        reg.write_text(reg.read_text().replace("branch: main", "branch: dev"))
+        r = self.run_sh("project-import.sh", str(self.tgz), "--repo-path", str(self.target_repo), "--no-rules",
+                        "--drop-example", priv=dst2)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("demo", yaml.safe_load(reg.read_text())["projects"])
+        self.assertIn("was changed: left alone", r.stdout)
 
 
 if __name__ == "__main__":

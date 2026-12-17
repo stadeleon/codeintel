@@ -145,6 +145,9 @@ order of magnitude for yours, not a guarantee.
    ~/codeintel/bin/projects.sh check
    ```
 
+   `check` validates the registry and requires every `repo_path` to be a git checkout on this host; the example
+   project `demo` of `examples/private` (repo `/home/dev/src/demo-app`) fails it until you replace or remove it.
+
 5. **Proxy**: make sure `dev-proxy` runs (`docker ps`), or `cp -R examples/dev-proxy ~/Projects/dev-proxy`
    and `docker compose up -d` there. Set `CODEINTEL_DEV_PROXY_DIR` if its directory is not
    `~/Projects/dev-proxy`.
@@ -247,11 +250,20 @@ bin/project-export.sh demo --out /tmp/demo.tgz [--no-rules] [--with-results] [--
 
 # importing machine: look first, then import
 bin/project-import.sh demo.tgz --repo-path ~/src/demo --dry-run
-bin/project-import.sh demo.tgz --repo-path ~/src/demo [--take-shared] [--catalogue-path ~/src/dev-rules]
+bin/project-import.sh demo.tgz --repo-path ~/src/demo [--take-shared] [--drop-example] [--catalogue-path ~/src/dev-rules]
 # then the commands it prints: services up, reindex, docs, rules, services/rules/import-catalogue.sh, links, mcp; and,
 # once the rules service knows the project and has the catalogue commit named in the archive:
 bin/project-import.sh demo.tgz --rules-only [--settings]
 ```
+
+On a fresh install the import normally runs before `./install.sh proxy`: without a proxy token (or without
+`secrets.env`) the overlay and catalogue are imported, the rules step is reported as `DEFERRED` and the exit code is 0;
+`--rules-only` then needs the token and fails without it.
+
+An overlay copied from `examples/private` still holds the example project: `--drop-example` removes every example
+project whose registry entry is still exactly the example's (entry, `default:`, its unchanged files under
+`projects/<k>/`, `rules/mappings/`, `rules/runners/`, and its unchanged work log entry); without the flag the plan
+names it, and a changed entry or file is left alone.
 
 | in the archive | how it is imported |
 |---|---|

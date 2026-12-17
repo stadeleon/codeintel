@@ -526,6 +526,24 @@ def cmd_plan(a) -> None:
                             f"{len(add)} library line(s)"))
         else:
             actions.append(("same", "docs/libraries.txt", None, 0o644, "all library lines present"))
+    # example projects of <core>/examples/private still untouched in this overlay (copied from the examples)
+    drops, notes = example_leftovers(core, priv, key, reg_text)
+    deletes = []
+    if drops and a.drop_example:
+        for k, info in drops.items():
+            reg_text = drop_entry(reg_text, k)
+            for rel, same in info["files"]:
+                if same:
+                    deletes.append(("delete", rel, None, 0, f"example project {k}"))
+                else:
+                    deletes.append(("keep", rel, None, 0, f"file of example project {k} changed by you: not removed"))
+            if info["worklog"] is not None:
+                actions.append(("replace", "worklog/projects.yaml", info["worklog"].encode("utf-8"), 0o644,
+                                f"example project {k} removed from the work log"))
+    elif drops:
+        for k, info in drops.items():
+            notes.append(f"example project {k} (repo {info['repo_path']}) is still in the registry, untouched: "
+                         "--drop-example removes it")
     # the registry
     merged = merge_registry(reg_text, key, fragment, replace=a.force)
     projects = load_projects_module(core)
@@ -534,16 +552,22 @@ def cmd_plan(a) -> None:
     except (ValueError, yaml.YAMLError) as e:
         raise Refused(f"the merged registry is not valid: {e}")
     actions.insert(0, ("replace" if existing is not None else "add-project", "codeintel-projects.yaml", merged.encode("utf-8"),
-                       0o644, f"project {key}"))
+                       0o644, f"project {key}" + (f"; example project(s) {', '.join(drops)} removed"
+                                                   if drops and a.drop_example else "")))
+    actions.extend(deletes)
     to_write = [x for x in actions if x[0] in ("add", "replace", "append", "add-project")]
     needed_missing = sorted({n for x in to_write for n in missing_of.get(x[1], ())})
     # report
     print(f"import of project {key} into {priv}{' (dry run)' if not a.apply else ''}")
     for verb, rel, new, _mode, note in actions:
         print(f"  {verb:<11} {rel}{('  — ' + note) if note else ''}")
+    for n in notes:
+        print(f"  note        {n}")
     if not a.apply:
         for verb, rel, new, _mode, _note in actions:
-            if verb in ("replace", "append", "add-project", "keep", "conflict"):
+            if verb == "delete":
+                print(f"--- a/{rel}\n+++ /dev/null  (removed)")
+            elif verb in ("replace", "append", "add-project", "keep", "conflict") and new is not None:
                 old = (priv / rel).read_text(encoding="utf-8", errors="replace") if (priv / rel).is_file() else ""
                 d = _diff(old, new.decode("utf-8", errors="replace"), rel)
                 if d:
@@ -564,8 +588,60 @@ def cmd_plan(a) -> None:
             tmp.write_bytes(new)
             os.chmod(tmp, mode)
             os.replace(tmp, target)
-        print(f"written: {len(to_write)} file(s); unchanged: {sum(x[0] == 'same' for x in actions)};"
+        for verb, rel, *_ in actions:
+            if verb == "delete":
+                (priv / rel).unlink()
+                d = (priv / rel).parent
+                while d != priv and d.is_dir() and not any(d.iterdir()):
+                    d.rmdir()
+                    d = d.parent
+        print(f"removed: {sum(x[0] == 'delete' for x in actions)} file(s); "
+              f"written: {len(to_write)} file(s); unchanged: {sum(x[0] == 'same' for x in actions)};"
               f" kept yours: {sum(x[0] == 'keep' for x in actions)}")
+
+
+def drop_entry(text: str, key: str) -> str:
+    """``text`` without project ``key``'s block under ``projects:`` and without ``default: key``."""
+    lines = text.splitlines()
+    span = entry_span(lines, key)
+    if span is not None:
+        lines = lines[:span[0]] + lines[span[1]:]
+    lines = [l for l in lines if not re.match(r"^default:\s*['\"]?" + re.escape(key) + r"['\"]?\s*(#.*)?$", l)]
+    return "\n".join(lines) + "\n"
+
+
+def example_leftovers(core: Path, priv: Path, key: str, reg_text: str) -> tuple[dict, list[str]]:
+    """Projects of <core>/examples/private whose registry entry in this overlay is still exactly the example's:
+    {name: {repo_path, files: [(overlay path, byte-equal to the example)], worklog: new worklog text or None}}."""
+    ex = core / "examples/private"
+    ex_reg = ex / "codeintel-projects.yaml"
+    if not ex_reg.is_file():
+        return {}, []
+    ex_projects = (yaml.safe_load(ex_reg.read_text(encoding="utf-8")) or {}).get("projects") or {}
+    mine = (yaml.safe_load(reg_text) or {}).get("projects") or {}
+    out: dict = {}
+    notes: list[str] = []
+    for k, entry in ex_projects.items():
+        if k == key or k not in mine:
+            continue
+        if mine[k] != entry:
+            notes.append(f"project {k} has the name of an example project but was changed: left alone")
+            continue
+        files = []
+        for rel in walk(ex, f"projects/{k}") + [r for r in (f"rules/mappings/{k}.yaml", f"rules/runners/{k}.sh")
+                                              if (ex / r).is_file()]:
+            if (priv / rel).is_file():
+                files.append((rel, (priv / rel).read_bytes() == (ex / rel).read_bytes()))
+        worklog = None
+        wl, ex_wl = priv / "worklog/projects.yaml", ex / "worklog/projects.yaml"
+        if wl.is_file() and ex_wl.is_file():
+            wl_text = wl.read_text(encoding="utf-8")
+            ex_entry = ((yaml.safe_load(ex_wl.read_text(encoding="utf-8")) or {}).get("projects") or {}).get(k)
+            my_entry = ((yaml.safe_load(wl_text) or {}).get("projects") or {}).get(k)
+            if ex_entry is not None and my_entry == ex_entry:
+                worklog = drop_entry(wl_text, k)
+        out[k] = {"repo_path": entry.get("repo_path"), "files": files, "worklog": worklog}
+    return out, notes
 
 
 # ---- rules plan ---------------------------------------------------------------------------------------------
@@ -717,6 +793,7 @@ def main(argv: list[str]) -> None:
     p.add_argument("--home")
     p.add_argument("--force", action="store_true")
     p.add_argument("--take-shared", action="store_true")
+    p.add_argument("--drop-example", action="store_true")
     p.add_argument("--apply", action="store_true")
     p = sub.add_parser("rules-plan")
     for k in ("--stage", "--catalogue", "--target", "--out"):
