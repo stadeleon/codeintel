@@ -236,6 +236,39 @@ submits runs only.
 | `MCP_PROJECTS`, `MCP_HOSTS`, `MCP_CONTEXT7` | all registry repos / all services / 1 | `install.sh mcp` scope |
 | `CODEINTEL_*` in `bin/reindex-if-changed.sh` | | watcher thresholds and test hooks |
 
+## Moving a project to another installation
+
+`bin/project-export.sh <project>` packs one project of the private overlay so a colleague can bring it up without
+rebuilding the configuration by hand; `bin/project-import.sh` merges it into theirs.
+
+```sh
+# exporting machine (reads the overlay; GET requests to the rules service, agent key only)
+bin/project-export.sh demo --out /tmp/demo.tgz [--no-rules] [--with-results]
+
+# importing machine: look first, then import
+bin/project-import.sh demo.tgz --repo-path ~/src/demo --dry-run
+bin/project-import.sh demo.tgz --repo-path ~/src/demo [--take-shared] [--catalogue-path ~/src/dev-rules]
+# then the commands it prints: services up, reindex, docs, rules, links, mcp; and, once the rules service knows the
+# project and has the catalogue commit named in the archive:
+bin/project-import.sh demo.tgz --rules-only [--settings]
+```
+
+| in the archive | how it is imported |
+|---|---|
+| the registry entry (comments kept), host paths as `__CODEINTEL_<NAME>__` | merged into `codeintel-projects.yaml` and validated; an existing key is refused unless `--force` |
+| the project's own files: `projects/<p>/`, `rules/mappings/<p>.yaml`, `rules/runners/<p>.sh`, its runtime readers | added; a runtime-readers file of another project is kept and the new one is installed as `<name>-<p>.json` |
+| installation-wide files it relies on: guards, Semgrep rules and fixtures, `codeintel.mk`, `rules/rules.yaml` (+ files it names), the common agent layer | added when absent; when yours differ they are **kept** unless `--take-shared` |
+| its lines of `docs/libraries.txt` | missing `name version` lines appended |
+| rules settings, exceptions, stack decisions (`--with-results`: latest findings, for reference) | sent with the owner session: the owner key only in a mode-600 header file; equal ones are skipped; settings that discovery set are skipped unless `--settings` |
+| `manifest.json`: format, core and overlay commits, catalogue commit, checksums, what is excluded and why | checked on import (format, checksums, no unsafe paths) |
+
+Never exported: the worklog (a personal time log), secrets (`secrets.env`, `services/*/secrets/`, `.env` values), graph,
+Serena and docs volumes (rebuilt from the repository), run history (re-measured by the project's runner), other projects,
+`notes/`, `tests/`, the publish denylist. Before the archive is written its contents are scanned with the same token
+shapes and secret values as `bin/publish-public.sh` (`bin/scan-lib.sh`), plus the values of secret-named variables in the
+project's `.env*` files; any hit refuses the export, and only counts are printed. Neither script stops or restarts a
+service. Tests: `services/rules/server/tests/scripts/test_project_transfer.py` (run by `services/rules/run-tests.sh`).
+
 ## Uninstall
 
 ```sh

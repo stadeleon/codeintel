@@ -25,6 +25,7 @@ DENY="${PUBLISH_DENYLIST:-$PRIV/publish-denylist.txt}"
 AUTHOR="${PUBLISH_AUTHOR:-stadeleon <stadeleon@users.noreply.github.com>}"
 GIT_IMAGE="alpine/git:v2.47.2"
 die() { echo "publish-public: $*" >&2; exit 2; }
+. "$O/bin/scan-lib.sh"
 g() { docker run --rm -i -v "$O:$O" -w "$O" \
   -e GIT_AUTHOR_NAME -e GIT_AUTHOR_EMAIL -e GIT_COMMITTER_NAME -e GIT_COMMITTER_EMAIL -e GIT_INDEX_FILE \
   "$GIT_IMAGE" -c safe.directory='*' "$@"; }
@@ -61,44 +62,16 @@ g archive --format=tar "$sha" | tar -x -C "$tree"
 # ---- patterns ------------------------------------------------------------------------------------------
 pats="$work/patterns"   # label<TAB>regex
 grep -vE '^[[:space:]]*(#|$)' "$DENY" | awk '{printf "%s\t%s\n", $0, $0}' > "$pats"
-# built in; written in pieces so that this file itself carries none of them
-k="PRIVA""TE KEY"
-printf '%s\t%s\n' "private key block" "BEGIN [A-Z ]*$k" \
-  "atlassian api token" "ATA""TT[A-Za-z0-9_=-]{10,}" \
-  "github token" "gh[pousr]""_[A-Za-z0-9]{20,}" \
-  "openai-style key" "(^|[^A-Za-z0-9])s""k-[A-Za-z0-9_-]{16,}" \
-  "slack token" "xox[bp]""-[A-Za-z0-9-]{8,}" >> "$pats"
+scan_builtin_patterns >> "$pats"   # bin/scan-lib.sh: token shapes (private keys, Atlassian, GitHub, OpenAI-style, Slack)
 
 # secret values (never printed): KEY=VALUE values and bare lines of the secret files, 8+ characters
-vals="$work/values"; : > "$vals"; chmod 600 "$vals"
-for f in "$O/secrets.env" "$O"/services/*/secrets/*; do
-  [ -f "$f" ] || continue
-  sed -E 's/^[[:space:]]*(export[[:space:]]+)?[A-Za-z_][A-Za-z0-9_]*=//; s/^["'"'"']//; s/["'"'"']$//' "$f" \
-    | awk 'length($0) >= 8' >> "$vals" || true
-done
-sort -u -o "$vals" "$vals"
+vals="$work/values"
+scan_secret_values "$vals" "$O/secrets.env" "$O"/services/*/secrets/*
 
 # ---- scan ----------------------------------------------------------------------------------------------
-total=0
-report() { printf '  %-28s %5d hit(s)%s\n' "$1" "$2" "${3:+  in: $3}"; }
 echo "publish-public: scanning $(cd "$tree" && find . -type f | wc -l | tr -d ' ') files of $sha"
-while IFS=$'\t' read -r label rx; do
-  files="$(grep -rlaiE -- "$rx" "$tree" 2>/dev/null | sed "s#^$tree/##" | sort || true)"
-  names="$(cd "$tree" && find . -print | sed 's#^\./##' | grep -iE -- "$rx" || true)"
-  n=0
-  [ -z "$files" ] || n=$(grep -raioE -- "$rx" "$tree" 2>/dev/null | wc -l | tr -d ' ')
-  [ -z "$names" ] || n=$((n + $(printf '%s\n' "$names" | wc -l | tr -d ' ')))
-  report "$label" "$n" "$(printf '%s %s' "$files" "$names" | tr '\n' ' ' | sed 's/ *$//')"
-  total=$((total + n))
-done < "$pats"
-if [ -s "$vals" ]; then
-  sfiles="$(grep -rlaF -f "$vals" "$tree" 2>/dev/null | sed "s#^$tree/##" | sort || true)"
-  sn=0; [ -z "$sfiles" ] || sn=$(printf '%s\n' "$sfiles" | wc -l | tr -d ' ')
-  report "secret values ($(wc -l < "$vals" | tr -d ' '))" "$sn" "$(printf '%s' "$sfiles" | tr '\n' ' ')"
-  total=$((total + sn))
-else
-  report "secret values (none found)" 0
-fi
+scan_tree "$tree" "$pats" "$vals"
+total=$SCAN_HITS
 # ---- history: every commit that would be published (check mode) ---------------------------------------
 if [ "$mode" = check ] && [ "$tree_only" = 0 ]; then
   for c in $(g rev-list "$sha" ${since:+"^$since"}); do
