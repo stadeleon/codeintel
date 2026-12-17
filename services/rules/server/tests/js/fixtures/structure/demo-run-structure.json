@@ -1,0 +1,30 @@
+{
+ "branch": "local",
+ "catalogue_version": 1,
+ "commit": "704609b1b15f147a4afc30549bae266652370cef",
+ "counts": {
+  "critical": 0,
+  "note": 0,
+  "outside_profile": 0,
+  "unmapped": 0,
+  "warning": 0
+ },
+ "dirty": false,
+ "findings": [],
+ "format": "canonical-json",
+ "has_raw": true,
+ "id": 1,
+ "mapping_hash": "4515b2731a033f543b5e934bdd9573d3db5902347ead1b5f2d477852e51424f3",
+ "project": "demo",
+ "reason": null,
+ "received_at": "2026-11-29T12:00:00+00:00",
+ "settings_hash": "06222bf8d56f12cdb79284cc085979d8ecae0eea4bbf3b13f5ad9e1512d35ca1",
+ "started_at": null,
+ "status": "ok",
+ "suite": "discovery-structure",
+ "tests_skipped": 0,
+ "tests_total": 3,
+ "tool": "discovery-structure",
+ "tool_version": "2",
+ "trigger": "agent"
+}

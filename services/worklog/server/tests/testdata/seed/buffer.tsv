@@ -1,0 +1,5 @@
+# Neutral seed fixture (synthetic): tickets	start (Europe/Warsaw)	end (Europe/Warsaw)	hours	description
+DEMO-84,DEMO-384,DEMO-390,DEMO-392,DEMO-393,DEMO-395,DEMO-399,DEMO-400,DEMO-403	2026-11-15T01:00	2026-11-15T04:00	3.0	Production release 2026-11-15: build, ship and checks.
+DEMO-410	2026-11-17T01:30	2026-11-17T02:15	1.0	Partner program: plan of the epic.
+DEMO-82,DEMO-422	2026-11-17T03:15	2026-11-17T05:15	2.0	Review of two changes.
+DEMO-423	2026-11-17T05:05	2026-11-17T05:50		Hours from the interval (no hours column).

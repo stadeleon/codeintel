@@ -1,0 +1,1 @@
+{"name": "docs", "transport": "http", "path": "/mcp", "container": "codeintel-docs", "alias": "docs", "port": 6280, "host": "docs.codeintel.localhost"}

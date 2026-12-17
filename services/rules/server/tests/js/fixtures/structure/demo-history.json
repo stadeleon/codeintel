@@ -1,0 +1,37 @@
+{
+ "discoveries": [
+  {
+   "branch": "local",
+   "catalogue_version": 1,
+   "commit": "704609b1b15f147a4afc30549bae266652370cef",
+   "duration_ms": 58,
+   "effect": "written",
+   "engine_version": "1",
+   "error": null,
+   "finished_at": "2026-11-29T12:00:00+00:00",
+   "id": 1,
+   "proposal": {
+    "approaches": [
+     "layered"
+    ],
+    "dims": {
+     "process": [
+      "agent-team",
+      "spec-driven"
+     ]
+    },
+    "facets": [
+     "code-intel",
+     "sensitive-data",
+     "worklog"
+    ],
+    "level": "standard",
+    "profile": "services-monorepo"
+   },
+   "proposal_hash": "c34360b84eb45436316a26e295f6be36e04259d5faff59b92b40f6d367e709ba",
+   "started_at": "2026-11-29T12:00:00+00:00",
+   "status": "ok",
+   "trigger": "catalogue"
+  }
+ ]
+}

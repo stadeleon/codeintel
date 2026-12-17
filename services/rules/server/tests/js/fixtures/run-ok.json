@@ -1,0 +1,51 @@
+{
+ "branch": "dev",
+ "catalogue_version": 1,
+ "commit": "6453f83de6de8b49f9e8484c0a4ca86cf663a591",
+ "counts": {
+  "critical": 1,
+  "note": 0,
+  "outside_profile": 0,
+  "unmapped": 0,
+  "warning": 0
+ },
+ "dirty": false,
+ "findings": [
+  {
+   "excepted_reason": null,
+   "excepted_source": null,
+   "fingerprint": "8638045223442137d736b1d71de5c7df881fb0f9f0b7cc391f119fc38c0cf217",
+   "id": 1,
+   "line": null,
+   "message": "boom",
+   "outside_profile": false,
+   "path": "m",
+   "raw_rule": "probe A",
+   "rule_id": "TEST-004",
+   "run_id": 2,
+   "severity": "critical",
+   "severity_source": "catalogue",
+   "symbol": null,
+   "test_id": "probe A",
+   "threshold": null,
+   "unit": null,
+   "value": null
+  }
+ ],
+ "format": "junit",
+ "has_raw": true,
+ "id": 2,
+ "mapping_hash": "3b7a41b54ca8ed9f2ae5847b714add45c801f11e1f902a03becd25e3d2ac37aa",
+ "project": "sample",
+ "reason": null,
+ "received_at": "2026-11-29T12:00:00+00:00",
+ "settings_hash": "02883aa62bb2eba07885737014b3d458a83f4c594922a2d459aa2c69c1372848",
+ "started_at": null,
+ "status": "ok",
+ "suite": "unit",
+ "tests_skipped": 0,
+ "tests_total": 7,
+ "tool": "vitest",
+ "tool_version": null,
+ "trigger": "agent"
+}

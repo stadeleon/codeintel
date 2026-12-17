@@ -1,0 +1,72 @@
+# Fixture: the mapping of the demo project (a services monorepo: api/ Python, gateway/ Go, frontend/ and worker/ TypeScript).
+# Same shape as a real mapping of such a project: which guards (import-linter, depguard, dependency-cruiser, Semgrep and its
+# selftest) check which catalogue rules. A pattern is a glob (only * and ?) against the FULL check name of the report, or
+# /a regular expression/. Checks the catalogue has no rule for are deliberately NOT mapped: they arrive as "unmapped" with
+# the tool's severity (unmapped: note).
+project: demo
+
+suites:
+  # import-linter (guards/py/importlinter.ini). Check name = the contract `name`.
+  # NOT mapped: the independence contract between routers (ARCH-003 is about the direction of layers).
+  py-architecture:
+    tool: import-linter
+    format: import-linter-text
+    path_prefix: api/               # the report has no places: a finding sits on the package api/
+    exceptions: {source: guards/py/importlinter.ini, format: importlinter-ignore, reason: "known exception 12.11.2026"}
+    unmapped: note
+    map:
+      "services не імпортують routers": [ARCH-003]
+      "models не знають про services і routers": [ARCH-003]
+      "schemas не імпортують routers*": [ARCH-003]
+
+  # golangci-lint + depguard (guards/go/golangci.yml): the deny lists are the layer direction of gateway/; SARIF gives
+  # ruleId = the linter name, the list is in the message text.
+  go-architecture:
+    tool: golangci-lint
+    format: sarif
+    path_prefix: gateway/           # SARIF paths are relative to go.mod
+    unmapped: note
+    map:
+      "depguard": [ARCH-003]
+
+  # dependency-cruiser (guards/ts/depcruise.cjs), frontend/ and worker/. Check name = the rule name.
+  # NOT mapped: no-circular and src-not-tests (no catalogue rule describes them).
+  # One raw report per package: two suites with the same map (YAML anchor), different path_prefix and exception files.
+  ts-frontend:
+    tool: dependency-cruiser
+    format: depcruise-json
+    path_prefix: frontend/
+    exceptions: {source: guards/ts/known-violations-frontend.json, format: depcruise-baseline, reason: "known exception 12.11.2026"}
+    unmapped: note
+    map: &ts-map
+      "lib-not-ui": [ARCH-003]
+      "hooks-not-pages": [ARCH-003]
+      "ui-primitives-pure": [ARCH-003]
+
+  ts-worker:
+    tool: dependency-cruiser
+    format: depcruise-json
+    path_prefix: worker/
+    exceptions: {source: guards/ts/known-violations-worker.json, format: depcruise-baseline, reason: "known exception 12.11.2026"}
+    unmapped: note
+    map: *ts-map
+
+  # Semgrep (semgrep/demo.yml); the runner runs ERROR, like the gate. ruleId in SARIF is "rules.<id>".
+  # NOT mapped (no catalogue rule): demo-alembic-revision-too-long, demo-alembic-fk-without-name,
+  # demo-no-join-large-tables, demo-get-lock-literal-name, demo-blocking-sleep-in-async, demo-blocking-http-in-async,
+  # demo-test-fixed-sleep, demo-go-test-fixed-sleep; WARNING hints demo-print-in-api and demo-route-without-response-model.
+  semgrep:
+    tool: semgrep
+    format: sarif
+    unmapped: note
+    map:
+      "*demo-floating-cdn-tag": [CONF-005]       # exact versions: a floating tag in a URL fetched at run time
+      "*demo-ui-raw-axios-import": [ARCH-003]    # UI does not bypass the lib/api layer
+
+  # bin/semgrep-selftest.sh: every rule catches its "ruleid:" fixture and leaves "ok:" alone. The report is canonical and
+  # carries the catalogue rule_id directly (GATE-007, TEST-010), so no patterns are needed.
+  semgrep-selftest:
+    tool: semgrep-selftest
+    format: canonical-json
+    unmapped: note
+    map: {}

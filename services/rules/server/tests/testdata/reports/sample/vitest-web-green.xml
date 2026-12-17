@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="72" failures="0" errors="0" time="6.115105705">
+    <testsuite name="build/page-policy.test.ts" timestamp="2026-11-29T22:36:53.141Z" hostname="832a5730530d" tests="25" failures="0" errors="0" skipped="0" time="0.011381923">
+        <testcase classname="build/page-policy.test.ts" name="the table of page policies is closed (SMP-36 R24) &gt; every web/*.html has a row in PAGE_POLICY and every row has a page: 10 pages" time="0.000995667">
+        </testcase>
+        <testcase classname="build/page-policy.test.ts" name="the table of page policies is closed (SMP-36 R24) &gt; a new page without a row, and a row without a page, are findings (deliberate cases)" time="0.000157625">
+        </testcase>
+        <testcase classname="build/page-policy.test.ts" name="the table of page policies is closed (SMP-36 R24) &gt; an inline script, an unlisted script and a commented-out script are told apart (the scanner is not empty)" time="0.000247375">
+        </testcase>
+        <testcase classname="build/page-policy.test.ts" name="admin.html &gt; has no inline script, no inline style, no style attribute and no event-handler attribute; its scripts are exactly those of its row" time="0.000257417">
+        </testcase>
+        <testcase classname="build/page-policy.test.ts" name="admin.html &gt; refers to nothing outside its own origin" time="0.000068583">
+        </testcase>
+        <testcase classname="build/page-policy.test.ts" name="channel.html &gt; has no inline script, no inline style, no style attribute and no event-handler attribute; its scripts are exactly those of its row" time="0.000124083">
+        </testcase>
+        <testcase classname="build/page-policy.test.ts" name="channel.html &gt; refers to nothing outside its own origin" time="0.000034917">
+        </testcase>
+        <testcase classname="build/page-policy.test.ts" name="control.html &gt; has no inline script, no inline style, no style attribute and no event-handler attribute; its scripts are exactly those of its row" time="0.000145458">
+        </testcase>
+        <testcase classname="build/page-policy.test.ts" name="control.html &gt; refers to nothing outside its own origin" time="0.000180084">
+        </testcase>
+        <testcase classname="build/page-policy.test.ts" name="frames.html &gt; has no inline script, no inline style, no style attribute and no event-handler attribute; its scripts are exactly those of its row" time="0.000108459">
+        </testcase>
+        <testcase classname="build/page-policy.test.ts" name="frames.html &gt; refers to nothing outside its own origin" time="0.000029958">
+        </testcase>
+        <testcase classname="build/page-policy.test.ts" name="generator.html &gt; has no inline script, no inline style, no style attribute and no event-handler attribute; its scripts are exactly those of its row" time="0.000085875">
+        </testcase>
+        <testcase classname="build/page-policy.test.ts" name="generator.html &gt; refers to nothing outside its own origin" time="0.000028292">
+        </testcase>
+        <testcase classname="build/page-policy.test.ts" name="licences.html &gt; has no inline script, no inline style, no style attribute and no event-handler attribute; its scripts are exactly those of its row" time="0.000104625">
+        </testcase>
+        <testcase classname="build/page-policy.test.ts" name="licences.html &gt; refers to nothing outside its own origin" time="0.000026084">
+        </testcase>
+        <testcase classname="build/page-policy.test.ts" name="login.html &gt; has no inline script, no inline style, no style attribute and no event-handler attribute; its scripts are exactly those of its row" time="0.000082542">
+        </testcase>
+        <testcase classname="build/page-policy.test.ts" name="login.html &gt; refers to nothing outside its own origin" time="0.00002625">
+        </testcase>
+        <testcase classname="build/page-policy.test.ts" name="overlay.html &gt; has no inline script, no inline style, no style attribute and no event-handler attribute; its scripts are exactly those of its row" time="0.000108875">
+        </testcase>
+        <testcase classname="build/page-policy.test.ts" name="overlay.html &gt; refers to nothing outside its own origin" time="0.000044792">
+        </testcase>
+        <testcase classname="build/page-policy.test.ts" name="settings.html &gt; has no inline script, no inline style, no style attribute and no event-handler attribute; its scripts are exactly those of its row" time="0.000080458">
+        </testcase>
+        <testcase classname="build/page-policy.test.ts" name="settings.html &gt; refers to nothing outside its own origin" time="0.000025541">
+        </testcase>
+        <testcase classname="build/page-policy.test.ts" name="terms.html &gt; has no inline script, no inline style, no style attribute and no event-handler attribute; its scripts are exactly those of its row" time="0.000079292">
+        </testcase>
+        <testcase classname="build/page-policy.test.ts" name="terms.html &gt; refers to nothing outside its own origin" time="0.000025208">
+        </testcase>
+        <testcase classname="build/page-policy.test.ts" name="admin.html carries no font (its policy has no font-src) &gt; no stylesheet it links, even through @import, loads a font or a package" time="0.005380211">
+        </testcase>
+        <testcase classname="build/page-policy.test.ts" name="admin.html carries no font (its policy has no font-src) &gt; while login.html and control.html do link the font faces (the rule is not vacuous)" time="0.00167571">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/architecture.test.ts" timestamp="2026-11-29T22:36:53.144Z" hostname="832a5730530d" tests="47" failures="0" errors="0" skipped="0" time="6.103723782">
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; rule 1: every file in src/ belongs to exactly one place (closed world)" time="0.015625301">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; rule 2: the contexts/ folders are exactly the keys of CONTEXTS, every arrow leads to a described context, no self-arrows" time="0.002156168">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; ENTRY_MODULES: every entry is a driven-adapter module of a described context, its importers are described, have the arrow and are not its owner" time="0.00008475">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; FACADES: every listed module is a real file, is re-exported by the public.ts of its context, and the context is described (no stale entries)" time="0.009707423">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; rule 4: the arrow graph of the contexts is acyclic; a made-up cycle is found" time="0.00022775">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; rules 3 and 4: layer, context and purity boundaries are respected in all src/ files (minus the listed test exemptions)" time="1.682735709">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; deliberate violations are caught (the check is not empty) &gt; SMP-25 (ADR-0014 §11): REACT_ISLANDS is every page of the site except the overlay — a new `&lt;page&gt;.html` fails here until it is listed (or made the overlay-style exception on purpose)" time="0.000407667">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; deliberate violations are caught (the check is not empty) &gt; SMP-25 (ADR-0014 §2): the roots that are not React islands reach no .tsx file and no framework package through their imports; deliberate violations are red" time="0.398290747">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; deliberate violations are caught (the check is not empty) &gt; import forms (rule 4 input): side-effect import, new URL(…, import.meta.url), Worker, import.meta.glob, type imports, dynamic imports — each is analysed" time="0.004491878">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; deliberate violations are caught (the check is not empty) &gt; SMP-14/SMP-21 bundle isolation: only main/admin.tsx reaches admin; only the user-page roots reach identity (control and the generator page — whoami only)" time="0.009547422">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; deliberate violations are caught (the check is not empty) &gt; SMP-32: the thumbnail modules are outside the overlay&apos;s graph — the overlay root reaches none of them; control and the generator page do (the rule is not empty)" time="0.301520645">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; deliberate violations are caught (the check is not empty) &gt; rules 1 and 2: a file outside any context, an unknown context, an unknown layer" time="0.0004835">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; deliberate violations are caught (the check is not empty) &gt; SMP-36 R2: a test obeys the layer table of the code (own testing/ is its one addition); a deliberate violation is an error" time="0.000787376">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; deliberate violations are caught (the check is not empty) &gt; SMP-36 R3: src/testing/ is judged like a test — public and testing of contexts, shared and the test packages only; deliberate violations are errors" time="0.000938209">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; deliberate violations are caught (the check is not empty) &gt; SMP-36 R4: an exemption that matches no violation is stale (the list is empty and stays a mechanism)" time="0.000104708">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; deliberate violations are caught (the check is not empty) &gt; SMP-36 task 6.4: shared/testing is a layer of its own — tests and the `testing` layers take from it, production code does not; it imports no context" time="0.000456251">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; deliberate violations are caught (the check is not empty) &gt; rule 3: domain → application, application → adapters, driving → driven, ports → adapters" time="0.000863334">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; deliberate violations are caught (the check is not empty) &gt; rule 3: public carries domain and ports, and use cases only through the explicit FACADES (ADR-0010 §5.1), never adapters" time="0.000800084">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; deliberate violations are caught (the check is not empty) &gt; rule 4: another context only through its public, only along an arrow; public-ui only from driving adapters and main" time="0.001623501">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; deliberate violations are caught (the check is not empty) &gt; the generator is a page of its own: only main/generator.tsx reaches inside the generation context (SMP-11, design.md §13)" time="0.000621959">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; deliberate violations are caught (the check is not empty) &gt; SMP-36 11.3: every module a door of GENERATION_DOORS names exists (a door to a renamed or removed module is dead); a made-up dead door is found" time="0.027724683">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; deliberate violations are caught (the check is not empty) &gt; SMP-36 11.3: a door that its root (or the test of the root) does not import is found, and the other doors of the row do not hide it" time="0.000245459">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; deliberate violations are caught (the check is not empty) &gt; rule 4: shared imports no context; nothing but main/ imports main/" time="0.000814126">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; deliberate violations are caught (the check is not empty) &gt; purity: the domain does not touch the browser, time or randomness; use cases and ports not the browser or I/O" time="0.002847126">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; deliberate violations are caught (the check is not empty) &gt; @mediapipe/tasks-vision is imported only by contexts/face/adapters/driven/** (SMP-03); a deliberate import elsewhere is a violation" time="0.001308542">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; deliberate violations are caught (the check is not empty) &gt; SMP-09 (SMP-25 condition): no react/react-dom/vue/@vue in the avatar context, the frame sessions, the clock and overlay.ts; a mutant import is a violation" time="0.001259293">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; deliberate violations are caught (the check is not empty) &gt; SMP-25 (ADR-0014 §2): the framework packages and .tsx files live only where the table allows; every deliberate violation is red, the allowed places are green" time="0.001441667">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; deliberate violations are caught (the check is not empty) &gt; SMP-25 phase 5 (ADR-0014 §2, §9): the control entry imports React only dynamically — every deliberate static import is red, the dynamic chunk and type imports are green" time="0.086897679">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; deliberate violations are caught (the check is not empty) &gt; onnxruntime-web is imported only by contexts/face/adapters/driven/** (SMP-04); a deliberate import elsewhere is a violation" time="0.001800127">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; deliberate violations are caught (the check is not empty) &gt; i18n (SMP-16): intl-messageformat and catalogue values only in contexts/i18n/adapters/driven, key types only in message-keys.ts, no Intl in domain/application" time="0.003390419">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; deliberate violations are caught (the check is not empty) &gt; look modules (SMP-08) sit in their layers and are checked together with everything; a deliberate violation is an error" time="0.044118736">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; deliberate violations are caught (the check is not empty) &gt; SMP-36 R5: ports and driven adapters take `application` of their context only as types; a Worker root (WORKER_ROOTS) takes values; a deliberate value import is red" time="0.001173501">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; deliberate violations are caught (the check is not empty) &gt; SMP-36 R6: WORKER_ROOTS is exactly the 5 Worker entries; each is started or imported only by a Worker root; an unlisted Worker, a stale or missing entry is red" time="0.416749091">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; deliberate violations are caught (the check is not empty) &gt; SMP-36 R8: the domain has the whole forbidden list of the use cases plus ImageBitmap; the pure layers import no npm package (PURE_NPM is empty)" time="0.00377271">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; deliberate violations are caught (the check is not empty) &gt; SMP-36 R9: a driving adapter does no outgoing I/O (storage, fetch, sockets, beacons, cookies); each name is caught, the allowed DOM/event/timer use is not" time="0.006286588">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; deliberate violations are caught (the check is not empty) &gt; SMP-36 R10: a fake lives only in testing/ layers — a `fake-*` file or an exported `Fake*` in a production path is red" time="0.039229524">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; deliberate violations are caught (the check is not empty) &gt; SMP-36 R11: shared/domain and shared/ports need 2 contexts, shared/adapters one user (a lone context owns it); SHARED_EXCEPTIONS is empty (the sign-out mark lives in main/, the one root that uses it); row-labels agrees" time="1.174732478">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; deliberate violations are caught (the check is not empty) &gt; SMP-36 R12: a port of a context declares no now(): number / random(): number; the member forms are caught, other members are not" time="0.00151321">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; deliberate violations are caught (the check is not empty) &gt; SMP-36 R21: no empty module; stale ENTRY_MODULES and BUNDLE_LIGHT entries are red; ENTRY_MODULES is empty (a root is not a context importer)" time="1.444803562">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; deliberate violations are caught (the check is not empty) &gt; SMP-36 R28: a test or testing of a context or shared reads files only in its own folder or from TEST_DATA_ROOTS; every other path, computed or not, is red" time="0.004632544">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; deliberate violations are caught (the check is not empty) &gt; SMP-36 R9 (web): a computed access to a global object and Reflect.get/apply in a driving adapter are red; plain DOM access is not" time="0.000810084">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; deliberate violations are caught (the check is not empty) &gt; SMP-36 R9 (web) SHARED_FOR: a driving adapter takes shared domain, ports and driving — not shared/adapters/driven" time="0.000236875">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; deliberate violations are caught (the check is not empty) &gt; SMP-36 R7/R8 (web): Date and Math in a pure layer — only as a type, Date.UTC, Date.parse and Math members other than random; every other value use is red" time="0.001744168">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; deliberate violations are caught (the check is not empty) &gt; SMP-36 R13: every arrow of CONTEXTS is used by a product import of a public module; an unused one is found, a test does not justify it" time="0.365919102">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; deliberate violations are caught (the check is not empty) &gt; SMP-36 R14: CONTEXTS equals the last ```arrows-web block of ADR-0010 (read from the file); a map that differs, or an ADR without a block, fails" time="0.001352626">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; deliberate violations are caught (the check is not empty) &gt; SMP-36 R22: no context may depend on studio (the orchestrator of the pages is nobody&apos;s target)" time="0.000314417">
+        </testcase>
+        <testcase classname="src/architecture.test.ts" name="Architecture (ADR-0002, ADR-0010) &gt; deliberate violations are caught (the check is not empty) &gt; SMP-36 R23: face, voice, live and emotion are frame-critical like avatar — no framework package and no .tsx there, even in a driving adapter; the avatar stays so" time="0.033608896">
+        </testcase>
+    </testsuite>
+</testsuites>

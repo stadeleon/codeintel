@@ -1,0 +1,41 @@
+{
+ "discoveries": [
+  {
+   "branch": "dev",
+   "catalogue_version": 1,
+   "commit": "3e467410e88e3b0a4158138aa1012231d434f365",
+   "duration_ms": 83,
+   "effect": "written",
+   "engine_version": "1",
+   "error": null,
+   "finished_at": "2026-11-29T12:00:00+00:00",
+   "id": 1,
+   "proposal": {
+    "approaches": [
+     "ddd",
+     "hexagonal"
+    ],
+    "dims": {
+     "process": [
+      "agent-team",
+      "spec-driven"
+     ]
+    },
+    "facets": [
+     "code-intel",
+     "containers",
+     "http-api",
+     "server",
+     "ui",
+     "worklog"
+    ],
+    "level": "strict",
+    "profile": "modular-monolith"
+   },
+   "proposal_hash": "b36380e477877df63cdab1505928e4c0d8320bb4d3742071ef930a43fbf08f55",
+   "started_at": "2026-11-29T12:00:00+00:00",
+   "status": "ok",
+   "trigger": "catalogue"
+  }
+ ]
+}

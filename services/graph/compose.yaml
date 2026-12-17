@@ -1,0 +1,40 @@
+# docker compose -p codeintel-graph -f compose.yaml up -d   (or ./up.sh)
+name: codeintel-graph
+services:
+  codeintel-graph:
+    image: codeintel-graph:scip2kuzu-2
+    build: ./server
+    container_name: codeintel-graph
+    restart: unless-stopped
+    user: "10001:10001"
+    read_only: true
+    tmpfs: ["/tmp"]
+    cpus: 2
+    mem_limit: 3g
+    # No host ports: codeintel-graph:8811 (alias graph) on codeintel-net,
+    # and graph.codeintel.localhost via dev-proxy (dev-proxy_default).
+    expose: ["8811"]
+    volumes:
+      - codeintel-graph-db:/codeintel/db:ro
+      # freshness (2026-11-19): watcher status (bin/reindex-if-changed.sh), <status>/<project>/status.json;
+      # a directory, not a file: status.json is replaced by rename, a file bind mount would keep the old inode.
+      # The repos' .git (live refs/heads/<branch>) are mounted per project by the override that up.sh
+      # generates from the registry (.cache/graph-compose.projects.json -> /codeintel/repos/<p>/git).
+      - ${CODEINTEL_DIR:-../..}/.cache/graph-status:/codeintel/status:ro
+      # project registry of the private overlay (validated at start; up.sh recreates the container when it changes)
+      - ${CODEINTEL_PROJECTS:-${CODEINTEL_PRIVATE_DIR:?up.sh sets CODEINTEL_PRIVATE_DIR}/codeintel-projects.yaml}:/codeintel/projects.yaml:ro
+    networks:
+      codeintel-net:
+        aliases: [graph]
+      dev-proxy_default: {}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8811), 3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+volumes:
+  codeintel-graph-db: {name: codeintel-graph-db}
+networks:
+  codeintel-net: {external: true}
+  dev-proxy_default: {external: true}

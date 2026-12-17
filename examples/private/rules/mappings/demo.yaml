@@ -1,0 +1,11 @@
+# Which guards check which catalogue rules for project demo. A runner (rules/runners/demo.sh) runs the guards
+# and sends raw reports through <core>/bin/rules-report.sh; the service maps findings by these patterns.
+project: demo
+suites:
+  py-architecture:
+    tool: import-linter
+    format: import-linter-text
+    path_prefix: api/
+    unmapped: note
+    map:
+      "services do not import routers": [ARCH-003]

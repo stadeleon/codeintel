@@ -1,0 +1,12 @@
+# Бібліотеки, які індексує index.sh. Формат рядка (через пробіли):
+#   <ім'я> <версія|-> <URL джерела> [додаткові опції `scrape`...]
+# Версія — РІВНО та, що в lock-файлах репо (див. README, «Звідки версії»).
+# Після оновлення залежності: змінити версію й тег у URL тут → ./index.sh
+# (нова версія індексується, стара видаляється автоматично).
+# `-` = без версії. Документи проєктів (<project>-docs) тут НЕ перелічуються: їх бере index.sh
+# з реєстру приватного оверлею (блок docs проєкту: бібліотека <project>-docs). Бібліотеки тут
+# спільні для всіх проєктів; проєкт називає свої (name@version) у docs.libraries реєстру.
+
+# Python
+fastapi     0.162.0  https://github.com/fastapi/fastapi/tree/0.162.0/docs/en/docs          --max-pages 1500 --exclude-pattern '**/release-notes.md'
+pydantic    2.14.0   https://github.com/pydantic/pydantic/tree/v2.14.0/docs                --max-pages 1000

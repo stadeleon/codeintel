@@ -1,0 +1,4 @@
+make: Entering directory '/tree'
+/overlay/bin/safe-copy.sh --project demo /tree /overlay/.cache/copies/_tree
+/overlay/bin/semgrep-gate.sh /overlay/.cache/copies/_tree /priv-overlay/semgrep semgrep/semgrep:1.183.0@sha256:2e45517a85e13a9cca14a2a00df6bb48affd66b8ebfae1b0991cd57578362fb0 ALL
+make: Leaving directory '/tree'

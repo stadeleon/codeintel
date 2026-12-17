@@ -1,0 +1,1 @@
+{"name": "worklog", "transport": "http", "path": "/mcp", "host": "worklog.codeintel.localhost", "container": "codeintel-worklog", "alias": "worklog", "port": 8813}

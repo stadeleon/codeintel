@@ -1,0 +1,84 @@
+{
+ "branch": "local",
+ "key": "demo",
+ "mapping_warnings": [],
+ "overrides": [],
+ "settings": {
+  "approaches": [
+   "layered"
+  ],
+  "catalogue": {
+   "imported_at": "2026-11-29T12:00:00+00:00",
+   "sha": "c37bb97c703f4a41825e4798fe6d234416ceae15",
+   "version": 1
+  },
+  "catalogue_version": 1,
+  "confirmed": true,
+  "dims": {
+   "process": [
+    "agent-team",
+    "spec-driven"
+   ]
+  },
+  "discovery": {
+   "at": "2026-11-29T12:00:00+00:00",
+   "commit": "704609b1b15f147a4afc30549bae266652370cef",
+   "id": 1
+  },
+  "facets": [
+   "code-intel",
+   "sensitive-data",
+   "worklog"
+  ],
+  "level": "standard",
+  "pending": null,
+  "profile": "services-monorepo",
+  "set_by": "owner"
+ },
+ "suites": [
+  "py-architecture",
+  "go-architecture",
+  "ts-frontend",
+  "ts-worker",
+  "semgrep",
+  "semgrep-selftest"
+ ],
+ "title": "Demo",
+ "tool_exceptions": [
+  {
+   "entries": [
+    "models не знають про services і routers: app.models.mod_1832 -> app.services.mod_1886",
+    "models не знають про services і routers: app.models.mod_1832 -> app.services.mod_1918",
+    "routers не імпортують один одного (крім auth і maintenance_*): app.routers.* -> app.routers.auth",
+    "routers не імпортують один одного (крім auth і maintenance_*): app.routers.maintenance -> app.routers.maintenance_mod_1887",
+    "routers не імпортують один одного (крім auth і maintenance_*): app.routers.maintenance -> app.routers.maintenance_mod_1891",
+    "routers не імпортують один одного (крім auth і maintenance_*): app.routers.maintenance -> app.routers.maintenance_mod_1907",
+    "routers не імпортують один одного (крім auth і maintenance_*): app.routers.maintenance -> app.routers.maintenance_mod_1911",
+    "routers не імпортують один одного (крім auth і maintenance_*): app.routers.maintenance -> app.routers.maintenance_mod_2228"
+   ],
+   "error": null,
+   "format": "importlinter-ignore",
+   "reason": "відомий виняток 12.11.2026",
+   "source": "guards/mod_1925/importlinter.ini",
+   "suite": "py-architecture"
+  },
+  {
+   "entries": [
+    "lib-not-ui: src/lib/zz_viol.ts -> src/components/ui/alert-dialog.tsx"
+   ],
+   "error": null,
+   "format": "depcruise-baseline",
+   "reason": "відомий виняток 12.11.2026",
+   "source": "guards/ts/known-violations-frontend.json",
+   "suite": "ts-frontend"
+  },
+  {
+   "entries": [],
+   "error": null,
+   "format": "depcruise-baseline",
+   "reason": "відомий виняток 12.11.2026",
+   "source": "guards/ts/known-violations-worker.json",
+   "suite": "ts-worker"
+  }
+ ]
+}

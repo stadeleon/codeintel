@@ -1,0 +1,66 @@
+{
+ "approaches": [],
+ "catalogue": {
+  "imported_at": "2026-11-29T12:00:00+00:00",
+  "sha": "3cf2abbea7f953579a52d6f8686858593eff4a56",
+  "version": 1
+ },
+ "catalogue_version": 1,
+ "confirmed": true,
+ "dims": {},
+ "discovery": null,
+ "facets": [],
+ "history": [
+  {
+   "after": {
+    "approaches": [],
+    "catalogue_version": 1,
+    "dims": {},
+    "facets": [],
+    "level": "strict",
+    "profile": "none"
+   },
+   "at": "2026-11-29T12:00:00+00:00",
+   "before": {
+    "approaches": [],
+    "catalogue_version": null,
+    "dims": {},
+    "facets": [],
+    "level": "standard",
+    "profile": "none"
+   },
+   "by": "owner",
+   "commit": null,
+   "discovery_id": null,
+   "kind": "settings"
+  }
+ ],
+ "level": "strict",
+ "overrides": [
+  {
+   "action": "disable",
+   "created_at": "2026-11-29T12:00:00+00:00",
+   "id": 1,
+   "paths": [
+    "server/**"
+   ],
+   "reason": "legacy suite is being replaced",
+   "review_by": null,
+   "rule_id": "TEST-018",
+   "severity": null
+  },
+  {
+   "action": "enable",
+   "created_at": "2026-11-29T12:00:00+00:00",
+   "id": 2,
+   "paths": [],
+   "reason": "models are pinned on purpose",
+   "review_by": null,
+   "rule_id": "SEC-008",
+   "severity": null
+  }
+ ],
+ "pending": null,
+ "profile": "none",
+ "set_by": "owner"
+}

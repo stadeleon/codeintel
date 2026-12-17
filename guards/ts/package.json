@@ -1,0 +1,8 @@
+{
+  "name": "codeintel-guard-ts",
+  "private": true,
+  "dependencies": {
+    "dependency-cruiser": "18.7.0",
+    "typescript": "5.9.3"
+  }
+}

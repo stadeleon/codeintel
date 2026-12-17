@@ -1,0 +1,1069 @@
+{
+ "branch": "dev",
+ "branch_head": "3e467410e88e3b0a4158138aa1012231d434f365",
+ "catalogue": {
+  "imported_at": "2026-11-29T12:00:00+00:00",
+  "sha": "1f7b48a440f130596471eaea9481412e1f309661",
+  "version": 1
+ },
+ "counts": {
+  "critical": 3,
+  "note": 0,
+  "outside_profile": 0,
+  "unmapped": 2,
+  "warning": 0
+ },
+ "coverage": {
+  "rules": [
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "DOC-001",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "DOC-002",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "DOC-003",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "DOC-004",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "DOC-005",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "DOC-006",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "DOC-007",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "PROC-001",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "PROC-002",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "PROC-003",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "PROC-004",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "PROC-005",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "PROC-006",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "PROC-007",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "PROC-008",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "PROC-009",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "PROC-010",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "PROC-011",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "PROC-012",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "PROC-013",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "PROC-014",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "PROC-016",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "PROC-017",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "PROC-019",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "PROC-020",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "PROC-021",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "PROC-022",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "PROC-023",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ROLE-001",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ROLE-002",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ROLE-003",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ROLE-004",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ROLE-005",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ROLE-006",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ROLE-007",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ROLE-008",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ROLE-009",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ROLE-010",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ROLE-011",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "GATE-001",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "GATE-002",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "GATE-003",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "GATE-004",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "GATE-005",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "GATE-006",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "GATE-007",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "VER-001",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "VER-002",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "VER-003",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "VER-004",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "VER-005",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "VER-006",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "VER-007",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "VER-008",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TEST-001",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TEST-003",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TEST-004",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TEST-005",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TEST-006",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TEST-007",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TEST-008",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TEST-009",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TEST-010",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TEST-011",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TEST-012",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TEST-013",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TEST-014",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TEST-015",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TEST-016",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TEST-017",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TEST-018",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TEST-019",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ARCH-001",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [
+     "discovery-structure"
+    ],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ARCH-002",
+    "state": "passed"
+   },
+   {
+    "checked_by": [
+     "discovery-structure"
+    ],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ARCH-003",
+    "state": "failed"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ARCH-004",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ARCH-005",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ARCH-006",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ARCH-007",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ARCH-008",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [
+     "discovery-structure"
+    ],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ARCH-009",
+    "state": "failed"
+   },
+   {
+    "checked_by": [
+     "discovery-structure"
+    ],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ARCH-010",
+    "state": "passed"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ARCH-011",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ARCH-012",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ARCH-013",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ARCH-014",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ARCH-015",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ARCH-016",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ARCH-017",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ARCH-018",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ARCH-019",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ARCH-020",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ARCH-023",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ARCH-025",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ARCH-026",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ARCH-027",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "CONF-001",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "CONF-002",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "CONF-003",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "CONF-004",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "CONF-005",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "CONF-006",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "CONF-007",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "CONF-008",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "CONF-009",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "LANG-001",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "LANG-004",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "LANG-005",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "UI-001",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "UI-002",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "UI-003",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "UI-004",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "UI-005",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "SEC-001",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "SEC-002",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "SEC-005",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "SEC-006",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "SEC-009",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TOOL-001",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TOOL-002",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TOOL-003",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TOOL-004",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TOOL-005",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TOOL-006",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TOOL-007",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TOOL-008",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TOOL-009",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TOOL-010",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TOOL-011",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TOOL-012",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "COMM-001",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "COMM-002",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "COMM-003",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "COMM-004",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "COMM-005",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "COMM-006",
+    "state": "human"
+   }
+  ],
+  "totals": {
+   "failed": 2,
+   "human": 74,
+   "not_checked": 58,
+   "passed": 2
+  }
+ },
+ "discovery": {
+  "at": "2026-11-29T12:00:00+00:00",
+  "commit": "3e467410e88e3b0a4158138aa1012231d434f365",
+  "id": 1
+ },
+ "pending": null,
+ "project": "sample",
+ "recommendations": [
+  {
+   "created_run": 2,
+   "fingerprint": "806d3e13a8710f7d5a80d0685bfa21b5ace357ba37cf1a5a0059f7078858c353",
+   "id": 1,
+   "kind": "mapping",
+   "priority": 0,
+   "rule_id": null,
+   "status": "open",
+   "text": "Для «rules.no-print-debug» (набір «discovery-semgrep») немає правила: додай відповідність у файл відповідностей проєкту"
+  },
+  {
+   "created_run": 2,
+   "fingerprint": "c668fdd34110a9fe5eab8d3e3c5bcc48041e9237ec27657a078aa97192a0de95",
+   "id": 2,
+   "kind": "mapping",
+   "priority": 0,
+   "rule_id": null,
+   "status": "open",
+   "text": "Для «rules.no-eval» (набір «discovery-semgrep») немає правила: додай відповідність у файл відповідностей проєкту"
+  }
+ ],
+ "set_by": "discovery",
+ "suites": [
+  {
+   "branch_head": "3e467410e88e3b0a4158138aa1012231d434f365",
+   "commit": "3e467410e88e3b0a4158138aa1012231d434f365",
+   "counts": {
+    "critical": 0,
+    "note": 0,
+    "outside_profile": 0,
+    "unmapped": 2,
+    "warning": 0
+   },
+   "dirty": false,
+   "format": "sarif",
+   "received_at": "2026-11-29T12:00:00+00:00",
+   "run_id": 2,
+   "stale": false,
+   "status": "ok",
+   "status_reason": null,
+   "suite": "discovery-semgrep",
+   "tests_skipped": 0,
+   "tests_total": null,
+   "tool": "semgrep"
+  },
+  {
+   "branch_head": "3e467410e88e3b0a4158138aa1012231d434f365",
+   "commit": "3e467410e88e3b0a4158138aa1012231d434f365",
+   "counts": {
+    "critical": 3,
+    "note": 0,
+    "outside_profile": 0,
+    "unmapped": 0,
+    "warning": 0
+   },
+   "dirty": false,
+   "format": "canonical-json",
+   "received_at": "2026-11-29T12:00:00+00:00",
+   "run_id": 1,
+   "stale": false,
+   "status": "ok",
+   "status_reason": null,
+   "suite": "discovery-structure",
+   "tests_skipped": 0,
+   "tests_total": 5,
+   "tool": "discovery-structure"
+  }
+ ],
+ "trend": [
+  {
+   "critical": 3,
+   "date": "2026-11-29",
+   "warning": 0
+  }
+ ]
+}

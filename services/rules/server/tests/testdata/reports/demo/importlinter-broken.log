@@ -1,0 +1,38 @@
+
+╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐
+╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │
+ ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗
+ ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝
+╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║
+╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝
+  └──▶║║                    ▲ 
+      ╚╝────────────────────┘
+
+
+---------
+Contracts
+---------
+
+Analyzed 335 files, 1465 dependencies.
+--------------------------------------
+
+services не імпортують routers BROKEN
+models не знають про services і routers KEPT (2 ignored imports)
+routers не імпортують один одного (крім auth і maintenance_*) KEPT (40 ignored imports)
+schemas не імпортують routers (services — можна: валідатори; виміряно 12.11) KEPT
+
+Contracts: 3 kept, 1 broken.
+
+
+----------------
+Broken contracts
+----------------
+
+services не імпортують routers
+------------------------------
+
+app.services is not allowed to import app.routers:
+
+-   app.services.zz_viol -> app.routers.auth (l.1)
+
+

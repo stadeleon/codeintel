@@ -1,0 +1,29 @@
+{
+ "added": [
+  "ARCH-001",
+  "ARCH-002",
+  "ARCH-004",
+  "ARCH-008",
+  "ARCH-009",
+  "ARCH-010",
+  "ARCH-011",
+  "ARCH-012",
+  "ARCH-013",
+  "ARCH-014",
+  "ARCH-015",
+  "ARCH-017",
+  "ARCH-018",
+  "ARCH-019",
+  "ARCH-023",
+  "ARCH-025",
+  "ARCH-026"
+ ],
+ "count": 76,
+ "critical": 2,
+ "critical_by_level": {
+  "baseline": 1,
+  "standard": 1,
+  "strict": 2
+ },
+ "removed": []
+}

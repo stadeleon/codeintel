@@ -1,0 +1,97 @@
+# Serena (oraios/serena) — symbol navigation over the projects of the registry through language servers
+# (pyright, gopls, typescript-language-server; per project — serena.languages or the graph indexers).
+# Read-only. Serena never sees a project directory directly: only a sanitised mirror
+# (one volume per parent directory of the checkouts, filled by codeintel-serena-sync) under the same absolute
+# path. The mirror mounts are generated from the registry by up.sh (.cache/serena-compose.roots.json).
+# Ззовні — лише через codeintel-serena-caddy (фільтр Host/Origin) на :9121.
+# Портів на хост не публікує; доступ — з codeintel-net або через dev-proxy.
+name: codeintel-serena
+
+services:
+  codeintel-serena:
+    build:
+      context: .
+    # Образ збирається локально з Dockerfile (бази — точні теги + digest, див. README.md).
+    image: codeintel-serena:2.1.0-local
+    container_name: codeintel-serena
+    # Serena — лише на loopback спільного мережевого простору; назовні її віддає caddy.
+    command: ["start-mcp-server", "--transport", "streamable-http", "--host", "127.0.0.1", "--port", "9122",
+              "--context", "ide",
+              "--mode", "planning", "--mode", "no-onboarding", "--mode", "no-memories",
+              "--agent-interface", "tools",
+              "--enable-web-dashboard", "false", "--open-web-dashboard", "false"]
+    environment:
+      # Кеш модулів Go — у томі, не в репозиторії й не в шарі контейнера.
+      GOMODCACHE: /data/go/mod
+      GOCACHE: /data/go/build
+      GOWORK: "off"
+      # Дзеркало без .git: не питати VCS при збірці пакетів.
+      GOFLAGS: "-mod=readonly -buildvcs=false"
+      # pyright (через uvx) і керований CPython 3.13.18 уже в образі — під час роботи нічого не тягнути.
+      UV_OFFLINE: "1"
+      UV_PYTHON_DOWNLOADS: "never"
+    volumes:
+      # Mirrors of the registry projects: added by the override (projects.py serena-override).
+      # Дані проєктів Serena (project.yml, кеш символів) і кеш модулів Go.
+      - codeintel-serena-data:/data
+    cpus: 2
+    mem_limit: 3g
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    restart: unless-stopped
+    networks:
+      codeintel-net:
+        aliases: [codeintel-serena]
+      dev-proxy_default:
+        aliases: [codeintel-serena]
+
+  codeintel-serena-caddy:
+    # caddy 2.11.4 — реліз 2026-06-03 (GitHub releases).
+    image: caddy:2.11.4-alpine@sha256:6aeddd44c3078b0f9a35206472a11420648a79c184603ef95957d0a20044cb2b
+    container_name: codeintel-serena-caddy
+    # Спільний мережевий простір із Serena: слухає :9121 під її аліасом, ходить на 127.0.0.1:9122.
+    network_mode: service:codeintel-serena
+    depends_on: [codeintel-serena]
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+    user: "65534:65534"
+    read_only: true
+    tmpfs: ["/data:uid=65534,gid=65534,size=16m", "/config:uid=65534,gid=65534,size=4m"]
+    cpus: 0.5
+    mem_limit: 128m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    # бінарник caddy в образі має file capability cap_net_bind_service — без неї в bounding set exec падає
+    cap_add: [NET_BIND_SERVICE]
+    restart: unless-stopped
+
+  codeintel-serena-sync:
+    build:
+      context: ./sync
+    image: codeintel-serena-sync:3.5.2-local
+    container_name: codeintel-serena-sync
+    environment:
+      SYNC_INTERVAL: "15"
+    # Sources (host roots :ro -> /src/<i>) and mirror volumes (/mirror/<i>): added by the override, with
+    # SYNC_ROOTS and SYNC_ROOT_<i>_KEEP / _EXCLUDES (projects.py serena-override).
+    volumes: []
+    network_mode: none
+    cpus: 0.5
+    mem_limit: 256m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER]
+    restart: unless-stopped
+
+volumes:
+  codeintel-serena-data:
+    name: codeintel-serena-data
+
+networks:
+  codeintel-net:
+    external: true
+  dev-proxy_default:
+    external: true

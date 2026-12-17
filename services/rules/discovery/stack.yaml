@@ -1,0 +1,83 @@
+# Словник стеку для discovery (DESIGN 13.3, 13.6): опис середовища, а не архітектурне правило, тому він тут, а не в dev-rules.
+# Це дані: сервіс знає лише формати маніфестів (uv-lock, requirements, npm-lock, package-json, go-mod, pyproject), а які файли
+# якого формату і які пакети показувати як «фреймворки» — вирішує цей файл. Монтується в контейнер лише для читання
+# (/discovery/stack.yaml); SHA-256 файла входить у ключ входу discovery, тож правка файла перераховує всі проєкти.
+languages:                 # розширення файла -> мова (рахуються вихідні файли)
+  .py: python
+  .ts: typescript
+  .tsx: typescript
+  .js: javascript
+  .jsx: javascript
+  .mjs: javascript
+  .go: go
+  .rs: rust
+  .java: java
+  .kt: kotlin
+  .rb: ruby
+  .php: php
+  .cs: csharp
+  .swift: swift
+manifests:                 # глоб -> формат; перший збіг виграє, тож lock-файл стоїть перед маніфестом
+  - {glob: "**/uv.lock", format: uv-lock}
+  - {glob: "**/package-lock.json", format: npm-lock}
+  - {glob: "**/requirements*-lock.txt", format: requirements}
+  - {glob: "**/requirements*.txt", format: requirements}
+  - {glob: "**/go.mod", format: go-mod}
+  - {glob: "**/package.json", format: package-json}
+  - {glob: "**/pyproject.toml", format: pyproject}
+  - {glob: "**/pyproject.toml", format: pyproject}
+frameworks:                # екосистема -> пакети, що показуються на сторінці як стек (решта пакетів не зберігається)
+  pypi:
+    - fastapi
+    - django
+    - flask
+    - starlette
+    - aiohttp
+    - pydantic
+    - sqlalchemy
+    - alembic
+    - asyncpg
+    - psycopg
+    - pymysql
+    - redis
+    - boto3
+    - torch
+    - tensorflow
+    - transformers
+    - onnxruntime
+    - funasr
+    - playwright
+    - pytest
+  npm:
+    - react
+    - vue
+    - svelte
+    - next
+    - "@angular/core"
+    - vite
+    - express
+    - fastify
+    - "@nestjs/core"
+    - i18next
+    - react-intl
+    - next-intl
+    - "@formatjs/intl"
+    - onnxruntime-web
+    - "@mediapipe/tasks-vision"
+    - "@huggingface/transformers"
+    - "@tanstack/react-query"
+    - playwright
+    - vitest
+    - pg
+    - mysql2
+    - ioredis
+    - prisma
+    - redis
+  go:
+    - github.com/coder/websocket
+    - nhooyr.io/websocket
+    - github.com/go-sql-driver/mysql
+    - github.com/jackc/pgx/v5
+    - github.com/redis/go-redis/v9
+    - github.com/gin-gonic/gin
+    - github.com/go-chi/chi/v5

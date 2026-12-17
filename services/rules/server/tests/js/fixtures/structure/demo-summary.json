@@ -1,0 +1,979 @@
+{
+ "branch": "local",
+ "branch_head": "704609b1b15f147a4afc30549bae266652370cef",
+ "catalogue": {
+  "imported_at": "2026-11-29T12:00:00+00:00",
+  "sha": "c37bb97c703f4a41825e4798fe6d234416ceae15",
+  "version": 1
+ },
+ "counts": {
+  "critical": 1,
+  "excepted": 1,
+  "note": 0,
+  "outside_profile": 0,
+  "unmapped": 26,
+  "warning": 0
+ },
+ "coverage": {
+  "rules": [
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "DOC-001",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "DOC-002",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "DOC-003",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "DOC-004",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "DOC-005",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "DOC-006",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "DOC-007",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "PROC-001",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "PROC-002",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "PROC-003",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "PROC-004",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "PROC-005",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "PROC-006",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "PROC-007",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "PROC-008",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "PROC-009",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "PROC-010",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "PROC-011",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "PROC-012",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "PROC-014",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "PROC-016",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "PROC-017",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "PROC-019",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "PROC-020",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "PROC-021",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "PROC-022",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "PROC-023",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ROLE-001",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ROLE-002",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ROLE-003",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ROLE-004",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ROLE-005",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ROLE-006",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ROLE-007",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ROLE-008",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ROLE-009",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ROLE-011",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "GATE-001",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "GATE-002",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "GATE-005",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "GATE-007",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "VER-001",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "VER-002",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "VER-003",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "VER-004",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "VER-005",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "VER-006",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "VER-008",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TEST-001",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TEST-004",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TEST-005",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TEST-006",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TEST-008",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TEST-011",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TEST-012",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TEST-013",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TEST-014",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TEST-015",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TEST-016",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TEST-017",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TEST-018",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ARCH-001",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [
+     "discovery-structure"
+    ],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ARCH-002",
+    "state": "passed"
+   },
+   {
+    "checked_by": [
+     "discovery-structure",
+     "py-architecture",
+     "ts-worker",
+     "ts-frontend"
+    ],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ARCH-003",
+    "state": "failed"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ARCH-004",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [
+     "discovery-structure"
+    ],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "ARCH-030",
+    "state": "passed"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "CONF-001",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "CONF-002",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "CONF-003",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "CONF-004",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "CONF-005",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "CONF-007",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "LANG-001",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "LANG-005",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "SEC-002",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "SEC-003",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "SEC-009",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TOOL-002",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TOOL-003",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TOOL-004",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TOOL-005",
+    "state": "not_checked"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TOOL-006",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TOOL-007",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TOOL-009",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TOOL-010",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TOOL-011",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "TOOL-012",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "COMM-001",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "COMM-002",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "COMM-003",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "COMM-004",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "COMM-005",
+    "state": "human"
+   },
+   {
+    "checked_by": [],
+    "disabled_paths": [],
+    "only_paths": [],
+    "rule_id": "COMM-006",
+    "state": "human"
+   }
+  ],
+  "totals": {
+   "failed": 1,
+   "human": 64,
+   "not_checked": 26,
+   "passed": 2
+  }
+ },
+ "discovery": {
+  "at": "2026-11-29T12:00:00+00:00",
+  "commit": "704609b1b15f147a4afc30549bae266652370cef",
+  "id": 1
+ },
+ "pending": null,
+ "project": "demo",
+ "recommendations": [
+  {
+   "created_run": 6,
+   "fingerprint": "8042e33e8172438e84b242a065305bfcbfa74ff1ba33d6d7c4250697b867b3ec",
+   "id": 1,
+   "kind": "mapping",
+   "priority": 0,
+   "rule_id": null,
+   "status": "open",
+   "text": "Для «rules.demo-route-without-response-model» (набір «semgrep») немає правила: додай відповідність у файл відповідностей проєкту"
+  },
+  {
+   "created_run": 6,
+   "fingerprint": "9d6eb553d782132d7a3ce7301fe591416c2831900f2ac93c18b6c8b869a420da",
+   "id": 2,
+   "kind": "mapping",
+   "priority": 0,
+   "rule_id": null,
+   "status": "open",
+   "text": "Для «rules.demo-route-without-response-model» (набір «semgrep») немає правила: додай відповідність у файл відповідностей проєкту"
+  },
+  {
+   "created_run": 6,
+   "fingerprint": "08ac38cafe925bc846bbc77407bf199dfa9d2d1c62969cb5d10536cdb1ea6bfd",
+   "id": 3,
+   "kind": "mapping",
+   "priority": 0,
+   "rule_id": null,
+   "status": "open",
+   "text": "Для «rules.demo-route-without-response-model» (набір «semgrep») немає правила: додай відповідність у файл відповідностей проєкту"
+  },
+  {
+   "created_run": 6,
+   "fingerprint": "0d3406494ef554e311592852693533dc73c18ea5e8fd834cf26dfec12a52220f",
+   "id": 4,
+   "kind": "mapping",
+   "priority": 0,
+   "rule_id": null,
+   "status": "open",
+   "text": "Для «rules.demo-route-without-response-model» (набір «semgrep») немає правила: додай відповідність у файл відповідностей проєкту"
+  },
+  {
+   "created_run": 6,
+   "fingerprint": "fabb3c4ceaaf2f21ddf871e7d8086cf740761cb1d41b97098736d7b429bfa37f",
+   "id": 5,
+   "kind": "mapping",
+   "priority": 0,
+   "rule_id": null,
+   "status": "open",
+   "text": "Для «rules.demo-route-without-response-model» (набір «semgrep») немає правила: додай відповідність у файл відповідностей проєкту"
+  },
+  {
+   "created_run": 6,
+   "fingerprint": "744968167f1a4144df5a2d0b74c3c13868bf73a7f335ebc89ce70eb7bd699662",
+   "id": 6,
+   "kind": "mapping",
+   "priority": 0,
+   "rule_id": null,
+   "status": "open",
+   "text": "Для «rules.demo-route-without-response-model» (набір «semgrep») немає правила: додай відповідність у файл відповідностей проєкту"
+  },
+  {
+   "created_run": 6,
+   "fingerprint": "c7c6c4a8412d28c95190c644398cab20b92e0eda6dad04ea13a9592582238f9a",
+   "id": 7,
+   "kind": "mapping",
+   "priority": 0,
+   "rule_id": null,
+   "status": "open",
+   "text": "Для «rules.demo-route-without-response-model» (набір «semgrep») немає правила: додай відповідність у файл відповідностей проєкту"
+  },
+  {
+   "created_run": 6,
+   "fingerprint": "6bd2f3305bad996cb11686ee97ceec80cafd3a79379b3419927895a63b8ff5da",
+   "id": 8,
+   "kind": "mapping",
+   "priority": 0,
+   "rule_id": null,
+   "status": "open",
+   "text": "Для «rules.demo-route-without-response-model» (набір «semgrep») немає правила: додай відповідність у файл відповідностей проєкту"
+  },
+  {
+   "created_run": 6,
+   "fingerprint": "cf1e8bc7a12080eb45fd3730d47942c60395039e3a78e560078f71ebe4e01ba6",
+   "id": 9,
+   "kind": "mapping",
+   "priority": 0,
+   "rule_id": null,
+   "status": "open",
+   "text": "Для «rules.demo-route-without-response-model» (набір «semgrep») немає правила: додай відповідність у файл відповідностей проєкту"
+  },
+  {
+   "created_run": 6,
+   "fingerprint": "887809a9d19920f511b2cdb70f463c8ced7be9afa3902a0d28c8f7c0255b56fd",
+   "id": 10,
+   "kind": "mapping",
+   "priority": 0,
+   "rule_id": null,
+   "status": "open",
+   "text": "Для «rules.demo-route-without-response-model» (набір «semgrep») немає правила: додай відповідність у файл відповідностей проєкту"
+  },
+  {
+   "created_run": 6,
+   "fingerprint": "12ad89514c4731063fa2b78ba3a97a63259c4abb1ab44919e70bc732cfd46483",
+   "id": 11,
+   "kind": "mapping",
+   "priority": 0,
+   "rule_id": null,
+   "status": "open",
+   "text": "Для «rules.demo-route-without-response-model» (набір «semgrep») немає правила: додай відповідність у файл відповідностей проєкту"
+  },
+  {
+   "created_run": 6,
+   "fingerprint": "ab96e5df2164984dfae394b7e1b19b8deb4d51828ea785e82f0405c65cd41a7d",
+   "id": 12,
+   "kind": "mapping",
+   "priority": 0,
+   "rule_id": null,
+   "status": "open",
+   "text": "Для «rules.demo-route-without-response-model» (набір «semgrep») немає правила: додай відповідність у файл відповідностей проєкту"
+  },
+  {
+   "created_run": 6,
+   "fingerprint": "0aa37fab91bfd2e9155cd55ab60823d7a8e31a2f940977306c33f99346cfbee7",
+   "id": 13,
+   "kind": "mapping",
+   "priority": 0,
+   "rule_id": null,
+   "status": "open",
+   "text": "Для «rules.demo-route-without-response-model» (набір «semgrep») немає правила: додай відповідність у файл відповідностей проєкту"
+  },
+  {
+   "created_run": 6,
+   "fingerprint": "081016692ad41c6372e1090f6d00664017b250a2f212379c808eedc85539af11",
+   "id": 14,
+   "kind": "mapping",
+   "priority": 0,
+   "rule_id": null,
+   "status": "open",
+   "text": "Для «rules.demo-print-in-api» (набір «semgrep») немає правила: додай відповідність у файл відповідностей проєкту"
+  }
+ ],
+ "set_by": "owner",
+ "suites": [
+  {
+   "branch_head": "704609b1b15f147a4afc30549bae266652370cef",
+   "commit": "704609b1b15f147a4afc30549bae266652370cef",
+   "counts": {
+    "critical": 0,
+    "note": 0,
+    "outside_profile": 0,
+    "unmapped": 0,
+    "warning": 0
+   },
+   "dirty": false,
+   "format": "canonical-json",
+   "received_at": "2026-11-29T12:00:00+00:00",
+   "run_id": 1,
+   "stale": false,
+   "status": "ok",
+   "status_reason": null,
+   "suite": "discovery-structure",
+   "tests_skipped": 0,
+   "tests_total": 3,
+   "tool": "discovery-structure"
+  },
+  {
+   "branch_head": "704609b1b15f147a4afc30549bae266652370cef",
+   "commit": "704609b1b15f147a4afc30549bae266652370cef",
+   "counts": {
+    "critical": 0,
+    "note": 0,
+    "outside_profile": 0,
+    "unmapped": 0,
+    "warning": 0
+   },
+   "dirty": false,
+   "format": "sarif",
+   "received_at": "2026-11-29T12:00:00+00:00",
+   "run_id": 3,
+   "stale": false,
+   "status": "ok",
+   "status_reason": null,
+   "suite": "go-architecture",
+   "tests_skipped": 0,
+   "tests_total": null,
+   "tool": "golangci-lint"
+  },
+  {
+   "branch_head": "704609b1b15f147a4afc30549bae266652370cef",
+   "commit": "704609b1b15f147a4afc30549bae266652370cef",
+   "counts": {
+    "critical": 1,
+    "note": 0,
+    "outside_profile": 0,
+    "unmapped": 0,
+    "warning": 0
+   },
+   "dirty": false,
+   "format": "import-linter-text",
+   "received_at": "2026-11-29T12:00:00+00:00",
+   "run_id": 2,
+   "stale": false,
+   "status": "ok",
+   "status_reason": null,
+   "suite": "py-architecture",
+   "tests_skipped": 0,
+   "tests_total": 4,
+   "tool": "import-linter"
+  },
+  {
+   "branch_head": "704609b1b15f147a4afc30549bae266652370cef",
+   "commit": "704609b1b15f147a4afc30549bae266652370cef",
+   "counts": {
+    "critical": 0,
+    "note": 0,
+    "outside_profile": 0,
+    "unmapped": 26,
+    "warning": 0
+   },
+   "dirty": false,
+   "format": "sarif",
+   "received_at": "2026-11-29T12:00:00+00:00",
+   "run_id": 6,
+   "stale": false,
+   "status": "ok",
+   "status_reason": null,
+   "suite": "semgrep",
+   "tests_skipped": 0,
+   "tests_total": null,
+   "tool": "semgrep"
+  },
+  {
+   "branch_head": "704609b1b15f147a4afc30549bae266652370cef",
+   "commit": "704609b1b15f147a4afc30549bae266652370cef",
+   "counts": {
+    "critical": 0,
+    "note": 0,
+    "outside_profile": 0,
+    "unmapped": 0,
+    "warning": 0
+   },
+   "dirty": false,
+   "format": "depcruise-json",
+   "received_at": "2026-11-29T12:00:00+00:00",
+   "run_id": 5,
+   "stale": false,
+   "status": "ok",
+   "status_reason": null,
+   "suite": "ts-worker",
+   "tests_skipped": 0,
+   "tests_total": 5,
+   "tool": "dependency-cruiser"
+  },
+  {
+   "branch_head": "704609b1b15f147a4afc30549bae266652370cef",
+   "commit": "704609b1b15f147a4afc30549bae266652370cef",
+   "counts": {
+    "critical": 0,
+    "excepted": 1,
+    "note": 0,
+    "outside_profile": 0,
+    "unmapped": 0,
+    "warning": 0
+   },
+   "dirty": false,
+   "format": "depcruise-json",
+   "received_at": "2026-11-29T12:00:00+00:00",
+   "run_id": 4,
+   "stale": false,
+   "status": "ok",
+   "status_reason": null,
+   "suite": "ts-frontend",
+   "tests_skipped": 0,
+   "tests_total": 5,
+   "tool": "dependency-cruiser"
+  }
+ ],
+ "trend": [
+  {
+   "critical": 1,
+   "date": "2026-11-29",
+   "warning": 0
+  }
+ ]
+}

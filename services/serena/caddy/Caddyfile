@@ -1,0 +1,30 @@
+# Фільтр перед Serena (Serena слухає лише 127.0.0.1:9122 у спільному мережевому просторі).
+# Пускає лише Host serena.codeintel.localhost і codeintel-serena (порт ігнорується), решта — 403.
+# Origin, якщо є, має бути від serena.codeintel.localhost — інакше 403 (захист від CSRF з браузера).
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+:9121 {
+	@badhost not host serena.codeintel.localhost codeintel-serena
+	@badorigin {
+		header Origin *
+		not {
+			header Origin http://serena.codeintel.localhost
+			header Origin https://serena.codeintel.localhost
+		}
+	}
+	route {
+		respond @badhost "forbidden host" 403
+		respond @badorigin "forbidden origin" 403
+		reverse_proxy 127.0.0.1:9122 {
+			# MCP SDK при bind на 127.0.0.1 сам вмикає захист від DNS rebinding — даємо йому
+			# Host, який він приймає, і не передаємо Origin (вже перевірений вище).
+			header_up Host 127.0.0.1:9122
+			header_up -Origin
+			flush_interval -1
+		}
+	}
+}

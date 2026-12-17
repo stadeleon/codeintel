@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# pre-push of the codeintel core: the only push allowed is the local branch `public` to the remote `main`,
+# and only when the denylist scan of the pushed tree is clean (bin/publish-public.sh --check <sha>).
+# Install: ln -sf ../../bin/git-hooks/pre-push .git/hooks/pre-push
+set -euo pipefail
+O="$(cd "$(dirname "$0")/../.." && pwd)"
+[ -x "$O/bin/publish-public.sh" ] || O="$(git rev-parse --show-toplevel)"
+zero=0000000000000000000000000000000000000000
+rc=0
+while read -r lref lsha rref rsha; do
+  if [ "$lref" != "refs/heads/public" ] || [ "$rref" != "refs/heads/main" ]; then
+    echo "pre-push: refused $lref -> $rref (only refs/heads/public -> refs/heads/main may be pushed)" >&2
+    rc=1; continue
+  fi
+  if [ "$lsha" = "$zero" ]; then echo "pre-push: refused deleting $rref" >&2; rc=1; continue; fi
+  since=""; [ "$rsha" = "$zero" ] || since="$rsha"   # only the commits the remote does not have yet
+  if ! CODEINTEL_DIR="$O" "$O/bin/publish-public.sh" --check "$lsha" ${since:+--since "$since"}; then
+    echo "pre-push: refused — denylist scan of $lsha failed" >&2; rc=1
+  fi
+done
+exit $rc

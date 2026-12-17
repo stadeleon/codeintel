@@ -1,0 +1,3873 @@
+{
+ "cases": [
+  {
+   "expected_ids": [
+    "DOC-001",
+    "DOC-002",
+    "DOC-004",
+    "PROC-002",
+    "PROC-007",
+    "PROC-008",
+    "PROC-009",
+    "PROC-010",
+    "PROC-017",
+    "PROC-019",
+    "PROC-020",
+    "PROC-021",
+    "VER-001",
+    "VER-002",
+    "VER-003",
+    "VER-004",
+    "VER-005",
+    "VER-006",
+    "VER-008",
+    "TEST-001",
+    "TEST-005",
+    "CONF-001",
+    "CONF-002",
+    "CONF-004",
+    "CONF-005",
+    "LANG-001",
+    "LANG-005",
+    "SEC-002",
+    "TOOL-004",
+    "TOOL-005",
+    "TOOL-010",
+    "TOOL-011",
+    "COMM-001",
+    "COMM-002",
+    "COMM-003",
+    "COMM-005"
+   ],
+   "filters": {
+    "approaches": [],
+    "facets": [],
+    "level": "baseline",
+    "process": [],
+    "profile": "none"
+   }
+  },
+  {
+   "expected_ids": [
+    "DOC-001",
+    "DOC-002",
+    "DOC-004",
+    "PROC-002",
+    "PROC-007",
+    "PROC-008",
+    "PROC-009",
+    "PROC-010",
+    "PROC-011",
+    "PROC-012",
+    "PROC-014",
+    "PROC-017",
+    "PROC-019",
+    "PROC-020",
+    "PROC-021",
+    "PROC-023",
+    "GATE-007",
+    "VER-001",
+    "VER-002",
+    "VER-003",
+    "VER-004",
+    "VER-005",
+    "VER-006",
+    "VER-008",
+    "TEST-001",
+    "TEST-004",
+    "TEST-005",
+    "TEST-006",
+    "TEST-008",
+    "TEST-011",
+    "TEST-012",
+    "TEST-013",
+    "TEST-014",
+    "TEST-015",
+    "TEST-016",
+    "TEST-017",
+    "TEST-018",
+    "CONF-001",
+    "CONF-002",
+    "CONF-003",
+    "CONF-004",
+    "CONF-005",
+    "CONF-007",
+    "LANG-001",
+    "LANG-005",
+    "SEC-002",
+    "SEC-009",
+    "TOOL-004",
+    "TOOL-005",
+    "TOOL-010",
+    "TOOL-011",
+    "COMM-001",
+    "COMM-002",
+    "COMM-003",
+    "COMM-005"
+   ],
+   "filters": {
+    "approaches": [],
+    "facets": [],
+    "level": "standard",
+    "process": [],
+    "profile": "none"
+   }
+  },
+  {
+   "expected_ids": [
+    "DOC-001",
+    "DOC-002",
+    "DOC-004",
+    "PROC-002",
+    "PROC-007",
+    "PROC-008",
+    "PROC-009",
+    "PROC-010",
+    "PROC-011",
+    "PROC-012",
+    "PROC-014",
+    "PROC-017",
+    "PROC-019",
+    "PROC-020",
+    "PROC-021",
+    "PROC-023",
+    "GATE-007",
+    "VER-001",
+    "VER-002",
+    "VER-003",
+    "VER-004",
+    "VER-005",
+    "VER-006",
+    "VER-008",
+    "TEST-001",
+    "TEST-003",
+    "TEST-004",
+    "TEST-005",
+    "TEST-006",
+    "TEST-008",
+    "TEST-011",
+    "TEST-012",
+    "TEST-013",
+    "TEST-014",
+    "TEST-015",
+    "TEST-016",
+    "TEST-017",
+    "TEST-018",
+    "ARCH-001",
+    "ARCH-002",
+    "ARCH-003",
+    "ARCH-004",
+    "CONF-001",
+    "CONF-002",
+    "CONF-003",
+    "CONF-004",
+    "CONF-005",
+    "CONF-007",
+    "CONF-008",
+    "CONF-009",
+    "LANG-001",
+    "LANG-005",
+    "SEC-001",
+    "SEC-002",
+    "SEC-005",
+    "SEC-009",
+    "TOOL-004",
+    "TOOL-005",
+    "TOOL-010",
+    "TOOL-011",
+    "COMM-001",
+    "COMM-002",
+    "COMM-003",
+    "COMM-005"
+   ],
+   "filters": {
+    "approaches": [
+     "layered"
+    ],
+    "facets": [
+     "server"
+    ],
+    "level": "standard",
+    "process": [],
+    "profile": "monolith"
+   }
+  },
+  {
+   "expected_ids": [
+    "DOC-001",
+    "DOC-002",
+    "DOC-003",
+    "DOC-004",
+    "DOC-005",
+    "DOC-006",
+    "DOC-007",
+    "PROC-001",
+    "PROC-002",
+    "PROC-003",
+    "PROC-004",
+    "PROC-005",
+    "PROC-006",
+    "PROC-007",
+    "PROC-008",
+    "PROC-009",
+    "PROC-010",
+    "PROC-011",
+    "PROC-012",
+    "PROC-014",
+    "PROC-016",
+    "PROC-017",
+    "PROC-019",
+    "PROC-020",
+    "PROC-021",
+    "PROC-022",
+    "PROC-023",
+    "ROLE-001",
+    "ROLE-002",
+    "ROLE-003",
+    "ROLE-004",
+    "ROLE-005",
+    "ROLE-006",
+    "ROLE-007",
+    "ROLE-008",
+    "ROLE-009",
+    "ROLE-010",
+    "ROLE-011",
+    "GATE-001",
+    "GATE-002",
+    "GATE-003",
+    "GATE-004",
+    "GATE-005",
+    "GATE-006",
+    "GATE-007",
+    "VER-001",
+    "VER-002",
+    "VER-003",
+    "VER-004",
+    "VER-005",
+    "VER-006",
+    "VER-007",
+    "VER-008",
+    "TEST-001",
+    "TEST-003",
+    "TEST-004",
+    "TEST-005",
+    "TEST-006",
+    "TEST-007",
+    "TEST-008",
+    "TEST-010",
+    "TEST-011",
+    "TEST-012",
+    "TEST-013",
+    "TEST-014",
+    "TEST-015",
+    "TEST-016",
+    "TEST-017",
+    "TEST-018",
+    "TEST-019",
+    "ARCH-001",
+    "ARCH-002",
+    "ARCH-003",
+    "ARCH-004",
+    "ARCH-005",
+    "ARCH-006",
+    "ARCH-007",
+    "ARCH-008",
+    "ARCH-009",
+    "ARCH-010",
+    "ARCH-011",
+    "ARCH-012",
+    "ARCH-013",
+    "ARCH-014",
+    "ARCH-015",
+    "ARCH-016",
+    "ARCH-017",
+    "ARCH-018",
+    "ARCH-019",
+    "ARCH-020",
+    "ARCH-023",
+    "ARCH-025",
+    "ARCH-026",
+    "ARCH-027",
+    "CONF-001",
+    "CONF-002",
+    "CONF-003",
+    "CONF-004",
+    "CONF-005",
+    "CONF-007",
+    "CONF-008",
+    "CONF-009",
+    "LANG-001",
+    "LANG-005",
+    "UI-001",
+    "UI-002",
+    "UI-003",
+    "UI-004",
+    "UI-005",
+    "SEC-001",
+    "SEC-002",
+    "SEC-005",
+    "SEC-009",
+    "TOOL-002",
+    "TOOL-003",
+    "TOOL-004",
+    "TOOL-005",
+    "TOOL-010",
+    "TOOL-011",
+    "TOOL-012",
+    "COMM-001",
+    "COMM-002",
+    "COMM-003",
+    "COMM-004",
+    "COMM-005",
+    "COMM-006"
+   ],
+   "filters": {
+    "approaches": [
+     "ddd",
+     "hexagonal"
+    ],
+    "facets": [
+     "ui",
+     "server"
+    ],
+    "level": "strict",
+    "process": [
+     "spec-driven",
+     "agent-team"
+    ],
+    "profile": "modular-monolith"
+   }
+  },
+  {
+   "expected_ids": [
+    "DOC-001",
+    "DOC-002",
+    "DOC-003",
+    "DOC-004",
+    "DOC-005",
+    "DOC-006",
+    "PROC-001",
+    "PROC-002",
+    "PROC-003",
+    "PROC-004",
+    "PROC-005",
+    "PROC-006",
+    "PROC-007",
+    "PROC-008",
+    "PROC-009",
+    "PROC-010",
+    "PROC-011",
+    "PROC-012",
+    "PROC-014",
+    "PROC-017",
+    "PROC-019",
+    "PROC-020",
+    "PROC-021",
+    "PROC-022",
+    "PROC-023",
+    "GATE-007",
+    "VER-001",
+    "VER-002",
+    "VER-003",
+    "VER-004",
+    "VER-005",
+    "VER-006",
+    "VER-007",
+    "VER-008",
+    "TEST-001",
+    "TEST-004",
+    "TEST-005",
+    "TEST-006",
+    "TEST-007",
+    "TEST-008",
+    "TEST-010",
+    "TEST-011",
+    "TEST-012",
+    "TEST-013",
+    "TEST-014",
+    "TEST-015",
+    "TEST-016",
+    "TEST-017",
+    "TEST-018",
+    "TEST-019",
+    "ARCH-008",
+    "ARCH-009",
+    "ARCH-010",
+    "ARCH-011",
+    "ARCH-012",
+    "ARCH-013",
+    "ARCH-015",
+    "ARCH-023",
+    "ARCH-024",
+    "ARCH-025",
+    "ARCH-027",
+    "CONF-001",
+    "CONF-002",
+    "CONF-003",
+    "CONF-004",
+    "CONF-005",
+    "CONF-007",
+    "LANG-001",
+    "LANG-005",
+    "UI-001",
+    "UI-002",
+    "UI-003",
+    "UI-004",
+    "UI-005",
+    "SEC-002",
+    "SEC-009",
+    "TOOL-004",
+    "TOOL-005",
+    "TOOL-010",
+    "TOOL-011",
+    "COMM-001",
+    "COMM-002",
+    "COMM-003",
+    "COMM-005"
+   ],
+   "filters": {
+    "approaches": [
+     "event-driven"
+    ],
+    "facets": [
+     "ui"
+    ],
+    "level": "strict",
+    "process": [
+     "spec-driven"
+    ],
+    "profile": "microservices-ready"
+   }
+  }
+ ],
+ "rules": [
+  {
+   "approaches": [],
+   "area": "DOC",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/01-DOC.md#DOC-001",
+   "facets": [],
+   "group": "process",
+   "id": "DOC-001",
+   "level": "baseline",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "baseline": "warning",
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "У кожного джерела правди своя роль"
+  },
+  {
+   "approaches": [],
+   "area": "DOC",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/01-DOC.md#DOC-002",
+   "facets": [],
+   "group": "process",
+   "id": "DOC-002",
+   "level": "baseline",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "baseline": "warning",
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Пріоритет джерел і явна розбіжність"
+  },
+  {
+   "approaches": [],
+   "area": "DOC",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/01-DOC.md#DOC-003",
+   "facets": [],
+   "group": "process",
+   "id": "DOC-003",
+   "level": "baseline",
+   "optional": false,
+   "process": [
+    "spec-driven"
+   ],
+   "profiles": [],
+   "severity": {
+    "baseline": "warning",
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Вхідний бриф заморожується"
+  },
+  {
+   "approaches": [],
+   "area": "DOC",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/01-DOC.md#DOC-004",
+   "facets": [],
+   "group": "process",
+   "id": "DOC-004",
+   "level": "baseline",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "baseline": "warning",
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "ADR не переписуються — лише нові ADR і поправки"
+  },
+  {
+   "approaches": [],
+   "area": "DOC",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/01-DOC.md#DOC-005",
+   "facets": [],
+   "group": "process",
+   "id": "DOC-005",
+   "level": "standard",
+   "optional": false,
+   "process": [
+    "spec-driven"
+   ],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Картка задачі зв'язує тікет, зміну, специфікацію, ADR і рішення"
+  },
+  {
+   "approaches": [],
+   "area": "DOC",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/01-DOC.md#DOC-006",
+   "facets": [],
+   "group": "process",
+   "id": "DOC-006",
+   "level": "standard",
+   "optional": false,
+   "process": [
+    "spec-driven"
+   ],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Картка й індекс оновлюються в тому ж коміті"
+  },
+  {
+   "approaches": [],
+   "area": "DOC",
+   "check_kinds": [
+    "manual"
+   ],
+   "doc": "rules/01-DOC.md#DOC-007",
+   "facets": [],
+   "group": "process",
+   "id": "DOC-007",
+   "level": "baseline",
+   "optional": false,
+   "process": [
+    "agent-team",
+    "solo-agent"
+   ],
+   "profiles": [],
+   "severity": {
+    "baseline": "note",
+    "standard": "note",
+    "strict": "note"
+   },
+   "title": "Одна інструкція для всіх інструментів"
+  },
+  {
+   "approaches": [],
+   "area": "PROC",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/02-PROC.md#PROC-001",
+   "facets": [],
+   "group": "process",
+   "id": "PROC-001",
+   "level": "baseline",
+   "optional": false,
+   "process": [
+    "spec-driven"
+   ],
+   "profiles": [],
+   "severity": {
+    "baseline": "warning",
+    "standard": "warning",
+    "strict": "critical"
+   },
+   "title": "Нова поведінка — лише через зміну специфікації"
+  },
+  {
+   "approaches": [],
+   "area": "PROC",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/02-PROC.md#PROC-002",
+   "facets": [],
+   "group": "process",
+   "id": "PROC-002",
+   "level": "baseline",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "baseline": "warning",
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Одна задача — одна зміна, один ID скрізь"
+  },
+  {
+   "approaches": [],
+   "area": "PROC",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/02-PROC.md#PROC-003",
+   "facets": [],
+   "group": "process",
+   "id": "PROC-003",
+   "level": "standard",
+   "optional": false,
+   "process": [
+    "spec-driven"
+   ],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Склад зміни: пропозиція, дизайн, задачі, дельти"
+  },
+  {
+   "approaches": [],
+   "area": "PROC",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/02-PROC.md#PROC-004",
+   "facets": [],
+   "group": "process",
+   "id": "PROC-004",
+   "level": "standard",
+   "optional": false,
+   "process": [
+    "spec-driven"
+   ],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Сценарії — спостережувана поведінка, числові цілі — сценарієм-заміром"
+  },
+  {
+   "approaches": [],
+   "area": "PROC",
+   "check_kinds": [
+    "manual"
+   ],
+   "doc": "rules/02-PROC.md#PROC-005",
+   "facets": [],
+   "group": "process",
+   "id": "PROC-005",
+   "level": "baseline",
+   "optional": false,
+   "process": [
+    "spec-driven"
+   ],
+   "profiles": [],
+   "severity": {
+    "baseline": "warning",
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Пропозиція → «ок» власника → реалізація → архівація"
+  },
+  {
+   "approaches": [],
+   "area": "PROC",
+   "check_kinds": [
+    "manual"
+   ],
+   "doc": "rules/02-PROC.md#PROC-006",
+   "facets": [],
+   "group": "process",
+   "id": "PROC-006",
+   "level": "standard",
+   "optional": false,
+   "process": [
+    "spec-driven",
+    "agent-team",
+    "solo-agent"
+   ],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Автономна реалізація, коли рішення вже узгоджені"
+  },
+  {
+   "approaches": [],
+   "area": "PROC",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/02-PROC.md#PROC-007",
+   "facets": [],
+   "group": "process",
+   "id": "PROC-007",
+   "level": "baseline",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "baseline": "warning",
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Беклог у репозиторії"
+  },
+  {
+   "approaches": [],
+   "area": "PROC",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/02-PROC.md#PROC-008",
+   "facets": [],
+   "group": "process",
+   "id": "PROC-008",
+   "level": "baseline",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "baseline": "warning",
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Статус змінюється в тому ж коміті, що його змінює"
+  },
+  {
+   "approaches": [],
+   "area": "PROC",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/02-PROC.md#PROC-009",
+   "facets": [],
+   "group": "process",
+   "id": "PROC-009",
+   "level": "baseline",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "baseline": "warning",
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Пункт задачі закривається виміром, а не наміром"
+  },
+  {
+   "approaches": [],
+   "area": "PROC",
+   "check_kinds": [
+    "review",
+    "script"
+   ],
+   "doc": "rules/02-PROC.md#PROC-010",
+   "facets": [],
+   "group": "process",
+   "id": "PROC-010",
+   "level": "baseline",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "baseline": "warning",
+    "standard": "warning",
+    "strict": "critical"
+   },
+   "title": "Definition of Done"
+  },
+  {
+   "approaches": [],
+   "area": "PROC",
+   "check_kinds": [
+    "hook",
+    "review"
+   ],
+   "doc": "rules/02-PROC.md#PROC-011",
+   "facets": [],
+   "group": "process",
+   "id": "PROC-011",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "critical",
+    "strict": "critical"
+   },
+   "title": "Гілка інтеграції й релізна гілка"
+  },
+  {
+   "approaches": [],
+   "area": "PROC",
+   "check_kinds": [
+    "manual"
+   ],
+   "doc": "rules/02-PROC.md#PROC-012",
+   "facets": [],
+   "group": "process",
+   "id": "PROC-012",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Одна голова"
+  },
+  {
+   "approaches": [],
+   "area": "PROC",
+   "check_kinds": [
+    "manual"
+   ],
+   "doc": "rules/02-PROC.md#PROC-013",
+   "facets": [
+    "containers"
+   ],
+   "group": "process",
+   "id": "PROC-013",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Після злиття — стенд з інтеграційної гілки"
+  },
+  {
+   "approaches": [],
+   "area": "PROC",
+   "check_kinds": [
+    "script",
+    "review"
+   ],
+   "doc": "rules/02-PROC.md#PROC-014",
+   "facets": [],
+   "group": "process",
+   "id": "PROC-014",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Обсяг перевірок: у тікеті — зачеплене, повний прогін — перед релізом"
+  },
+  {
+   "approaches": [],
+   "area": "PROC",
+   "check_kinds": [
+    "manual"
+   ],
+   "doc": "rules/02-PROC.md#PROC-016",
+   "facets": [],
+   "group": "process",
+   "id": "PROC-016",
+   "level": "standard",
+   "optional": false,
+   "process": [
+    "agent-team",
+    "human-team"
+   ],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Послідовно за замовчуванням, паралельно — лише ізольовано"
+  },
+  {
+   "approaches": [],
+   "area": "PROC",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/02-PROC.md#PROC-017",
+   "facets": [],
+   "group": "process",
+   "id": "PROC-017",
+   "level": "baseline",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "baseline": "warning",
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Спершу правильність, без передчасної оптимізації"
+  },
+  {
+   "approaches": [],
+   "area": "PROC",
+   "check_kinds": [
+    "manual"
+   ],
+   "doc": "rules/02-PROC.md#PROC-018",
+   "facets": [
+    "ml-models"
+   ],
+   "group": "process",
+   "id": "PROC-018",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Важкі прогони — з попередженням і по одному"
+  },
+  {
+   "approaches": [],
+   "area": "PROC",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/02-PROC.md#PROC-019",
+   "facets": [],
+   "group": "process",
+   "id": "PROC-019",
+   "level": "baseline",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "baseline": "warning",
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Читати код перед зміною"
+  },
+  {
+   "approaches": [],
+   "area": "PROC",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/02-PROC.md#PROC-020",
+   "facets": [],
+   "group": "process",
+   "id": "PROC-020",
+   "level": "baseline",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "baseline": "warning",
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Лише повні рішення"
+  },
+  {
+   "approaches": [],
+   "area": "PROC",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/02-PROC.md#PROC-021",
+   "facets": [],
+   "group": "process",
+   "id": "PROC-021",
+   "level": "baseline",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "baseline": "note",
+    "standard": "note",
+    "strict": "note"
+   },
+   "title": "Коміти: conventional, малі, атомарні"
+  },
+  {
+   "approaches": [],
+   "area": "PROC",
+   "check_kinds": [
+    "manual"
+   ],
+   "doc": "rules/02-PROC.md#PROC-022",
+   "facets": [],
+   "group": "process",
+   "id": "PROC-022",
+   "level": "standard",
+   "optional": false,
+   "process": [
+    "spec-driven"
+   ],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Записи інструментом специфікацій — коли рішення узгоджене"
+  },
+  {
+   "approaches": [],
+   "area": "PROC",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/02-PROC.md#PROC-023",
+   "facets": [],
+   "group": "process",
+   "id": "PROC-023",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Відкладене власником не блокує злиття"
+  },
+  {
+   "approaches": [],
+   "area": "ROLE",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/03-ROLE.md#ROLE-001",
+   "facets": [],
+   "group": "process",
+   "id": "ROLE-001",
+   "level": "standard",
+   "optional": false,
+   "process": [
+    "agent-team",
+    "human-team"
+   ],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Ролі визначено письмово"
+  },
+  {
+   "approaches": [],
+   "area": "ROLE",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/03-ROLE.md#ROLE-002",
+   "facets": [],
+   "group": "process",
+   "id": "ROLE-002",
+   "level": "standard",
+   "optional": false,
+   "process": [
+    "agent-team",
+    "human-team"
+   ],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "critical"
+   },
+   "title": "Архітектор вирішує контракт"
+  },
+  {
+   "approaches": [],
+   "area": "ROLE",
+   "check_kinds": [
+    "hook",
+    "review"
+   ],
+   "doc": "rules/03-ROLE.md#ROLE-003",
+   "facets": [],
+   "group": "process",
+   "id": "ROLE-003",
+   "level": "standard",
+   "optional": false,
+   "process": [
+    "agent-team",
+    "human-team"
+   ],
+   "profiles": [],
+   "severity": {
+    "standard": "critical",
+    "strict": "critical"
+   },
+   "title": "Розробник не змінює тестів"
+  },
+  {
+   "approaches": [],
+   "area": "ROLE",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/03-ROLE.md#ROLE-004",
+   "facets": [],
+   "group": "process",
+   "id": "ROLE-004",
+   "level": "standard",
+   "optional": false,
+   "process": [
+    "agent-team",
+    "human-team"
+   ],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "critical"
+   },
+   "title": "Окремий тестувальник відповідає за те, що працювало раніше"
+  },
+  {
+   "approaches": [],
+   "area": "ROLE",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/03-ROLE.md#ROLE-005",
+   "facets": [],
+   "group": "process",
+   "id": "ROLE-005",
+   "level": "standard",
+   "optional": false,
+   "process": [
+    "agent-team",
+    "human-team"
+   ],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "critical"
+   },
+   "title": "Рев'юер лише читає й доповідає"
+  },
+  {
+   "approaches": [],
+   "area": "ROLE",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/03-ROLE.md#ROLE-006",
+   "facets": [],
+   "group": "process",
+   "id": "ROLE-006",
+   "level": "standard",
+   "optional": false,
+   "process": [
+    "agent-team"
+   ],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "critical"
+   },
+   "title": "Тімлід не править файлів репозиторію"
+  },
+  {
+   "approaches": [],
+   "area": "ROLE",
+   "check_kinds": [
+    "manual"
+   ],
+   "doc": "rules/03-ROLE.md#ROLE-007",
+   "facets": [],
+   "group": "process",
+   "id": "ROLE-007",
+   "level": "standard",
+   "optional": false,
+   "process": [
+    "agent-team",
+    "human-team"
+   ],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "critical"
+   },
+   "title": "Тімлід перевіряє сам, перш ніж злити"
+  },
+  {
+   "approaches": [],
+   "area": "ROLE",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/03-ROLE.md#ROLE-008",
+   "facets": [],
+   "group": "process",
+   "id": "ROLE-008",
+   "level": "standard",
+   "optional": false,
+   "process": [
+    "agent-team",
+    "human-team"
+   ],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Матриця «що змінюється — ким»"
+  },
+  {
+   "approaches": [],
+   "area": "ROLE",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/03-ROLE.md#ROLE-009",
+   "facets": [],
+   "group": "process",
+   "id": "ROLE-009",
+   "level": "standard",
+   "optional": false,
+   "process": [
+    "agent-team"
+   ],
+   "profiles": [],
+   "severity": {
+    "standard": "note",
+    "strict": "note"
+   },
+   "title": "Модель агента за роллю"
+  },
+  {
+   "approaches": [],
+   "area": "ROLE",
+   "check_kinds": [
+    "hook",
+    "manual"
+   ],
+   "doc": "rules/03-ROLE.md#ROLE-010",
+   "facets": [],
+   "group": "process",
+   "id": "ROLE-010",
+   "level": "strict",
+   "optional": false,
+   "process": [
+    "agent-team"
+   ],
+   "profiles": [],
+   "severity": {
+    "strict": "critical"
+   },
+   "title": "Ідентичність ролі, яку бачать ворота, стабільна"
+  },
+  {
+   "approaches": [],
+   "area": "ROLE",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/03-ROLE.md#ROLE-011",
+   "facets": [],
+   "group": "process",
+   "id": "ROLE-011",
+   "level": "standard",
+   "optional": false,
+   "process": [
+    "agent-team"
+   ],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Бриф і звіт мають обов'язкові частини"
+  },
+  {
+   "approaches": [],
+   "area": "GATE",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/04-GATE.md#GATE-001",
+   "facets": [],
+   "group": "quality",
+   "id": "GATE-001",
+   "level": "standard",
+   "optional": false,
+   "process": [
+    "agent-team",
+    "human-team"
+   ],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "critical"
+   },
+   "title": "Порядок воріт"
+  },
+  {
+   "approaches": [],
+   "area": "GATE",
+   "check_kinds": [
+    "hook",
+    "review"
+   ],
+   "doc": "rules/04-GATE.md#GATE-002",
+   "facets": [],
+   "group": "quality",
+   "id": "GATE-002",
+   "level": "standard",
+   "optional": false,
+   "process": [
+    "agent-team",
+    "human-team"
+   ],
+   "profiles": [],
+   "severity": {
+    "standard": "critical",
+    "strict": "critical"
+   },
+   "title": "Злиття вимагає приміток `tests` і `review`"
+  },
+  {
+   "approaches": [],
+   "area": "GATE",
+   "check_kinds": [
+    "hook"
+   ],
+   "doc": "rules/04-GATE.md#GATE-003",
+   "facets": [],
+   "group": "quality",
+   "id": "GATE-003",
+   "level": "strict",
+   "optional": false,
+   "process": [
+    "agent-team"
+   ],
+   "profiles": [],
+   "severity": {
+    "strict": "critical"
+   },
+   "title": "Хто ставить яку примітку"
+  },
+  {
+   "approaches": [],
+   "area": "GATE",
+   "check_kinds": [
+    "hook"
+   ],
+   "doc": "rules/04-GATE.md#GATE-004",
+   "facets": [],
+   "group": "quality",
+   "id": "GATE-004",
+   "level": "strict",
+   "optional": false,
+   "process": [
+    "agent-team",
+    "human-team"
+   ],
+   "profiles": [],
+   "severity": {
+    "strict": "warning"
+   },
+   "title": "Винятки воріт — лише вже перевірене"
+  },
+  {
+   "approaches": [],
+   "area": "GATE",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/04-GATE.md#GATE-005",
+   "facets": [],
+   "group": "quality",
+   "id": "GATE-005",
+   "level": "standard",
+   "optional": false,
+   "process": [
+    "agent-team",
+    "human-team"
+   ],
+   "profiles": [],
+   "severity": {
+    "standard": "critical",
+    "strict": "critical"
+   },
+   "title": "Ворота діють і для термінових правок"
+  },
+  {
+   "approaches": [],
+   "area": "GATE",
+   "check_kinds": [
+    "hook"
+   ],
+   "doc": "rules/04-GATE.md#GATE-006",
+   "facets": [],
+   "group": "quality",
+   "id": "GATE-006",
+   "level": "strict",
+   "optional": false,
+   "process": [
+    "agent-team"
+   ],
+   "profiles": [],
+   "severity": {
+    "strict": "critical"
+   },
+   "title": "Захищені класи шляхів"
+  },
+  {
+   "approaches": [],
+   "area": "GATE",
+   "check_kinds": [
+    "hook",
+    "test",
+    "script"
+   ],
+   "doc": "rules/04-GATE.md#GATE-007",
+   "facets": [],
+   "group": "quality",
+   "id": "GATE-007",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "critical"
+   },
+   "title": "Ворота мають власні тести, які доводять червоне"
+  },
+  {
+   "approaches": [],
+   "area": "VER",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/05-VER.md#VER-001",
+   "facets": [],
+   "group": "quality",
+   "id": "VER-001",
+   "level": "baseline",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "baseline": "warning",
+    "standard": "critical",
+    "strict": "critical"
+   },
+   "title": "Перелік перевірок — не перевірка"
+  },
+  {
+   "approaches": [],
+   "area": "VER",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/05-VER.md#VER-002",
+   "facets": [],
+   "group": "quality",
+   "id": "VER-002",
+   "level": "baseline",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "baseline": "warning",
+    "standard": "warning",
+    "strict": "critical"
+   },
+   "title": "Греп міряє написання, а не властивість"
+  },
+  {
+   "approaches": [],
+   "area": "VER",
+   "check_kinds": [
+    "measurement"
+   ],
+   "doc": "rules/05-VER.md#VER-003",
+   "facets": [],
+   "group": "quality",
+   "id": "VER-003",
+   "level": "baseline",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "baseline": "warning",
+    "standard": "critical",
+    "strict": "critical"
+   },
+   "title": "Числовий критерій міряється числом"
+  },
+  {
+   "approaches": [],
+   "area": "VER",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/05-VER.md#VER-004",
+   "facets": [],
+   "group": "quality",
+   "id": "VER-004",
+   "level": "baseline",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "baseline": "warning",
+    "standard": "warning",
+    "strict": "critical"
+   },
+   "title": "Твердження про репозиторій називає гілку й коміт"
+  },
+  {
+   "approaches": [],
+   "area": "VER",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/05-VER.md#VER-005",
+   "facets": [],
+   "group": "quality",
+   "id": "VER-005",
+   "level": "baseline",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "baseline": "warning",
+    "standard": "warning",
+    "strict": "critical"
+   },
+   "title": "Звіт: що запускав, що пройшло, що впало"
+  },
+  {
+   "approaches": [],
+   "area": "VER",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/05-VER.md#VER-006",
+   "facets": [],
+   "group": "quality",
+   "id": "VER-006",
+   "level": "baseline",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "baseline": "warning",
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Гіпотеза позначається як гіпотеза"
+  },
+  {
+   "approaches": [],
+   "area": "VER",
+   "check_kinds": [
+    "test",
+    "script"
+   ],
+   "doc": "rules/05-VER.md#VER-007",
+   "facets": [],
+   "group": "quality",
+   "id": "VER-007",
+   "level": "strict",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "strict": "critical"
+   },
+   "title": "Пропуск не є перевіркою"
+  },
+  {
+   "approaches": [],
+   "area": "VER",
+   "check_kinds": [
+    "script",
+    "review"
+   ],
+   "doc": "rules/05-VER.md#VER-008",
+   "facets": [],
+   "group": "quality",
+   "id": "VER-008",
+   "level": "baseline",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "baseline": "warning",
+    "standard": "critical",
+    "strict": "critical"
+   },
+   "title": "Вердикт прогону — за числами з журналу"
+  },
+  {
+   "approaches": [],
+   "area": "TEST",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/06-TEST.md#TEST-001",
+   "facets": [],
+   "group": "quality",
+   "id": "TEST-001",
+   "level": "baseline",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "baseline": "warning",
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Тест перевіряє поведінку й детермінований"
+  },
+  {
+   "approaches": [],
+   "area": "TEST",
+   "check_kinds": [
+    "test",
+    "review"
+   ],
+   "doc": "rules/06-TEST.md#TEST-002",
+   "facets": [
+    "ml-models"
+   ],
+   "group": "quality",
+   "id": "TEST-002",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "critical"
+   },
+   "title": "Моделі й важкі двигуни — стаби, шлях — справжній"
+  },
+  {
+   "approaches": [],
+   "area": "TEST",
+   "check_kinds": [
+    "test",
+    "db-test"
+   ],
+   "doc": "rules/06-TEST.md#TEST-003",
+   "facets": [
+    "server"
+   ],
+   "group": "quality",
+   "id": "TEST-003",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "critical"
+   },
+   "title": "Фейки для швидкості, справжній сервіс для меж"
+  },
+  {
+   "approaches": [],
+   "area": "TEST",
+   "check_kinds": [
+    "test",
+    "build-graph"
+   ],
+   "doc": "rules/06-TEST.md#TEST-004",
+   "facets": [],
+   "group": "quality",
+   "id": "TEST-004",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "critical"
+   },
+   "title": "Тестові хуки — лише в dev, вирізаються зі збірки"
+  },
+  {
+   "approaches": [],
+   "area": "TEST",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/06-TEST.md#TEST-005",
+   "facets": [],
+   "group": "quality",
+   "id": "TEST-005",
+   "level": "baseline",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "baseline": "warning",
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Без передчасних стрес-тестів"
+  },
+  {
+   "approaches": [],
+   "area": "TEST",
+   "check_kinds": [
+    "test",
+    "review"
+   ],
+   "doc": "rules/06-TEST.md#TEST-006",
+   "facets": [],
+   "group": "quality",
+   "id": "TEST-006",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Політика нестабільних тестів"
+  },
+  {
+   "approaches": [],
+   "area": "TEST",
+   "check_kinds": [
+    "test",
+    "review"
+   ],
+   "doc": "rules/06-TEST.md#TEST-007",
+   "facets": [
+    "ui"
+   ],
+   "group": "quality",
+   "id": "TEST-007",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Обсяг e2e: у тікеті — змінене, повний — перед релізом"
+  },
+  {
+   "approaches": [],
+   "area": "TEST",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/06-TEST.md#TEST-008",
+   "facets": [],
+   "group": "quality",
+   "id": "TEST-008",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Набір тестів для зміни — за графом викликів"
+  },
+  {
+   "approaches": [],
+   "area": "TEST",
+   "check_kinds": [
+    "script"
+   ],
+   "doc": "rules/06-TEST.md#TEST-009",
+   "facets": [
+    "containers"
+   ],
+   "group": "quality",
+   "id": "TEST-009",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "e2e і стенди — в ізольованих просторах"
+  },
+  {
+   "approaches": [],
+   "area": "TEST",
+   "check_kinds": [
+    "test"
+   ],
+   "doc": "rules/06-TEST.md#TEST-010",
+   "facets": [],
+   "group": "quality",
+   "id": "TEST-010",
+   "level": "strict",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "strict": "critical"
+   },
+   "title": "Тест доводить, що ловить"
+  },
+  {
+   "approaches": [],
+   "area": "TEST",
+   "check_kinds": [
+    "measurement"
+   ],
+   "doc": "rules/06-TEST.md#TEST-011",
+   "facets": [],
+   "group": "quality",
+   "id": "TEST-011",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Заміри продуктивності — на тихій машині"
+  },
+  {
+   "approaches": [],
+   "area": "TEST",
+   "check_kinds": [
+    "test",
+    "script",
+    "review"
+   ],
+   "doc": "rules/06-TEST.md#TEST-012",
+   "facets": [],
+   "group": "quality",
+   "id": "TEST-012",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "critical"
+   },
+   "title": "Тести безпечні для паралельного запуску"
+  },
+  {
+   "approaches": [],
+   "area": "TEST",
+   "check_kinds": [
+    "lint",
+    "review"
+   ],
+   "doc": "rules/06-TEST.md#TEST-013",
+   "facets": [],
+   "group": "quality",
+   "id": "TEST-013",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "critical"
+   },
+   "title": "Без справжнього очікування"
+  },
+  {
+   "approaches": [],
+   "area": "TEST",
+   "check_kinds": [
+    "review",
+    "measurement"
+   ],
+   "doc": "rules/06-TEST.md#TEST-014",
+   "facets": [],
+   "group": "quality",
+   "id": "TEST-014",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Дорогу підготовку спільно використовують свідомо"
+  },
+  {
+   "approaches": [],
+   "area": "TEST",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/06-TEST.md#TEST-015",
+   "facets": [],
+   "group": "quality",
+   "id": "TEST-015",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Піраміда тестів без дублікатів"
+  },
+  {
+   "approaches": [],
+   "area": "TEST",
+   "check_kinds": [
+    "script",
+    "measurement",
+    "review"
+   ],
+   "doc": "rules/06-TEST.md#TEST-016",
+   "facets": [],
+   "group": "quality",
+   "id": "TEST-016",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Час тестів видно"
+  },
+  {
+   "approaches": [],
+   "area": "TEST",
+   "check_kinds": [
+    "test",
+    "review"
+   ],
+   "doc": "rules/06-TEST.md#TEST-017",
+   "facets": [],
+   "group": "quality",
+   "id": "TEST-017",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Повільні й важкі тести позначено явно"
+  },
+  {
+   "approaches": [],
+   "area": "TEST",
+   "check_kinds": [
+    "test"
+   ],
+   "doc": "rules/06-TEST.md#TEST-018",
+   "facets": [],
+   "group": "quality",
+   "id": "TEST-018",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Контрольний прогін зі зсунутим годинником"
+  },
+  {
+   "approaches": [],
+   "area": "TEST",
+   "check_kinds": [
+    "test",
+    "measurement"
+   ],
+   "doc": "rules/06-TEST.md#TEST-019",
+   "facets": [],
+   "group": "quality",
+   "id": "TEST-019",
+   "level": "strict",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "strict": "warning"
+   },
+   "title": "Мутаційна перевірка продуктових тестів"
+  },
+  {
+   "approaches": [
+    "layered",
+    "hexagonal",
+    "ddd"
+   ],
+   "area": "ARCH",
+   "check_kinds": [
+    "arch-test"
+   ],
+   "doc": "rules/07-ARCH.md#ARCH-001",
+   "facets": [],
+   "group": "architecture",
+   "id": "ARCH-001",
+   "level": "baseline",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "baseline": "warning",
+    "standard": "critical",
+    "strict": "critical"
+   },
+   "title": "Межі перевіряє тест, а не рев'ю"
+  },
+  {
+   "approaches": [
+    "layered",
+    "hexagonal",
+    "ddd"
+   ],
+   "area": "ARCH",
+   "check_kinds": [
+    "arch-test"
+   ],
+   "doc": "rules/07-ARCH.md#ARCH-002",
+   "facets": [],
+   "group": "architecture",
+   "id": "ARCH-002",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "critical",
+    "strict": "critical"
+   },
+   "title": "Замкнений світ: кожен файл класифіковано"
+  },
+  {
+   "approaches": [
+    "layered",
+    "hexagonal"
+   ],
+   "area": "ARCH",
+   "check_kinds": [
+    "arch-test"
+   ],
+   "doc": "rules/07-ARCH.md#ARCH-003",
+   "facets": [],
+   "group": "architecture",
+   "id": "ARCH-003",
+   "level": "baseline",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "baseline": "warning",
+    "standard": "critical",
+    "strict": "critical"
+   },
+   "title": "Напрям шарів"
+  },
+  {
+   "approaches": [
+    "layered",
+    "hexagonal",
+    "ddd"
+   ],
+   "area": "ARCH",
+   "check_kinds": [
+    "arch-test"
+   ],
+   "doc": "rules/07-ARCH.md#ARCH-004",
+   "facets": [],
+   "group": "architecture",
+   "id": "ARCH-004",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "critical",
+    "strict": "critical"
+   },
+   "title": "Чистий домен"
+  },
+  {
+   "approaches": [
+    "hexagonal"
+   ],
+   "area": "ARCH",
+   "check_kinds": [
+    "review",
+    "arch-test"
+   ],
+   "doc": "rules/07-ARCH.md#ARCH-005",
+   "facets": [],
+   "group": "architecture",
+   "id": "ARCH-005",
+   "level": "baseline",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "baseline": "warning",
+    "standard": "critical",
+    "strict": "critical"
+   },
+   "title": "Нова залежність від світу — спершу порт"
+  },
+  {
+   "approaches": [
+    "hexagonal"
+   ],
+   "area": "ARCH",
+   "check_kinds": [
+    "arch-test"
+   ],
+   "doc": "rules/07-ARCH.md#ARCH-006",
+   "facets": [],
+   "group": "architecture",
+   "id": "ARCH-006",
+   "level": "strict",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "strict": "critical"
+   },
+   "title": "Одна модель часу, випадковості й таймерів"
+  },
+  {
+   "approaches": [
+    "hexagonal"
+   ],
+   "area": "ARCH",
+   "check_kinds": [
+    "arch-test"
+   ],
+   "doc": "rules/07-ARCH.md#ARCH-007",
+   "facets": [],
+   "group": "architecture",
+   "id": "ARCH-007",
+   "level": "strict",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "strict": "critical"
+   },
+   "title": "Driving-адаптери не роблять вихідного I/O"
+  },
+  {
+   "approaches": [],
+   "area": "ARCH",
+   "check_kinds": [
+    "arch-test",
+    "review"
+   ],
+   "doc": "rules/07-ARCH.md#ARCH-008",
+   "facets": [],
+   "group": "architecture",
+   "id": "ARCH-008",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [
+    "modular-monolith",
+    "microservices-ready"
+   ],
+   "severity": {
+    "standard": "critical",
+    "strict": "critical"
+   },
+   "title": "Контекст — вертикальний зріз"
+  },
+  {
+   "approaches": [],
+   "area": "ARCH",
+   "check_kinds": [
+    "arch-test"
+   ],
+   "doc": "rules/07-ARCH.md#ARCH-009",
+   "facets": [],
+   "group": "architecture",
+   "id": "ARCH-009",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [
+    "modular-monolith",
+    "microservices-ready"
+   ],
+   "severity": {
+    "standard": "critical",
+    "strict": "critical"
+   },
+   "title": "Між контекстами — лише `public` і лише за стрілками"
+  },
+  {
+   "approaches": [],
+   "area": "ARCH",
+   "check_kinds": [
+    "arch-test"
+   ],
+   "doc": "rules/07-ARCH.md#ARCH-010",
+   "facets": [],
+   "group": "architecture",
+   "id": "ARCH-010",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [
+    "modular-monolith",
+    "microservices-ready"
+   ],
+   "severity": {
+    "standard": "critical",
+    "strict": "critical"
+   },
+   "title": "Карта стрілок ациклічна; «вгору» — подією"
+  },
+  {
+   "approaches": [],
+   "area": "ARCH",
+   "check_kinds": [
+    "arch-test",
+    "review"
+   ],
+   "doc": "rules/07-ARCH.md#ARCH-011",
+   "facets": [],
+   "group": "architecture",
+   "id": "ARCH-011",
+   "level": "strict",
+   "optional": false,
+   "process": [],
+   "profiles": [
+    "modular-monolith",
+    "microservices-ready"
+   ],
+   "severity": {
+    "strict": "critical"
+   },
+   "title": "Нова стрілка, контекст чи шар — спершу рядок в ADR"
+  },
+  {
+   "approaches": [],
+   "area": "ARCH",
+   "check_kinds": [
+    "arch-test"
+   ],
+   "doc": "rules/07-ARCH.md#ARCH-012",
+   "facets": [],
+   "group": "architecture",
+   "id": "ARCH-012",
+   "level": "strict",
+   "optional": false,
+   "process": [],
+   "profiles": [
+    "modular-monolith",
+    "microservices-ready"
+   ],
+   "severity": {
+    "strict": "critical"
+   },
+   "title": "Без невживаних стрілок"
+  },
+  {
+   "approaches": [],
+   "area": "ARCH",
+   "check_kinds": [
+    "arch-test"
+   ],
+   "doc": "rules/07-ARCH.md#ARCH-013",
+   "facets": [],
+   "group": "architecture",
+   "id": "ARCH-013",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [
+    "modular-monolith",
+    "microservices-ready"
+   ],
+   "severity": {
+    "standard": "critical",
+    "strict": "critical"
+   },
+   "title": "Що можна публікувати в `public`"
+  },
+  {
+   "approaches": [
+    "layered",
+    "hexagonal",
+    "ddd"
+   ],
+   "area": "ARCH",
+   "check_kinds": [
+    "arch-test"
+   ],
+   "doc": "rules/07-ARCH.md#ARCH-014",
+   "facets": [],
+   "group": "architecture",
+   "id": "ARCH-014",
+   "level": "strict",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "strict": "critical"
+   },
+   "title": "Тести підкоряються тим самим стрілкам"
+  },
+  {
+   "approaches": [],
+   "area": "ARCH",
+   "check_kinds": [
+    "arch-test"
+   ],
+   "doc": "rules/07-ARCH.md#ARCH-015",
+   "facets": [],
+   "group": "architecture",
+   "id": "ARCH-015",
+   "level": "strict",
+   "optional": false,
+   "process": [],
+   "profiles": [
+    "modular-monolith",
+    "microservices-ready"
+   ],
+   "severity": {
+    "strict": "critical"
+   },
+   "title": "`shared` — мінімальне ядро з доведеними користувачами"
+  },
+  {
+   "approaches": [
+    "hexagonal"
+   ],
+   "area": "ARCH",
+   "check_kinds": [
+    "arch-test"
+   ],
+   "doc": "rules/07-ARCH.md#ARCH-016",
+   "facets": [],
+   "group": "architecture",
+   "id": "ARCH-016",
+   "level": "strict",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "strict": "critical"
+   },
+   "title": "Фейки — лише в шарі `testing`"
+  },
+  {
+   "approaches": [
+    "layered",
+    "hexagonal",
+    "ddd"
+   ],
+   "area": "ARCH",
+   "check_kinds": [
+    "arch-test"
+   ],
+   "doc": "rules/07-ARCH.md#ARCH-017",
+   "facets": [],
+   "group": "architecture",
+   "id": "ARCH-017",
+   "level": "strict",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "strict": "critical"
+   },
+   "title": "Переліки винятків закриті й не застарівають"
+  },
+  {
+   "approaches": [
+    "layered",
+    "hexagonal",
+    "ddd"
+   ],
+   "area": "ARCH",
+   "check_kinds": [
+    "arch-test"
+   ],
+   "doc": "rules/07-ARCH.md#ARCH-018",
+   "facets": [],
+   "group": "architecture",
+   "id": "ARCH-018",
+   "level": "strict",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "strict": "critical"
+   },
+   "title": "Інші написання не рятують"
+  },
+  {
+   "approaches": [
+    "layered",
+    "hexagonal",
+    "ddd"
+   ],
+   "area": "ARCH",
+   "check_kinds": [
+    "arch-test"
+   ],
+   "doc": "rules/07-ARCH.md#ARCH-019",
+   "facets": [],
+   "group": "architecture",
+   "id": "ARCH-019",
+   "level": "strict",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "strict": "critical"
+   },
+   "title": "Закритий перелік зовнішніх пакетів"
+  },
+  {
+   "approaches": [
+    "hexagonal"
+   ],
+   "area": "ARCH",
+   "check_kinds": [
+    "arch-test"
+   ],
+   "doc": "rules/07-ARCH.md#ARCH-020",
+   "facets": [],
+   "group": "architecture",
+   "id": "ARCH-020",
+   "level": "strict",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "strict": "critical"
+   },
+   "title": "Корені потоків і процесів — закритий перелік"
+  },
+  {
+   "approaches": [],
+   "area": "ARCH",
+   "check_kinds": [
+    "db-test",
+    "arch-test"
+   ],
+   "doc": "rules/07-ARCH.md#ARCH-021",
+   "facets": [
+    "persistent-data"
+   ],
+   "group": "architecture",
+   "id": "ARCH-021",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [
+    "modular-monolith",
+    "microservices-ready"
+   ],
+   "severity": {
+    "standard": "critical",
+    "strict": "critical"
+   },
+   "title": "Дані за контекстами"
+  },
+  {
+   "approaches": [],
+   "area": "ARCH",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/07-ARCH.md#ARCH-022",
+   "facets": [
+    "persistent-data"
+   ],
+   "group": "architecture",
+   "id": "ARCH-022",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [
+    "modular-monolith",
+    "microservices-ready"
+   ],
+   "severity": {
+    "standard": "warning",
+    "strict": "critical"
+   },
+   "title": "Транзакція не перетинає контекст"
+  },
+  {
+   "approaches": [],
+   "area": "ARCH",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/07-ARCH.md#ARCH-023",
+   "facets": [],
+   "group": "architecture",
+   "id": "ARCH-023",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [
+    "modular-monolith",
+    "microservices-ready"
+   ],
+   "severity": {
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Розділ конфігу належить контексту"
+  },
+  {
+   "approaches": [],
+   "area": "ARCH",
+   "check_kinds": [
+    "review",
+    "test"
+   ],
+   "doc": "rules/07-ARCH.md#ARCH-024",
+   "facets": [],
+   "group": "architecture",
+   "id": "ARCH-024",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [
+    "microservices-ready"
+   ],
+   "severity": {
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Рецепт винесення записано й перевіряється контрактом"
+  },
+  {
+   "approaches": [],
+   "area": "ARCH",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/07-ARCH.md#ARCH-025",
+   "facets": [],
+   "group": "architecture",
+   "id": "ARCH-025",
+   "level": "baseline",
+   "optional": false,
+   "process": [],
+   "profiles": [
+    "modular-monolith",
+    "microservices-ready"
+   ],
+   "severity": {
+    "baseline": "warning",
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Мікросервіси — лише з причиною"
+  },
+  {
+   "approaches": [
+    "ddd"
+   ],
+   "area": "ARCH",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/07-ARCH.md#ARCH-026",
+   "facets": [],
+   "group": "architecture",
+   "id": "ARCH-026",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "note",
+    "strict": "note"
+   },
+   "title": "Мова предметної області"
+  },
+  {
+   "approaches": [],
+   "area": "ARCH",
+   "check_kinds": [
+    "arch-test",
+    "build-graph"
+   ],
+   "doc": "rules/07-ARCH.md#ARCH-027",
+   "facets": [
+    "ui"
+   ],
+   "group": "architecture",
+   "id": "ARCH-027",
+   "level": "strict",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "strict": "critical"
+   },
+   "title": "Важкі фреймворки — лише у визначених місцях"
+  },
+  {
+   "approaches": [],
+   "area": "ARCH",
+   "check_kinds": [
+    "build-graph",
+    "arch-test"
+   ],
+   "doc": "rules/07-ARCH.md#ARCH-028",
+   "facets": [
+    "web-bundle"
+   ],
+   "group": "architecture",
+   "id": "ARCH-028",
+   "level": "strict",
+   "optional": false,
+   "process": [],
+   "profiles": [
+    "modular-monolith",
+    "microservices-ready"
+   ],
+   "severity": {
+    "strict": "critical"
+   },
+   "title": "Ізоляція бандлів за точками входу"
+  },
+  {
+   "approaches": [],
+   "area": "ARCH",
+   "check_kinds": [
+    "test",
+    "review"
+   ],
+   "doc": "rules/07-ARCH.md#ARCH-029",
+   "facets": [
+    "polyglot"
+   ],
+   "group": "architecture",
+   "id": "ARCH-029",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "critical",
+    "strict": "critical"
+   },
+   "title": "Контракт у двох мовах — один раз, одним комітом"
+  },
+  {
+   "approaches": [],
+   "area": "CONF",
+   "check_kinds": [
+    "review",
+    "arch-test"
+   ],
+   "doc": "rules/08-CONF.md#CONF-001",
+   "facets": [],
+   "group": "architecture",
+   "id": "CONF-001",
+   "level": "baseline",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "baseline": "warning",
+    "standard": "critical",
+    "strict": "critical"
+   },
+   "title": "Налаштування розгортання — лише з середовища"
+  },
+  {
+   "approaches": [],
+   "area": "CONF",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/08-CONF.md#CONF-002",
+   "facets": [],
+   "group": "architecture",
+   "id": "CONF-002",
+   "level": "baseline",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "baseline": "warning",
+    "standard": "warning",
+    "strict": "critical"
+   },
+   "title": "Параметри поведінки — у версіонованому конфігу, не в коді"
+  },
+  {
+   "approaches": [],
+   "area": "CONF",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/08-CONF.md#CONF-003",
+   "facets": [],
+   "group": "architecture",
+   "id": "CONF-003",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Новий ключ — з дефолтом, поясненням і шляхом відкату"
+  },
+  {
+   "approaches": [],
+   "area": "CONF",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/08-CONF.md#CONF-004",
+   "facets": [],
+   "group": "architecture",
+   "id": "CONF-004",
+   "level": "baseline",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "baseline": "warning",
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Логи — у stdout, без даних користувачів і секретів"
+  },
+  {
+   "approaches": [],
+   "area": "CONF",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/08-CONF.md#CONF-005",
+   "facets": [],
+   "group": "architecture",
+   "id": "CONF-005",
+   "level": "baseline",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "baseline": "warning",
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Точні версії залежностей"
+  },
+  {
+   "approaches": [],
+   "area": "CONF",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/08-CONF.md#CONF-006",
+   "facets": [
+    "containers"
+   ],
+   "group": "architecture",
+   "id": "CONF-006",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Однакове середовище для розробки й сервера"
+  },
+  {
+   "approaches": [],
+   "area": "CONF",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/08-CONF.md#CONF-007",
+   "facets": [],
+   "group": "architecture",
+   "id": "CONF-007",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Збирання окремо від запуску"
+  },
+  {
+   "approaches": [],
+   "area": "CONF",
+   "check_kinds": [
+    "review",
+    "test"
+   ],
+   "doc": "rules/08-CONF.md#CONF-008",
+   "facets": [
+    "server"
+   ],
+   "group": "architecture",
+   "id": "CONF-008",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Процеси без стану, швидкий старт, чиста зупинка"
+  },
+  {
+   "approaches": [],
+   "area": "CONF",
+   "check_kinds": [
+    "test"
+   ],
+   "doc": "rules/08-CONF.md#CONF-009",
+   "facets": [
+    "server"
+   ],
+   "group": "architecture",
+   "id": "CONF-009",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "critical"
+   },
+   "title": "Невідповідне середовище — відмова старту з причиною"
+  },
+  {
+   "approaches": [],
+   "area": "LANG",
+   "check_kinds": [
+    "review",
+    "lint"
+   ],
+   "doc": "rules/09-LANG.md#LANG-001",
+   "facets": [],
+   "group": "architecture",
+   "id": "LANG-001",
+   "level": "baseline",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "baseline": "warning",
+    "standard": "warning",
+    "strict": "critical"
+   },
+   "title": "Код лише англійською"
+  },
+  {
+   "approaches": [],
+   "area": "LANG",
+   "check_kinds": [
+    "lint",
+    "test"
+   ],
+   "doc": "rules/09-LANG.md#LANG-002",
+   "facets": [
+    "ui",
+    "i18n"
+   ],
+   "group": "architecture",
+   "id": "LANG-002",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "critical"
+   },
+   "title": "Текст інтерфейсу — лише в каталогах локалей"
+  },
+  {
+   "approaches": [],
+   "area": "LANG",
+   "check_kinds": [
+    "test"
+   ],
+   "doc": "rules/09-LANG.md#LANG-003",
+   "facets": [
+    "i18n"
+   ],
+   "group": "architecture",
+   "id": "LANG-003",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Однакові ключі й форми в усіх мовах"
+  },
+  {
+   "approaches": [],
+   "area": "LANG",
+   "check_kinds": [
+    "test"
+   ],
+   "doc": "rules/09-LANG.md#LANG-004",
+   "facets": [
+    "http-api",
+    "ui"
+   ],
+   "group": "architecture",
+   "id": "LANG-004",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "critical"
+   },
+   "title": "Відмови сервера — коди з параметрами з реєстру"
+  },
+  {
+   "approaches": [],
+   "area": "LANG",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/09-LANG.md#LANG-005",
+   "facets": [],
+   "group": "architecture",
+   "id": "LANG-005",
+   "level": "baseline",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "baseline": "note",
+    "standard": "note",
+    "strict": "note"
+   },
+   "title": "Спершу пояснення рішення, потім код; коментарі — там, де неочевидно"
+  },
+  {
+   "approaches": [],
+   "area": "UI",
+   "check_kinds": [
+    "manual",
+    "review"
+   ],
+   "doc": "rules/10-UI.md#UI-001",
+   "facets": [
+    "ui"
+   ],
+   "group": "architecture",
+   "id": "UI-001",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Спершу макет, «ок» власника, потім верстка"
+  },
+  {
+   "approaches": [],
+   "area": "UI",
+   "check_kinds": [
+    "manual"
+   ],
+   "doc": "rules/10-UI.md#UI-002",
+   "facets": [
+    "ui"
+   ],
+   "group": "architecture",
+   "id": "UI-002",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "note",
+    "strict": "note"
+   },
+   "title": "Запит на погодження — з посиланнями на конкретні артборди"
+  },
+  {
+   "approaches": [],
+   "area": "UI",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/10-UI.md#UI-003",
+   "facets": [
+    "ui"
+   ],
+   "group": "architecture",
+   "id": "UI-003",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Рівень сучасного SaaS, а не розтягнута мобільна версія"
+  },
+  {
+   "approaches": [],
+   "area": "UI",
+   "check_kinds": [
+    "test",
+    "measurement"
+   ],
+   "doc": "rules/10-UI.md#UI-004",
+   "facets": [
+    "ui"
+   ],
+   "group": "architecture",
+   "id": "UI-004",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "critical"
+   },
+   "title": "Знімки на трьох ширинах і перевірка доступності"
+  },
+  {
+   "approaches": [],
+   "area": "UI",
+   "check_kinds": [
+    "lint",
+    "arch-test"
+   ],
+   "doc": "rules/10-UI.md#UI-005",
+   "facets": [
+    "ui"
+   ],
+   "group": "architecture",
+   "id": "UI-005",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "critical"
+   },
+   "title": "Інтерфейс без небезпечних конструкцій"
+  },
+  {
+   "approaches": [],
+   "area": "SEC",
+   "check_kinds": [
+    "review",
+    "test"
+   ],
+   "doc": "rules/11-SEC.md#SEC-001",
+   "facets": [
+    "server"
+   ],
+   "group": "security-tools",
+   "id": "SEC-001",
+   "level": "baseline",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "baseline": "critical",
+    "standard": "critical",
+    "strict": "critical"
+   },
+   "title": "Назовні — лише з TLS і токеном"
+  },
+  {
+   "approaches": [],
+   "area": "SEC",
+   "check_kinds": [
+    "review",
+    "script"
+   ],
+   "doc": "rules/11-SEC.md#SEC-002",
+   "facets": [],
+   "group": "security-tools",
+   "id": "SEC-002",
+   "level": "baseline",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "baseline": "critical",
+    "standard": "critical",
+    "strict": "critical"
+   },
+   "title": "Секрети — лише через середовище, генерує інструмент"
+  },
+  {
+   "approaches": [],
+   "area": "SEC",
+   "check_kinds": [
+    "review",
+    "test"
+   ],
+   "doc": "rules/11-SEC.md#SEC-003",
+   "facets": [
+    "sensitive-data"
+   ],
+   "group": "security-tools",
+   "id": "SEC-003",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "critical",
+    "strict": "critical"
+   },
+   "title": "Мінімізація чутливих даних"
+  },
+  {
+   "approaches": [],
+   "area": "SEC",
+   "check_kinds": [
+    "test",
+    "review"
+   ],
+   "doc": "rules/11-SEC.md#SEC-004",
+   "facets": [
+    "multi-tenant"
+   ],
+   "group": "security-tools",
+   "id": "SEC-004",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "critical",
+    "strict": "critical"
+   },
+   "title": "Мультитенантність з першого рядка"
+  },
+  {
+   "approaches": [],
+   "area": "SEC",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/11-SEC.md#SEC-005",
+   "facets": [
+    "server"
+   ],
+   "group": "security-tools",
+   "id": "SEC-005",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "critical"
+   },
+   "title": "Модель загроз для змін мережі, сесій і токенів"
+  },
+  {
+   "approaches": [],
+   "area": "SEC",
+   "check_kinds": [
+    "test"
+   ],
+   "doc": "rules/11-SEC.md#SEC-006",
+   "facets": [
+    "http-api"
+   ],
+   "group": "security-tools",
+   "id": "SEC-006",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "critical",
+    "strict": "critical"
+   },
+   "title": "Вхідні канали обмежені"
+  },
+  {
+   "approaches": [],
+   "area": "SEC",
+   "check_kinds": [
+    "test",
+    "review"
+   ],
+   "doc": "rules/11-SEC.md#SEC-007",
+   "facets": [
+    "admin-surface"
+   ],
+   "group": "security-tools",
+   "id": "SEC-007",
+   "level": "strict",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "strict": "critical"
+   },
+   "title": "Адміністративна поверхня — окремо й під журналом"
+  },
+  {
+   "approaches": [],
+   "area": "SEC",
+   "check_kinds": [
+    "review",
+    "script"
+   ],
+   "doc": "rules/11-SEC.md#SEC-008",
+   "facets": [
+    "ml-models"
+   ],
+   "group": "security-tools",
+   "id": "SEC-008",
+   "level": "standard",
+   "optional": true,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Сторонні моделі й бінарники — закріплені, ліцензія — рішення власника"
+  },
+  {
+   "approaches": [],
+   "area": "SEC",
+   "check_kinds": [
+    "test",
+    "review"
+   ],
+   "doc": "rules/11-SEC.md#SEC-009",
+   "facets": [],
+   "group": "security-tools",
+   "id": "SEC-009",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "critical"
+   },
+   "title": "Деградація замість падіння"
+  },
+  {
+   "approaches": [],
+   "area": "TOOL",
+   "check_kinds": [
+    "hook",
+    "review"
+   ],
+   "doc": "rules/12-TOOL.md#TOOL-001",
+   "facets": [
+    "containers"
+   ],
+   "group": "security-tools",
+   "id": "TOOL-001",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "critical",
+    "strict": "critical"
+   },
+   "title": "Мовні рантайми — лише в контейнері"
+  },
+  {
+   "approaches": [],
+   "area": "TOOL",
+   "check_kinds": [
+    "hook",
+    "manual"
+   ],
+   "doc": "rules/12-TOOL.md#TOOL-002",
+   "facets": [],
+   "group": "security-tools",
+   "id": "TOOL-002",
+   "level": "baseline",
+   "optional": false,
+   "process": [
+    "agent-team",
+    "solo-agent"
+   ],
+   "profiles": [],
+   "severity": {
+    "baseline": "critical",
+    "standard": "critical",
+    "strict": "critical"
+   },
+   "title": "Без push без явного слова"
+  },
+  {
+   "approaches": [],
+   "area": "TOOL",
+   "check_kinds": [
+    "manual"
+   ],
+   "doc": "rules/12-TOOL.md#TOOL-003",
+   "facets": [],
+   "group": "security-tools",
+   "id": "TOOL-003",
+   "level": "baseline",
+   "optional": false,
+   "process": [
+    "agent-team",
+    "solo-agent"
+   ],
+   "profiles": [],
+   "severity": {
+    "baseline": "critical",
+    "standard": "critical",
+    "strict": "critical"
+   },
+   "title": "Без ревертів і перемикань без дозволу"
+  },
+  {
+   "approaches": [],
+   "area": "TOOL",
+   "check_kinds": [
+    "manual"
+   ],
+   "doc": "rules/12-TOOL.md#TOOL-004",
+   "facets": [],
+   "group": "security-tools",
+   "id": "TOOL-004",
+   "level": "baseline",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "baseline": "warning",
+    "standard": "warning",
+    "strict": "critical"
+   },
+   "title": "У спільному дереві — коміт явними шляхами"
+  },
+  {
+   "approaches": [],
+   "area": "TOOL",
+   "check_kinds": [
+    "script",
+    "lint"
+   ],
+   "doc": "rules/12-TOOL.md#TOOL-005",
+   "facets": [],
+   "group": "security-tools",
+   "id": "TOOL-005",
+   "level": "baseline",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "baseline": "warning",
+    "standard": "warning",
+    "strict": "critical"
+   },
+   "title": "Один скрипт перевірок, нуль знахідок"
+  },
+  {
+   "approaches": [],
+   "area": "TOOL",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/12-TOOL.md#TOOL-006",
+   "facets": [
+    "code-intel"
+   ],
+   "group": "security-tools",
+   "id": "TOOL-006",
+   "level": "standard",
+   "optional": false,
+   "process": [
+    "agent-team",
+    "solo-agent"
+   ],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Код-інтелект — обов'язкові тригери"
+  },
+  {
+   "approaches": [],
+   "area": "TOOL",
+   "check_kinds": [
+    "manual"
+   ],
+   "doc": "rules/12-TOOL.md#TOOL-007",
+   "facets": [
+    "code-intel"
+   ],
+   "group": "security-tools",
+   "id": "TOOL-007",
+   "level": "standard",
+   "optional": false,
+   "process": [
+    "agent-team",
+    "solo-agent"
+   ],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Переіндексація графа — крок задачі"
+  },
+  {
+   "approaches": [],
+   "area": "TOOL",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/12-TOOL.md#TOOL-008",
+   "facets": [
+    "code-intel"
+   ],
+   "group": "security-tools",
+   "id": "TOOL-008",
+   "level": "strict",
+   "optional": false,
+   "process": [
+    "agent-team"
+   ],
+   "profiles": [],
+   "severity": {
+    "strict": "critical"
+   },
+   "title": "Пропущений тригер — блокер рев'ю"
+  },
+  {
+   "approaches": [],
+   "area": "TOOL",
+   "check_kinds": [
+    "manual"
+   ],
+   "doc": "rules/12-TOOL.md#TOOL-009",
+   "facets": [
+    "worklog"
+   ],
+   "group": "security-tools",
+   "id": "TOOL-009",
+   "level": "standard",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "standard": "note",
+    "strict": "note"
+   },
+   "title": "Облік часу за реальними інтервалами"
+  },
+  {
+   "approaches": [],
+   "area": "TOOL",
+   "check_kinds": [
+    "manual"
+   ],
+   "doc": "rules/12-TOOL.md#TOOL-010",
+   "facets": [],
+   "group": "security-tools",
+   "id": "TOOL-010",
+   "level": "baseline",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "baseline": "warning",
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Зовнішнім сервісам — лише загальні питання"
+  },
+  {
+   "approaches": [],
+   "area": "TOOL",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/12-TOOL.md#TOOL-011",
+   "facets": [],
+   "group": "security-tools",
+   "id": "TOOL-011",
+   "level": "baseline",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "baseline": "note",
+    "standard": "note",
+    "strict": "note"
+   },
+   "title": "Гігієна коміту"
+  },
+  {
+   "approaches": [],
+   "area": "TOOL",
+   "check_kinds": [
+    "manual"
+   ],
+   "doc": "rules/12-TOOL.md#TOOL-012",
+   "facets": [],
+   "group": "security-tools",
+   "id": "TOOL-012",
+   "level": "standard",
+   "optional": false,
+   "process": [
+    "agent-team"
+   ],
+   "profiles": [],
+   "severity": {
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Ізольовані робочі дерева для паралельної роботи"
+  },
+  {
+   "approaches": [],
+   "area": "COMM",
+   "check_kinds": [
+    "manual"
+   ],
+   "doc": "rules/13-COMM.md#COMM-001",
+   "facets": [],
+   "group": "process",
+   "id": "COMM-001",
+   "level": "baseline",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "baseline": "warning",
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Чесний радник"
+  },
+  {
+   "approaches": [],
+   "area": "COMM",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/13-COMM.md#COMM-002",
+   "facets": [],
+   "group": "process",
+   "id": "COMM-002",
+   "level": "baseline",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "baseline": "warning",
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Рішення записуються з датою й словами власника"
+  },
+  {
+   "approaches": [],
+   "area": "COMM",
+   "check_kinds": [
+    "review"
+   ],
+   "doc": "rules/13-COMM.md#COMM-003",
+   "facets": [],
+   "group": "process",
+   "id": "COMM-003",
+   "level": "baseline",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "baseline": "warning",
+    "standard": "warning",
+    "strict": "warning"
+   },
+   "title": "Замінене рішення позначається, а не видаляється"
+  },
+  {
+   "approaches": [],
+   "area": "COMM",
+   "check_kinds": [
+    "manual"
+   ],
+   "doc": "rules/13-COMM.md#COMM-004",
+   "facets": [],
+   "group": "process",
+   "id": "COMM-004",
+   "level": "standard",
+   "optional": false,
+   "process": [
+    "agent-team",
+    "solo-agent"
+   ],
+   "profiles": [],
+   "severity": {
+    "standard": "note",
+    "strict": "note"
+   },
+   "title": "Питання — пакетом, з рекомендацією"
+  },
+  {
+   "approaches": [],
+   "area": "COMM",
+   "check_kinds": [
+    "manual"
+   ],
+   "doc": "rules/13-COMM.md#COMM-005",
+   "facets": [],
+   "group": "process",
+   "id": "COMM-005",
+   "level": "baseline",
+   "optional": false,
+   "process": [],
+   "profiles": [],
+   "severity": {
+    "baseline": "note",
+    "standard": "note",
+    "strict": "note"
+   },
+   "title": "Не перепитувати вирішене"
+  },
+  {
+   "approaches": [],
+   "area": "COMM",
+   "check_kinds": [
+    "manual"
+   ],
+   "doc": "rules/13-COMM.md#COMM-006",
+   "facets": [],
+   "group": "process",
+   "id": "COMM-006",
+   "level": "standard",
+   "optional": false,
+   "process": [
+    "agent-team",
+    "solo-agent"
+   ],
+   "profiles": [],
+   "severity": {
+    "standard": "note",
+    "strict": "note"
+   },
+   "title": "Агент робить сам, власнику — лише результат"
+  }
+ ],
+ "taxonomy": {
+  "approach_semantics": "any-of",
+  "approaches": [
+   {
+    "id": "ddd",
+    "title": "DDD: обмежені контексти, мова предметної області, агрегати не публікуються"
+   },
+   {
+    "id": "hexagonal",
+    "title": "Гексагональна (порти й адаптери): чистий домен, порт на кожну залежність від світу, корінь композиції"
+   },
+   {
+    "id": "layered",
+    "title": "Шарова (presentation → application → domain; infrastructure реалізує інтерфейси), зокрема CRUD"
+   },
+   {
+    "id": "event-driven",
+    "title": "Подієва: модулі спілкуються подіями, обробники ідемпотентні"
+   }
+  ],
+  "dimensions": [
+   {
+    "id": "process",
+    "semantics": "any-of",
+    "values": [
+     {
+      "id": "spec-driven",
+      "title": "Специфікації першими: зміни з вимогами й сценаріями (OpenSpec чи аналог)"
+     },
+     {
+      "id": "agent-team",
+      "title": "Команда AI-агентів у ролях з координатором і власником"
+     },
+     {
+      "id": "human-team",
+      "title": "Команда людей у тих самих ролях"
+     },
+     {
+      "id": "solo-agent",
+      "title": "Один AI-агент і власник, без розділення ролей"
+     }
+    ]
+   }
+  ],
+  "facet_semantics": "all-of",
+  "facets": [
+   {
+    "id": "ui",
+    "title": "Є інтерфейс користувача"
+   },
+   {
+    "id": "i18n",
+    "title": "Інтерфейс кількома мовами"
+   },
+   {
+    "id": "server",
+    "title": "Є серверна частина"
+   },
+   {
+    "id": "http-api",
+    "title": "Є HTTP/WebSocket API"
+   },
+   {
+    "id": "multi-tenant",
+    "title": "Багато користувачів чи тенантів"
+   },
+   {
+    "id": "sensitive-data",
+    "title": "Чутливі дані (відео, аудіо, біометрія, документи)"
+   },
+   {
+    "id": "ml-models",
+    "title": "ML-моделі чи інші важкі двигуни"
+   },
+   {
+    "id": "containers",
+    "title": "Розробка й запуск у контейнерах"
+   },
+   {
+    "id": "admin-surface",
+    "title": "Окремий адміністративний інтерфейс"
+   },
+   {
+    "id": "polyglot",
+    "title": "Контракт перетинає мови програмування"
+   },
+   {
+    "id": "persistent-data",
+    "title": "Постійні сховища (база, об'єкти, кеш)"
+   },
+   {
+    "id": "code-intel",
+    "title": "Підключено код-інтелект (граф коду, індекс документації)"
+   },
+   {
+    "id": "worklog",
+    "title": "Ведеться облік часу"
+   },
+   {
+    "id": "web-bundle",
+    "title": "Веб-збірка з кількома точками входу"
+   }
+  ],
+  "levels": [
+   "baseline",
+   "standard",
+   "strict"
+  ],
+  "profiles": [
+   {
+    "extends": null,
+    "id": "none",
+    "title": "Без архітектурних правил (скрипти, прототипи, малі утиліти)"
+   },
+   {
+    "extends": null,
+    "id": "monolith",
+    "title": "Моноліт: один модуль, одна одиниця розгортання, без меж модулів"
+   },
+   {
+    "extends": null,
+    "id": "modular-monolith",
+    "title": "Модульний моноліт: модулі (контексти) як вертикальні зрізи, між ними лише public за картою стрілок, дані за модулями"
+   },
+   {
+    "extends": "modular-monolith",
+    "id": "microservices-ready",
+    "title": "Модульний моноліт, готовий до винесення модуля в сервіс (рецепт винесення, контрактні тести, outbox)"
+   }
+  ]
+ }
+}

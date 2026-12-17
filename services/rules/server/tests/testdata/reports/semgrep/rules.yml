@@ -1,0 +1,11 @@
+rules:
+  - id: no-print-debug
+    languages: [python]
+    severity: WARNING
+    message: Do not leave print() calls in service code
+    pattern: print(...)
+  - id: no-eval
+    languages: [python]
+    severity: ERROR
+    message: eval() is forbidden
+    pattern: eval(...)

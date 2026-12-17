@@ -1,0 +1,972 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Облік робіт</title>
+<script>
+  /* Тема: світла за замовчуванням; вибір (light | dark | system) памʼятається в браузері. */
+  (function () { let t = 'light'; try { t = localStorage.getItem('wl-theme') || 'light'; } catch (e) {}
+    document.documentElement.dataset.theme = t; })();
+</script>
+<style>
+  /* Світла (основна). Контраст тексту ≥ 4.5:1 на фоні й на картках. */
+  :root{--bg:#ffffff;--fg:#1a1c20;--muted:#5d626a;--line:#d9dce1;--card:#f4f5f7;--accent:#2559c4;--on-accent:#ffffff;
+    --buf-bg:#fdefd6;--buf:#7a4600;--log-bg:#dcf2e4;--log:#14663a;--part-bg:#dde8f8;--part:#1b4f8a;
+    --bad-bg:#fbe0de;--bad:#a1221b;--warn:#7a4600;
+    --warn-bg:#fdefd6;--par:#a34f00;--track:#eef0f3;--union:#2f343b;--bar:#2559c4;--shadow:0 8px 28px rgba(16,24,40,.16)}
+  :root[data-theme=dark]{--bg:#15171a;--fg:#e8e9eb;--muted:#a3a9b1;--line:#30343a;--card:#1f2226;--accent:#7aa5f3;--on-accent:#0d1420;
+    --buf-bg:#3b2c10;--buf:#f3bd68;--log-bg:#133120;--log:#7bdba4;--part-bg:#162a44;--part:#9cc2f2;
+    --bad-bg:#3e1714;--bad:#f59b93;--warn:#f3bd68;
+    --warn-bg:#3b2c10;--par:#f3a14a;--track:#24282d;--union:#d5d8dc;--bar:#7aa5f3;--shadow:0 8px 28px rgba(0,0,0,.55)}
+  @media (prefers-color-scheme: dark){:root[data-theme=system]{--bg:#15171a;--fg:#e8e9eb;--muted:#a3a9b1;--line:#30343a;--card:#1f2226;
+    --accent:#7aa5f3;--on-accent:#0d1420;--buf-bg:#3b2c10;--buf:#f3bd68;--log-bg:#133120;--log:#7bdba4;--part-bg:#162a44;
+    --part:#9cc2f2;--bad-bg:#3e1714;--bad:#f59b93;--warn:#f3bd68;
+    --warn-bg:#3b2c10;--par:#f3a14a;--track:#24282d;--union:#d5d8dc;--bar:#7aa5f3;--shadow:0 8px 28px rgba(0,0,0,.55)}}
+  *{box-sizing:border-box}
+  html{color-scheme:light}
+  :root[data-theme=dark]{color-scheme:dark}
+  @media (prefers-color-scheme: dark){:root[data-theme=system]{color-scheme:dark}}
+  body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{width:100%;margin:0;padding:16px 20px}
+  .tabs{display:flex;gap:4px}
+  .tabs button{border-radius:6px 6px 0 0;border-bottom:2px solid transparent;background:transparent}
+  .tabs button.on{border-bottom-color:var(--accent);font-weight:600;background:var(--card)}
+  table.works{table-layout:auto}
+  table.works td.sel,table.works th.sel{width:1%}
+  table.works td.work{width:auto;overflow-wrap:anywhere}
+  table.works .nowrap{white-space:nowrap;width:1%}
+  table.works td.st{width:1%}
+  table.works select.rebind{max-width:190px}
+  #theme{width:auto}
+  .st-box{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+  /* Проєкт без Jira (projects.yaml без блоку jira): лише облік робіт — усе про Jira сховано */
+  body.nojira .jira-only{display:none!important}
+  .stand{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:16px;margin-top:12px}
+  @media (max-width:760px){.stand{grid-template-columns:1fr}}
+  .stand ul{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:8px;max-height:72vh;overflow:auto}
+  .stand li{padding:8px 10px;border-bottom:1px solid var(--line);cursor:pointer}
+  .stand li.on{background:var(--card);box-shadow:inset 3px 0 0 var(--accent)}
+  .stand textarea{width:100%;min-height:60vh;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--fg);
+    background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
+  .badge{display:inline-block;padding:0 6px;border-radius:8px;font-size:11px;border:1px solid var(--line);color:var(--muted)}
+  .badge.ed{color:var(--warn);border-color:var(--warn)}
+  header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+  h1{font-size:20px;margin:0}
+  .muted{color:var(--muted)}
+  .kpi{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}
+  .kpi div{padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);min-width:140px}
+  .kpi b{display:block;font-size:22px}
+  .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:8px 0}
+  button{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+  button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  input,select{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:3px 6px}
+  .wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse}
+  th,td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:left;vertical-align:top}
+  th{font-weight:600;color:var(--muted);font-size:12px}
+  td.num,th.num{text-align:right;white-space:nowrap}
+  .tag{display:inline-block;padding:1px 8px;border-radius:9px;font-size:12px;font-weight:600;white-space:nowrap}
+  .t-буфер{background:var(--buf-bg);color:var(--buf)} .t-залоговано{background:var(--log-bg);color:var(--log)}
+  .t-частково{background:var(--part-bg);color:var(--part)} .t-розбіжність{background:var(--bad-bg);color:var(--bad)}
+  .t-до_обліку{background:var(--card);color:var(--muted);border:1px solid var(--line)}
+  .tickets{font-weight:600;font-size:12px}
+  .desc{min-height:1.4em;outline:none;border-radius:4px;padding:1px 3px}
+  .desc[contenteditable=true]:hover,.desc:focus{background:var(--card)}
+  .hours{width:64px;text-align:right}
+  .small{font-size:12px}
+  .est{font-size:11px;color:var(--warn)}
+  .err{color:var(--bad)} .warn{color:var(--warn)}
+  dialog{border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);padding:0;width:min(920px,calc(100vw - 32px));max-height:calc(100vh - 32px)}
+  dialog::backdrop{background:#0006}
+  .dlg{padding:16px 18px}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+  .row>label.l{min-width:130px;color:var(--muted)}
+  .modes{display:flex;flex-direction:column;gap:6px;flex:1;min-width:260px}
+  .modes label{padding:6px 8px;border:1px solid var(--line);border-radius:6px;display:block}
+  .modes label.on{border-color:var(--accent)}
+  .split input{width:56px;text-align:right}
+  .split label{white-space:nowrap;margin-right:8px}
+  .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+  /* ---- Дні (лише проєкт з day_close; нові екрани обмежені 1240 px, решта сторінки — на всю ширину) ---- */
+  .tabs button.hid{display:none}
+  .dcw{max-width:1240px;margin-top:16px}
+  .dcw h2{font-size:20px;margin:0}
+  .dtwo{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start;margin-top:16px}
+  @media (max-width:1023px){.dtwo{grid-template-columns:minmax(0,1fr)}}
+  .stack{display:flex;flex-direction:column;gap:16px}
+  .card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--bg)}
+  .card h3{font-size:14px;margin:0 0 8px}
+  .card p{margin:0 0 6px;font-size:13px}
+  .chip{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:9px;font-size:12px;font-weight:600;white-space:nowrap}
+  .c-closed{background:var(--log-bg);color:var(--log)}
+  .c-reopened{background:var(--warn-bg);color:var(--warn)}
+  .c-pending{background:var(--card);color:var(--muted);border:1px solid var(--line)}
+  .c-due{background:var(--bad-bg);color:var(--bad)}
+  .c-est{border:1px dashed var(--warn);color:var(--warn)}
+  .over{color:var(--par);font-weight:600}
+  .dlink{font-weight:600;text-decoration:none;color:var(--accent)}
+  .dlink:hover{text-decoration:underline}
+  .callout{padding:10px 14px;border-radius:8px;font-size:13px;border:1px solid var(--line);background:var(--card);margin-bottom:12px}
+  .callout.warn{background:var(--warn-bg);border-color:transparent}
+  .callout.bad{background:var(--bad-bg);border-color:transparent}
+  .callout b.t{display:block;margin-bottom:2px}
+  .callout .acts{margin-top:8px}
+  .dl-list{display:none;list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:10px}
+  .dl-list li{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+  .dl-list li:last-child{border-bottom:0}
+  .lrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+  @media (max-width:520px){.dl-table{display:none}.dl-list{display:block}}
+  dl.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0 0 12px;font-size:13px}
+  dl.kv dt{color:var(--muted)} dl.kv dd{margin:0}
+  .crumb{font-size:13px;color:var(--accent);background:none;border:0;padding:0;cursor:pointer;display:inline-flex;gap:4px;align-items:center}
+  .dayhead{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:space-between;margin-top:8px}
+  .dayhead h2{font-size:22px}
+  .menuwrap{position:relative}
+  .menu{position:absolute;right:0;top:calc(100% + 6px);width:290px;max-width:calc(100vw - 32px);background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:6px;z-index:5;display:flex;flex-direction:column;gap:2px}
+  .menu[hidden]{display:none}
+  .menu button{background:transparent;border:0;width:100%;display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:8px 10px}
+  .menu button:hover:not(:disabled){background:var(--card)}
+  .menu .sep{height:1px;background:var(--line);margin:4px 0}
+  .menu .dz{color:var(--bad);font-weight:600}
+  .menu .hint{font-size:12px;color:var(--muted);font-weight:400}
+  button.icon{width:40px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+  .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 12px}
+  .kpis .dk{padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+  .kpis .dk b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+  .kpis .dk.hl{border-color:var(--par)} .kpis .dk.hl b{color:var(--par)}
+  @media (max-width:520px){.kpis{grid-template-columns:1fr 1fr}.kpis .k1{grid-column:1/-1}}
+  .tl{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--bg)}
+  .tlh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:8px}
+  .tlh h3{font-size:15px;margin:0}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted)}
+  .sw{display:inline-block;width:16px;height:8px;border-radius:2px;vertical-align:middle;margin-right:5px}
+  .sw.u{background:var(--union)} .sw.p{background:var(--par)} .sw.b{background:var(--bar)}
+  .sw.o{background:repeating-linear-gradient(135deg,var(--bar) 0 3px,transparent 3px 6px);border:1px solid var(--bar)}
+  .tlr{display:grid;grid-template-columns:230px minmax(0,1fr) 92px;gap:12px;align-items:center;padding:6px 0}
+  .tlr .lab{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tlr .val{text-align:right;font-variant-numeric:tabular-nums;font-size:13px;white-space:nowrap}
+  .tlr.sum{border-bottom:1px solid var(--line)} .tlr.sum .lab,.tlr.sum .val{font-weight:600}
+  .track{position:relative;height:16px;border-radius:3px;background:repeating-linear-gradient(to right,var(--line) 0 1px,transparent 1px calc(100% / 8)) var(--track)}
+  .tlr.sum .track{height:18px}
+  .seg{position:absolute;top:0;bottom:0;border-radius:2px;background:var(--bar);min-width:3px}
+  .seg.u{background:var(--union)} .seg.p{background:var(--par)}
+  .seg.o{background:repeating-linear-gradient(135deg,var(--bar) 0 4px,transparent 4px 7px);border:1.5px solid var(--bar);border-right-style:dashed}
+  .axis{display:grid;grid-template-columns:230px minmax(0,1fr) 92px;gap:12px;margin-top:2px}
+  .ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+  @media (max-width:520px){.tlr,.axis{grid-template-columns:minmax(0,1fr) auto;gap:4px 8px}.tlr .track{grid-column:1/-1;order:3}
+    .axis .ticks{grid-column:1/-1}.axis .sp{display:none}.tl{padding:12px}}
+  .key{font-weight:600}
+  .drift{display:inline-block;margin-top:3px;font-size:12px;font-weight:600;color:var(--warn)}
+  table.plain tfoot td{border-bottom:0;font-weight:600}
+  .badge.day{color:var(--accent);border-color:var(--accent)}
+  .banner{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:8px;margin:12px 0 0;font-size:13px}
+  .banner.warn{background:var(--warn-bg)} .banner.bad{background:var(--bad-bg)}
+  .banner .msg{flex:1 1 420px;min-width:0}
+  .banner b.t{margin-right:6px}
+  .banner.warn b.t{color:var(--warn)} .banner.bad b.t{color:var(--bad)}
+  dialog textarea.reason{width:100%;min-height:92px;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;resize:vertical}
+  dialog textarea.reason.bad{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad)}
+  dialog.narrow{width:min(560px,calc(100vw - 32px))}
+  button.danger{background:var(--bad);border-color:var(--bad);color:var(--bg);font-weight:600}
+  @media (max-width:520px){dialog.sheet{margin:auto 0 0;width:100vw;max-width:100vw;border-radius:16px 16px 0 0}
+    dialog.sheet .actions{flex-direction:column-reverse} dialog.sheet button{min-height:44px;width:100%}}
+  #toast{position:fixed;bottom:16px;right:16px;max-width:420px;padding:10px 14px;border-radius:8px;background:var(--card);border:1px solid var(--line);display:none}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="bar"><h1>Облік робіт</h1>
+      <select id="proj" title="Проєкт"></select>
+      <span id="projInfo" class="muted small"></span></div>
+    <div class="bar small">
+      <span id="sync" class="muted"></span>
+      <button id="btnSync" class="jira-only">Перечитати Jira</button>
+      <label class="small">Тема <select id="theme">
+        <option value="light">світла</option><option value="dark">темна</option><option value="system">як у системі</option>
+      </select></label>
+    </div>
+  </header>
+  <nav class="tabs" role="tablist">
+    <button id="tabWorks" class="on" role="tab">Облік робіт</button>
+    <button id="tabDays" class="hid" role="tab">Дні</button>
+    <button id="tabStand" role="tab">Стендапи</button>
+  </nav>
+  <div id="dayBanners"></div>
+  <section id="paneDays" hidden>
+    <div class="dcw">
+      <div id="daysList">
+        <div class="dtwo">
+          <section class="stack" aria-labelledby="dh">
+            <div class="lrow"><h2 id="dh">Закриті дні</h2><span class="muted small" id="daysSub"></span></div>
+            <div class="wrap dl-table"><table>
+              <thead><tr><th>День</th><th>Стан</th><th class="num">Фактичний час</th><th class="num">За тікетами</th><th class="num">Примітки</th><th>Стендап</th></tr></thead>
+              <tbody id="daysRows"></tbody></table></div>
+            <ul class="dl-list" id="daysCards"></ul>
+          </section>
+          <aside class="stack" aria-label="Стан закриття">
+            <div class="card">
+              <h3>Автоматичне закриття</h3>
+              <div id="catchBox"></div>
+            </div>
+            <div class="card">
+              <h3>Як читати</h3>
+              <p><b>Фактичний час</b> — скільки календарного часу хоч щось робилось; перекриття пораховано один раз.</p>
+              <p><b>За тікетами</b> — кожен тікет рахується повністю. Коли агенти працювали паралельно, сума <span class="over">більша</span> за фактичний час — це не помилка.</p>
+              <p style="margin:0"><span class="chip c-est">оцінка</span> — дні, відновлені з дат комітів (seed).</p>
+            </div>
+          </aside>
+        </div>
+      </div>
+      <div id="dayView" hidden></div>
+    </div>
+  </section>
+  <section id="paneStand" hidden>
+    <p class="small muted dayhint" id="standDayHint" hidden style="margin:10px 0 0">Підсумок дня формується сам, коли день закривається
+      (о 06:00 наступного дня), зі знімка дня. Правлений вручну текст автоматично не перезаписується.</p>
+    <div class="bar small"><span class="muted jira-only">Чернетка формується сама, коли на день залоговано норму (лише читання Jira).
+      Правлений вручну текст автоматично не перезаписується.</span> <span id="standErr" class="err"></span></div>
+    <div class="stand">
+      <ul id="standList"></ul>
+      <div>
+        <div class="bar small"><b id="standTitle"></b> <span id="standMeta" class="muted"></span></div>
+        <textarea id="standText" spellcheck="true"></textarea>
+        <div class="actions" style="justify-content:flex-start">
+          <button class="primary" id="standSave" disabled>Зберегти</button>
+          <button id="standCopy" disabled>Копіювати</button>
+          <button id="standRegen" hidden>Перегенерувати з Jira…</button>
+          <button id="standRegenDay" hidden>Перегенерувати зі знімка…</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="paneWorks">
+  <div class="kpi">
+    <div><b id="kDone">—</b>зроблено</div>
+    <div class="jira-only"><b id="kLogged">—</b>залоговано в Jira</div>
+    <div class="jira-only"><b id="kBuf">—</b>у буфері</div>
+  </div>
+  <div class="bar">
+    <label class="jira-only"><input type="checkbox" id="onlyBuf"> лише буфер</label>
+    <span class="muted small jira-only" id="selInfo"></span>
+    <button class="primary jira-only" id="btnLog" disabled>Залогувати…</button>
+    <span id="writes" class="small jira-only"></span>
+  </div>
+  <section id="pendingBox" hidden class="small" style="border:1px solid var(--bad);border-radius:8px;padding:8px 12px;margin:8px 0">
+    <b class="err">Недописаний запис у Jira</b> — частину записано, решта лишилась у буфері. Дописати безпечно (повтор не дублює),
+    або скасувати: записане лишиться, незаписане — у буфері.
+    <div id="pending"></div>
+  </section>
+  <div class="wrap">
+    <table class="works">
+      <thead><tr><th class="sel jira-only"><input type="checkbox" id="selAll" title="позначити всі видимі, що можна логувати"></th><th>Робота</th><th class="nowrap">Коли зроблено</th><th class="num">Год</th><th class="nowrap jira-only">Залоговано</th><th class="nowrap jira-only">Статус</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="muted small jira-only">Shift+клік — позначити або зняти всі рядки між двома клікнутими.</p>
+  </div>
+  <section id="unmatchedBox" hidden>
+    <h2 style="font-size:16px;margin-top:24px">Ворклоги Jira без рядка</h2>
+    <p class="muted small">Кілька рядків можуть відповідати цьому ворклогу — виберіть, до якого він належить.</p>
+    <div class="wrap"><table><thead><tr><th>Тікет</th><th>Коли</th><th class="num">Год</th><th>Опис</th><th>Рядок</th></tr></thead>
+      <tbody id="unmatched"></tbody></table></div>
+  </section>
+  </section>
+</main>
+
+<dialog id="dlg">
+  <div class="dlg">
+    <h2 style="font-size:17px;margin:0 0 6px">Залогувати в Jira</h2>
+    <div class="muted small" id="dlgInfo"></div>
+    <div class="row"><label class="l">Дата</label>
+      <label><input type="radio" name="dmode" value="one" checked> одна</label>
+      <input type="date" id="dFrom">
+      <label><input type="radio" name="dmode" value="range"> з–по</label>
+      <input type="date" id="dTo" disabled>
+      <span class="muted small" id="dHint"></span>
+    </div>
+    <div class="row"><label class="l">Робочий час</label>
+      <input id="wStart" value="09:00" size="5"> – <input id="wEnd" value="18:00" size="5">
+      перерва <input id="lStart" value="13:00" size="5"> – <input id="lEnd" value="14:00" size="5">
+    </div>
+    <div class="row" style="align-items:flex-start"><label class="l">Як розкласти</label>
+      <div class="modes">
+        <label><input type="radio" name="mode" value="add" checked> <b>Додати до дня</b> — після того, що вже залоговано на цю дату, години як є</label>
+        <label><input type="radio" name="mode" value="as_is"> <b>Як є</b> — години без змін, з початку дня (понад норму дня — попередження)</label>
+        <label><input type="radio" name="mode" value="fit"> <b>Вмістити в</b> <input id="xHours" value="8" size="3"> год — пропорційно стиснути або розтягнути, крок 15 хв</label>
+        <label id="spreadLbl"><input type="radio" name="mode" value="spread" disabled> <b>Розкласти на кілька днів по <span id="normLbl">8</span></b> — для «з–по»; вихідні пропускаються, зайняте не чіпається</label>
+      </div>
+    </div>
+    <div class="wrap">
+      <table>
+        <thead><tr><th>Робота</th><th>Тікети</th><th class="num">Було</th><th class="num">Стане</th><th>Час</th></tr></thead>
+        <tbody id="pv"></tbody>
+        <tfoot><tr><th>Разом</th><th></th><th class="num" id="pvBefore"></th><th class="num" id="pvAfter"></th><th></th></tr></tfoot>
+      </table>
+    </div>
+    <div id="pvMsgs" class="small"></div>
+    <div class="actions">
+      <button id="btnCancel">Скасувати</button>
+      <button class="primary" id="btnCommit" disabled>Залогувати в Jira</button>
+    </div>
+  </div>
+</dialog>
+<dialog id="dlgReopen" class="narrow sheet" aria-labelledby="rt">
+  <div class="dlg">
+    <h2 style="font-size:18px;margin:0 0 8px" id="rt">Перевідкрити день</h2>
+    <p class="small">День стане знову відкритим для правок:</p>
+    <ul class="small" style="margin:0 0 14px;padding-left:18px">
+      <li>записи робіт у цей день знову можна додавати й зупиняти минулим часом;</li>
+      <li>поточний знімок збережеться як попередній, підсумок дня поки лишиться як є;</li>
+      <li><b>поки день перевідкритий, автоматика його не закриває</b> — закрийте його самі, коли виправите.</li>
+    </ul>
+    <label for="reopenReason" style="display:block;font-weight:600;font-size:13px;margin-bottom:6px">Причина
+      <span class="muted" style="font-weight:400">(обов'язково — піде в журнал дня)</span></label>
+    <textarea id="reopenReason" class="reason" placeholder="Що виправляєте, наприклад: забутий відкритий запис #412 — зупинити о 23:10"></textarea>
+    <div id="reopenMsg" class="small" style="margin-top:6px"></div>
+    <div class="actions">
+      <button id="reopenCancel">Скасувати</button>
+      <button class="danger" id="reopenOk" disabled>Перевідкрити день</button>
+    </div>
+  </div>
+</dialog>
+<dialog id="dlgRegen" class="narrow sheet" aria-labelledby="gt">
+  <div class="dlg">
+    <h2 style="font-size:18px;margin:0 0 8px" id="gt">Перегенерувати підсумок дня?</h2>
+    <p class="small">Текст буде побудовано заново з поточного знімка дня. Ваші правки в цьому тексті буде замінено — скопіюйте їх, якщо потрібні.</p>
+    <p class="small muted">Щоб у підсумок потрапили зміни після закриття, спершу перевідкрийте й закрийте день на вкладці «Дні».</p>
+    <div class="actions">
+      <button id="regenCancel">Скасувати</button>
+      <button class="primary" id="regenOk">Перегенерувати</button>
+    </div>
+  </div>
+</dialog>
+<div id="toast"></div>
+
+<script src="/select.js"></script>
+<script src="/days.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const fmtH = (m) => (Math.round(m / 60 * 100) / 100).toLocaleString('uk-UA', {maximumFractionDigits: 2});
+const fmtD = (iso) => { const [y, m, d] = iso.split('-'); return `${d}.${m}`; };
+const short = (s) => s ? s.slice(8, 10) + '.' + s.slice(5, 7) + ' ' + s.slice(11) : '';
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let state = null, selected = new Set(), lastPreview = null, pvTimer = null, pvSeq = 0, anchorId = null;
+const LOGGABLE = ['буфер', 'частково'];
+function isLoggable(id) { const r = state.rows.find(x => x.id === id); return !!r && LOGGABLE.includes(r.status); }
+function visibleIds() { return [...$('rows').querySelectorAll('tr')].map(tr => +tr.dataset.id); }
+function syncChecks() {
+  for (const tr of $('rows').querySelectorAll('tr')) {
+    const cb = tr.querySelector('td.sel input'); if (cb) cb.checked = selected.has(+tr.dataset.id);
+  }
+  const vis = visibleIds().filter(isLoggable);
+  $('selAll').checked = vis.length > 0 && vis.every(id => selected.has(id));
+}
+const choice = {};  // row_id -> {tickets:[...], split:{ticket:minutes}|null}
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, {credentials: 'same-origin', headers: {'Content-Type': 'application/json'}, ...opts});
+  const j = await r.json().catch(() => ({error: `HTTP ${r.status}`}));
+  if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
+  return j;
+}
+function toast(msg, bad) {
+  const t = $('toast'); t.textContent = msg; t.style.display = 'block';
+  t.className = bad ? 'err' : ''; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 6000);
+}
+
+async function loadProjects() {
+  const j = await api('/api/projects');
+  const sel = $('proj');
+  sel.innerHTML = j.projects.map(p => `<option value="${esc(p.id)}">${esc(p.title)}</option>`).join('');
+  sel.value = j.selected;
+  sel.onchange = () => {
+    document.cookie = `worklog_project=${encodeURIComponent(sel.value)}; path=/; max-age=31536000; SameSite=Strict${location.protocol === "https:" ? "; Secure" : ""}`;
+    selected.clear(); anchorId = null; standCur = null; load().catch(e => toast(e.message, true));
+    if (!$('paneStand').hidden) loadStandups().catch(e => toast(e.message, true));
+  };
+}
+async function load() {
+  state = await api('/api/state');
+  const p = state.project;
+  document.body.classList.toggle('nojira', !p.jira);
+  setupDays();
+  $('projInfo').textContent = `${p.timezone} · ${p.workday.start}–${p.workday.end}, перерва ${p.workday.lunch_start}–${p.workday.lunch_end} · норма ${fmtH(p.norm_hours * 60)} год · `
+    + (p.jira ? `Jira: ${p.jira_keys.join(', ')}` : `без Jira · задачі: ${p.keys.join(', ')}`);
+  $('normLbl').textContent = fmtH(p.norm_hours * 60);
+  render();
+}
+
+function render() {
+  const s = state.summary;
+  $('kDone').textContent = fmtH(s.done_min) + ' год';
+  $('kLogged').textContent = fmtH(s.logged_min) + ' год';
+  $('kBuf').textContent = fmtH(s.buffer_min) + ' год';
+  $('sync').textContent = !state.project.jira ? 'Jira не налаштовано — лише облік робіт'
+    : state.last_sync_error ? 'Jira: ' + state.last_sync_error
+    : state.last_sync ? 'Jira перечитано ' + new Date(state.last_sync).toLocaleString('uk-UA', {timeZone: 'Europe/Warsaw'}) : 'Jira ще не перечитано';
+  $('sync').className = state.project.jira && state.last_sync_error ? 'err' : 'muted';
+  $('writes').innerHTML = state.writes_enabled ? '' : '<span class="warn">запис у Jira вимкнено (writes_enabled: false у projects.yaml) — перегляд працює</span>';
+  const only = $('onlyBuf').checked;
+  const tb = $('rows'); tb.innerHTML = '';
+  for (const r of state.rows) {
+    if (only && state.project.jira && !['буфер', 'частково'].includes(r.status)) continue;
+    const loggable = ['буфер', 'частково'].includes(r.status);
+    const hoursEditable = r.status !== 'залоговано' && r.status !== 'розбіжність';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="sel jira-only"><input type="checkbox" ${loggable ? '' : 'disabled'} ${selected.has(r.id) ? 'checked' : ''}></td>
+      <td class="work"><div class="tickets">${esc(r.tickets.join(', ') || '—')}</div>
+          <div class="desc" contenteditable="true" spellcheck="true">${esc(r.description)}</div></td>
+      <td class="small nowrap">${r.done_from ? esc(short(r.done_from)) + ' – ' + esc(short(r.done_to)) : `<span class="muted" title="інтервалів виконання немає">${r.source === 'jira' ? 'з Jira, час невідомий' : 'невідомо'}</span>`}${r.open ? ' <span class="warn">триває</span>' : ''}</td>
+      <td class="num">${hoursEditable ? `<input class="hours" value="${fmtH(r.minutes)}" title="мінімум — залогована частина">` : fmtH(r.minutes)}
+          ${r.estimate ? '<div class="est">оцінка</div>' : ''}${r.manual_hours ? '<div class="est" title="години правлено вручну; нові інтервали додаються до них">вручну</div>' : ''}</td>
+      <td class="small nowrap jira-only">${r.logged.length ? r.logged.map(l => `${fmtD(l.date)} · ${fmtH(l.minutes)} год`).join('<br>') : '<span class="muted">—</span>'}</td>
+      <td class="st jira-only"><div class="st-box"><span class="tag t-${r.status.replace(' ', '_')}">${r.status}</span>${r.pre_since_min ? `<div class="small muted nowrap">до обліку: ${fmtH(r.pre_since_min)} год</div>` : ''}${r.status === 'розбіжність' ? '<button class="acc small">Прийняти як у Jira</button>' : ''}${r.source === 'jira' && r.worklogs.length ? '<select class="rebind small"><option value="">перевʼязати…</option></select><label class="small nowrap" title="рядок вважатиметься залогованим повністю, як після «вмістити»"><input type="checkbox" class="asfit"> як вмістити</label>' : ''}</div></td>`;
+    const cb = tr.querySelector('input[type=checkbox]');
+    cb.onclick = (ev) => {
+      const order = visibleIds();
+      selected = WLSelect.rangeToggle(order, selected, anchorId, r.id, cb.checked, ev.shiftKey, isLoggable);
+      anchorId = r.id;
+      syncChecks(); updSel();
+    };
+    const acc = tr.querySelector('.acc');
+    if (acc) acc.onclick = async () => {
+      try { await api('/api/accept', {method: 'POST', body: JSON.stringify({work_id: r.id})}); toast('Прийнято: покрито те, що є в Jira, решта — у буфері'); }
+      catch (e) { toast(e.message, true); } await load();
+    };
+    const rb = tr.querySelector('.rebind');
+    if (rb) {
+      for (const o of state.rows.filter(x => x.id !== r.id && x.source !== 'jira' && x.tickets.includes(r.worklogs[0].ticket)))
+        rb.insertAdjacentHTML('beforeend', `<option value="${o.id}">${esc(rowTitle(o))}</option>`);
+      rb.onchange = async () => {
+        if (!rb.value) return;
+        const asFit = tr.querySelector('.asfit').checked;
+        try {
+          if (asFit) await api('/api/mark_logged', {method: 'POST', body: JSON.stringify({work_id: +rb.value, worklog_ids: r.worklogs.map(w => w.id), mode: 'fit'})});
+          else await api('/api/rebind', {method: 'POST', body: JSON.stringify({from_work_id: r.id, to_work_id: +rb.value})});
+          toast(asFit ? 'Зараховано як «вмістити»' : 'Перевʼязано');
+        }
+        catch (e) { toast(e.message, true); } await load();
+      };
+    }
+    const desc = tr.querySelector('.desc');
+    desc.onblur = async () => {
+      const v = desc.textContent.trim();
+      if (v === r.description) return;
+      try { await api(`/api/works/${r.id}`, {method: 'PATCH', body: JSON.stringify({description: v})}); r.description = v; toast('Опис збережено'); }
+      catch (e) { toast(e.message, true); desc.textContent = r.description; }
+    };
+    const hi = tr.querySelector('.hours');
+    if (hi) hi.onchange = async () => {
+      const h = parseFloat(hi.value.replace(',', '.'));
+      if (!(h >= 0)) { hi.value = fmtH(r.minutes); return toast('Години — число', true); }
+      try { await api(`/api/works/${r.id}`, {method: 'PATCH', body: JSON.stringify({minutes: Math.round(h * 60)})}); await load(); toast('Години збережено'); }
+      catch (e) { toast(e.message, true); hi.value = fmtH(r.minutes); }
+    };
+    tr.dataset.id = r.id;
+    tb.appendChild(tr);
+  }
+  for (const id of [...selected]) if (!isLoggable(id)) selected.delete(id);
+  syncChecks();
+  updSel();
+  renderUnmatched();
+  renderPending();
+}
+
+function renderPending() {
+  const list = state.pending || [];
+  $('pendingBox').hidden = !list.length;
+  $('pending').innerHTML = '';
+  for (const s of list) {
+    const d = document.createElement('div');
+    d.style.margin = '4px 0';
+    d.innerHTML = `рядки ${s.rows.map(x => '#' + x).join(', ')} · записів ${s.entries} <button>Дописати</button> <button>Скасувати</button>`;
+    const [b1, b2] = d.querySelectorAll('button');
+    b1.onclick = async () => { b1.disabled = true; try { reportCommit(await api('/api/commit', {method: 'POST', body: JSON.stringify({schedule_id: s.id})})); } catch (e) { toast(e.message, true); } await load(); };
+    b2.onclick = async () => { try { await api('/api/abandon', {method: 'POST', body: JSON.stringify({schedule_id: s.id})}); toast('Скасовано; незаписане — у буфері'); } catch (e) { toast(e.message, true); } await load(); };
+    $('pending').appendChild(d);
+  }
+}
+function reportCommit(r) {
+  if (r.error) toast('Не записано повністю: ' + r.error + ` (записано ${r.written}, уже було ${r.skipped}).`, true);
+  else if (r.mismatched) toast(`Записано ${r.written}, але ${r.mismatched} не збіглися з Jira — рядки позначено «розбіжність».`, true);
+  else toast(`Записано ${r.written}, уже було ${r.skipped}; звірено з Jira: ${r.verified}.`);
+}
+
+function rowTitle(r) { return (r.tickets.length > 3 ? r.tickets.slice(0, 3).join(', ') + ` +${r.tickets.length - 3}` : r.tickets.join(', ')) + ' ' + r.description.slice(0, 60); }
+
+function renderUnmatched() {
+  const box = $('unmatchedBox'), tb = $('unmatched');
+  const list = state.unmatched.filter(u => u.candidates.length);
+  box.hidden = !list.length; tb.innerHTML = '';
+  for (const u of list) {
+    const tr = document.createElement('tr');
+    const opts = u.candidates.map(id => { const r = state.rows.find(x => x.id === id); return `<option value="${id}">${esc(r ? rowTitle(r) : '#' + id)}</option>`; }).join('');
+    tr.innerHTML = `<td>${esc(u.ticket)}</td><td class="small">${esc(u.started)}</td><td class="num">${fmtH(u.minutes)}</td>
+      <td class="small">${esc(u.comment)}</td><td><select><option value="">—</option>${opts}</select> <label class="small"><input type="checkbox" class="asfit"> як вмістити</label> <button>Зіставити</button></td>`;
+    tr.querySelector('button').onclick = async () => {
+      const v = tr.querySelector('select').value; if (!v) return;
+      const asFit = tr.querySelector('.asfit').checked;
+      try {
+        if (asFit) await api('/api/mark_logged', {method: 'POST', body: JSON.stringify({work_id: +v, worklog_ids: [u.worklog_id], mode: 'fit'})});
+        else await api('/api/match', {method: 'POST', body: JSON.stringify({worklog_id: u.worklog_id, work_id: +v})});
+        await load();
+      }
+      catch (e) { toast(e.message, true); }
+    };
+    tb.appendChild(tr);
+  }
+}
+
+function updSel() {
+  const rows = state.rows.filter(r => selected.has(r.id));
+  const m = rows.reduce((a, r) => a + r.minutes - r.pre_since_min - r.covered_min, 0);
+  $('selInfo').textContent = rows.length ? `позначено ${rows.length}, разом ${fmtH(m)} год` : '';
+  $('btnLog').disabled = !rows.length;
+}
+
+// ---- діалог ----
+async function openDialog() {
+  for (const k of Object.keys(choice)) delete choice[k];
+  const d = await api('/api/defaults');
+  $('dFrom').value = d.date; $('dTo').value = d.date;
+  $('wStart').value = d.window.start; $('wEnd').value = d.window.end;
+  $('lStart').value = d.window.lunch_start; $('lEnd').value = d.window.lunch_end;
+  $('xHours').value = String(d.x_hours).replace('.', ',');
+  document.querySelector('input[name=dmode][value=one]').checked = true;
+  document.querySelector('input[name=mode][value=add]').checked = true;
+  $('dHint').textContent = d.booked_min ? `на цю дату вже ${fmtH(d.booked_min)} год` : `найближчий робочий день, де ще немає ${fmtH(d.norm_hours * 60)} год`;
+  syncDateMode();
+  $('dlg').showModal();
+  preview();
+}
+function syncDateMode() {
+  const range = document.querySelector('input[name=dmode]:checked').value === 'range';
+  $('dTo').disabled = !range;
+  const sp = document.querySelector('input[name=mode][value=spread]');
+  sp.disabled = !range;
+  if (range && !sp.checked) sp.checked = true;
+  if (!range && sp.checked) document.querySelector('input[name=mode][value=add]').checked = true;
+  document.querySelectorAll('.modes label').forEach(l => l.classList.toggle('on', l.querySelector('input[name=mode]').checked));
+}
+function request() {
+  const range = document.querySelector('input[name=dmode]:checked').value === 'range';
+  const tickets = {}, split = {};
+  for (const [id, c] of Object.entries(choice)) { if (c.tickets) tickets[id] = c.tickets; if (c.split) split[id] = c.split; }
+  return {row_ids: [...selected], date_from: $('dFrom').value, date_to: range ? $('dTo').value : null,
+    mode: document.querySelector('input[name=mode]:checked').value,
+    x_hours: parseFloat($('xHours').value.replace(',', '.')) || null,
+    window: {start: $('wStart').value, end: $('wEnd').value, lunch_start: $('lStart').value, lunch_end: $('lEnd').value},
+    tickets, split};
+}
+function schedulePreview() { clearTimeout(pvTimer); $('btnCommit').disabled = true; pvSeq++; pvTimer = setTimeout(preview, 250); }
+async function preview() {
+  $('btnCommit').disabled = true;
+  const my = ++pvSeq;  // відповідь на застарілий запит перегляду ігнорується
+  let p;
+  try { p = await api('/api/preview', {method: 'POST', body: JSON.stringify(request())}); }
+  catch (e) { if (my === pvSeq) { lastPreview = null; $('pvMsgs').innerHTML = `<p class="err">${esc(e.message)}</p>`; } return; }
+  if (my !== pvSeq) return;
+  lastPreview = p;
+  const tb = $('pv'); tb.innerHTML = '';
+  for (const r of p.rows) {
+    const multi = r.tickets.length > 1;
+    const tr = document.createElement('tr');
+    const splitMap = Object.fromEntries(r.split);
+    const tk = multi ? r.tickets.map(t => `<label><input type="checkbox" data-t="${esc(t)}" ${r.chosen.includes(t) ? 'checked' : ''}> ${esc(t)}
+        <input data-m="${esc(t)}" value="${splitMap[t] ? fmtH(splitMap[t]) : ''}" ${r.chosen.includes(t) ? '' : 'disabled'} size="3"></label>`).join(' ')
+      : esc(r.tickets[0]);
+    tr.innerHTML = `<td class="small" style="max-width:280px">${esc(r.description)}</td><td class="split small">${tk}</td>
+      <td class="num">${fmtH(r.before_min)}</td><td class="num">${r.after_min != null ? fmtH(r.after_min) : '—'}</td>
+      <td class="small">${r.times.map(esc).join('<br>')}</td>`;
+    if (multi) {
+      tr.querySelectorAll('input[data-t]').forEach(cb => cb.onchange = () => {
+        const ts = [...tr.querySelectorAll('input[data-t]:checked')].map(x => x.dataset.t);
+        if (!ts.length) { cb.checked = true; return; }
+        choice[r.row_id] = {tickets: ts, split: null}; schedulePreview();
+      });
+      tr.querySelectorAll('input[data-m]').forEach(inp => inp.onchange = () => {
+        const sp = {};
+        tr.querySelectorAll('input[data-m]:not(:disabled)').forEach(x => {
+          const h = parseFloat(x.value.replace(',', '.')); if (h > 0) sp[x.dataset.m] = Math.round(h * 60);
+        });
+        choice[r.row_id] = {tickets: Object.keys(sp), split: sp}; schedulePreview();
+      });
+    }
+    tb.appendChild(tr);
+  }
+  $('pvBefore').textContent = p.total_before != null ? fmtH(p.total_before) : '';
+  $('pvAfter').textContent = p.total_after != null ? fmtH(p.total_after) : '';
+  const msgs = [...p.errors.map(e => `<p class="err">${esc(e)}</p>`), ...p.warnings.map(w => `<p class="warn">${esc(w)}</p>`),
+    ...p.notes.map(n => `<p class="muted">${esc(n)}</p>`)];
+  if (!state.writes_enabled) msgs.push('<p class="warn">Запис у Jira для цього проєкту вимкнено (writes_enabled: false): лише перегляд.</p>');
+  $('pvMsgs').innerHTML = msgs.join('');
+  $('dlgInfo').textContent = `Обрано ${p.rows.length || selected.size} рядк., ${p.entries.length} записів у Jira`;
+  $('btnCommit').disabled = !(p.schedule_id && state.writes_enabled);
+}
+async function commitNow() {
+  if (!lastPreview?.schedule_id || $('btnCommit').disabled) return;  // кнопка вимкнена, доки перегляд не актуальний
+  $('btnCommit').disabled = true;
+  try {
+    const r = await api('/api/commit', {method: 'POST', body: JSON.stringify({schedule_id: lastPreview.schedule_id})});
+    reportCommit(r);
+    $('dlg').close(); selected.clear(); await load();
+  } catch (e) { toast(e.message, true); $('btnCommit').disabled = false; }
+}
+
+$('onlyBuf').onchange = render;
+$('selAll').onclick = () => {
+  for (const id of visibleIds().filter(isLoggable)) { if ($('selAll').checked) selected.add(id); else selected.delete(id); }
+  anchorId = null; syncChecks(); updSel();
+};
+
+// ---- тема ----
+$('theme').value = document.documentElement.dataset.theme || 'light';
+$('theme').onchange = () => {
+  document.documentElement.dataset.theme = $('theme').value;
+  try { localStorage.setItem('wl-theme', $('theme').value); } catch (e) {}
+};
+
+// ---- вкладки ----
+function showTab(name) {
+  if (name === 'days' && !hasDays()) name = 'works';
+  $('paneWorks').hidden = name !== 'works'; $('paneStand').hidden = name !== 'stand'; $('paneDays').hidden = name !== 'days';
+  $('tabWorks').classList.toggle('on', name === 'works'); $('tabStand').classList.toggle('on', name === 'stand');
+  $('tabDays').classList.toggle('on', name === 'days');
+  curTab = name;
+  try { localStorage.setItem('wl-tab', name); } catch (e) {}
+  if (name === 'stand') loadStandups().catch(e => toast(e.message, true));
+  if (name === 'days') routeDays().catch(e => toast(e.message, true));
+}
+$('tabDays').onclick = () => { location.hash = '#days'; showTab('days'); };
+$('tabWorks').onclick = () => showTab('works');
+$('tabStand').onclick = () => showTab('stand');
+
+// ---- стендапи ----
+let standups = [], standCur = null;
+const SRC = {auto: 'чернетка з Jira', import: 'імпортовано', manual: 'вручну', day: 'підсумок дня'};
+async function loadStandups(keepId) {
+  const j = await api('/api/standups');
+  standups = j.standups;
+  $('standErr').textContent = j.error ? 'Чернетка: ' + j.error : '';
+  const ul = $('standList'); ul.innerHTML = '';
+  for (const s of standups) {
+    const li = document.createElement('li');
+    li.innerHTML = `<div><b>${esc(fmtFull(s.standup_date))}</b>${s.logged_date ? ` <span class="muted small">за ${esc(fmtD(s.logged_date))}</span>` : ''}</div>
+      <div class="small"><span class="badge${s.source === 'day' ? ' day' : ''}">${esc(s.title || SRC[s.source] || s.source)}</span>${s.edited ? ' <span class="badge ed">правлено вручну</span>' : ''}</div>`;
+    li.onclick = () => openStandup(s.id);
+    li.dataset.id = s.id;
+    ul.appendChild(li);
+  }
+  if (!standups.length) ul.innerHTML = '<li class="muted">Стендапів ще немає</li>';
+  const id = keepId || standCur?.id || standups[0]?.id;
+  if (id) await openStandup(id);
+}
+function fmtFull(iso) { const [y, m, d] = iso.split('-'); const wd = ['нд', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'][new Date(iso + 'T12:00:00').getDay()]; return `${wd} ${d}.${m}.${y}`; }
+async function openStandup(id) {
+  if (standCur && $('standText').value !== standCur.text && !confirm('Є незбережені зміни. Відкинути їх?')) return;
+  standCur = await api(`/api/standups/${id}`);
+  $('standText').value = standCur.text;
+  $('standTitle').textContent = 'Стендап ' + fmtFull(standCur.standup_date);
+  $('standMeta').textContent = [SRC[standCur.source] || standCur.source, standCur.title && standCur.title !== SRC[standCur.source] ? standCur.title : '',
+    standCur.edited ? 'правлено вручну' : '', 'змінено ' + new Date(standCur.updated_at).toLocaleString('uk-UA', {timeZone: 'Europe/Warsaw'})].filter(Boolean).join(' · ');
+  $('standSave').disabled = true; $('standCopy').disabled = false;
+  $('standRegen').hidden = standCur.source !== 'auto';
+  $('standRegenDay').hidden = standCur.source !== 'day';
+  for (const li of $('standList').querySelectorAll('li')) li.classList.toggle('on', +li.dataset.id === id);
+}
+$('standText').oninput = () => { $('standSave').disabled = !standCur || $('standText').value === standCur.text; };
+$('standSave').onclick = async () => {
+  try { standCur = await api(`/api/standups/${standCur.id}`, {method: 'PUT', body: JSON.stringify({text: $('standText').value})});
+    toast('Збережено; автоматична чернетка більше не перезапише цей текст'); await loadStandups(standCur.id); }
+  catch (e) { toast(e.message, true); }
+};
+$('standCopy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('standText').value); toast('Скопійовано'); }
+  catch (e) { $('standText').select(); document.execCommand('copy'); toast('Скопійовано'); }
+};
+$('standRegen').onclick = async () => {
+  if (!confirm('Перегенерувати чернетку з Jira? Поточний текст' + (standCur.edited ? ', ПРАВЛЕНИЙ ВРУЧНУ,' : '') + ' буде замінено.')) return;
+  try { standCur = await api(`/api/standups/${standCur.id}/regenerate`, {method: 'POST', body: JSON.stringify({confirm: true})});
+    $('standText').value = standCur.text; toast('Чернетку перегенеровано'); await loadStandups(standCur.id); }
+  catch (e) { toast(e.message, true); }
+};
+$('btnSync').onclick = async () => {
+  $('btnSync').disabled = true;
+  try { const r = await api('/api/sync', {method: 'POST'}); toast(`Jira: ${r.worklogs} ворклогів, нових рядків ${r.new_rows}`); }
+  catch (e) { toast(e.message, true); }
+  $('btnSync').disabled = false; await load();
+};
+$('btnLog').onclick = () => openDialog().catch(e => toast(e.message, true));
+$('btnCancel').onclick = () => $('dlg').close();
+$('btnCommit').onclick = commitNow;
+document.querySelectorAll('input[name=dmode]').forEach(x => x.onchange = () => { syncDateMode(); schedulePreview(); });
+document.querySelectorAll('input[name=mode]').forEach(x => x.onchange = () => { syncDateMode(); schedulePreview(); });
+for (const id of ['dFrom', 'dTo', 'wStart', 'wEnd', 'lStart', 'lEnd', 'xHours']) $(id).oninput = schedulePreview;
+$('dFrom').onchange = async () => {
+  try { const d = await api('/api/defaults?date=' + $('dFrom').value);
+    $('dHint').textContent = d.booked_min ? `на цю дату вже ${fmtH(d.booked_min)} год` : 'на цю дату ще нічого не залоговано'; } catch (e) {}
+};
+// ---- Дні (проєкт з day_close) ----
+let curTab = 'works', dayCur = null, daysList = [];
+const D = window.WLDays;
+function hasDays() { return !!(state && state.day_close); }
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v;
+    else if (k.startsWith('on')) e[k] = v; else if (v === true) e.setAttribute(k, ''); else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  for (const c of kids) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(c));
+  return e;
+}
+function setupDays() {
+  const on = hasDays();
+  $('tabDays').classList.toggle('hid', !on);
+  $('standDayHint').hidden = !on;
+  renderDayBanners();
+  if (!on && curTab === 'days') showTab('works');
+}
+async function renderDayBanners() {
+  const box = $('dayBanners'); box.innerHTML = '';
+  if (!hasDays()) return;
+  const dc = state.day_close;
+  if (dc.reopened.length) {
+    const first = dc.reopened[0];
+    let reason = '';
+    try { const g = await api('/api/days/' + first); const r = (g.log || []).filter(x => x.action === 'reopen').pop(); reason = r ? r.reason : ''; } catch (e) {}
+    const many = dc.reopened.length > 1;
+    box.append(el('div', {class: 'banner warn', role: 'status'},
+      el('span', {class: 'msg'}, el('b', {class: 't', text: many ? `Перевідкрито ${dc.reopened.length} днів: ${dc.reopened.map(shortDay).join(', ')}.` : `Перевідкрито 1 день: ${shortDay(first, true)}.`}),
+        (reason ? `Причина: «${reason}». ` : '') + 'Автоматика перевідкриті дні не закриває — закрийте день, коли виправите.'),
+      el('button', {class: 'btn', onclick: () => openDay(first)}, `Відкрити ${shortDay(first)}`)));
+  }
+  if (dc.error) {
+    box.append(el('div', {class: 'banner bad', role: 'alert'},
+      el('span', {class: 'msg'}, el('b', {class: 't', text: 'Закриття днів не вдалося.'}),
+        `Причина: ${dc.error}. Наступна спроба — за кілька хвилин; уже закриті дні не зачеплено.`),
+      el('button', {class: 'btn', onclick: () => { location.hash = '#days'; showTab('days'); }}, 'До вкладки «Дні»')));
+  }
+}
+function shortDay(iso, withWd) {
+  const [y, m, d] = iso.split('-'); const wd = new Intl.DateTimeFormat('uk-UA', {weekday: 'short', timeZone: 'UTC'}).format(new Date(Date.UTC(+y, +m - 1, +d)));
+  return (withWd ? wd + ' ' : '') + `${d}.${m}`;
+}
+function openDay(day) { location.hash = '#day/' + day; showTab('days'); }
+async function routeDays() {
+  const m = /^#day\/(\d{4}-\d{2}-\d{2})$/.exec(location.hash);
+  if (m) await renderDay(m[1]); else await renderDaysList();
+}
+window.addEventListener('hashchange', () => { if (curTab === 'days' || /^#day\//.test(location.hash)) { if (hasDays()) { showTab('days'); } } });
+
+async function renderDaysList() {
+  $('daysList').hidden = false; $('dayView').hidden = true;
+  const j = await api('/api/days'); daysList = j.days;
+  const pc = state.project.day_close;
+  $('daysSub').textContent = `з ${shortDay(pc.from)}.${pc.from.slice(0, 4)} · день закривається о ${pc.close_at} наступного дня`;
+  const tb = $('daysRows'), ul = $('daysCards'); tb.innerHTML = ''; ul.innerHTML = '';
+  for (const d of daysList) {
+    const r = D.listRow(d, pc.close_at);
+    const dayLink = () => el('a', {class: 'dlink', href: '#day/' + r.day, text: r.date});
+    const stand = () => r.standupId ? el('a', {href: '#', onclick: (ev) => { ev.preventDefault(); openStandupTab(r.standupId); }, text: 'підсумок дня'})
+      : el('span', {class: 'muted small', text: r.noStandup});
+    const chips = () => [el('span', {class: 'chip ' + r.stCls, text: r.st}), r.estimate ? ' ' : null, r.estimate ? el('span', {class: 'chip c-est', text: 'оцінка'}) : null];
+    tb.append(el('tr', {},
+      el('td', {}, dayLink(), ' ', el('span', {class: 'muted', text: r.wd})),
+      el('td', {}, ...chips()),
+      el('td', {class: 'num', text: r.cal}),
+      el('td', {class: 'num'}, el('span', {class: r.over ? 'over' : '', text: r.sum}), r.par ? el('div', {class: 'small muted', text: 'з них паралельно ' + r.par}) : null),
+      el('td', {class: 'num', text: r.notes}),
+      el('td', {}, stand())));
+    ul.append(el('li', {},
+      el('div', {class: 'lrow'}, el('span', {}, dayLink(), ' ', el('span', {class: 'muted', text: r.wd})), el('span', {}, ...chips())),
+      el('div', {class: 'small'}, 'Фактично ', el('b', {text: r.cal}), ' · за тікетами ', el('span', {class: r.over ? 'over' : '', text: r.sum})),
+      el('div', {class: 'lrow small muted'}, el('span', {text: 'Примітки: ' + r.notes}), stand())));
+  }
+  renderCatch();
+}
+function renderCatch() {
+  const box = $('catchBox'); box.innerHTML = '';
+  const pc = state.project.day_close, dc = state.day_close;
+  const closed = daysList.filter(d => d.state === 'closed' || d.state === 'reopened');
+  const lastC = closed[0];
+  const next = [...daysList].reverse().find(d => d.state === 'pending' || d.state === 'due');
+  if (dc.due > 0) {
+    const due = daysList.filter(d => d.state === 'due').map(d => shortDay(d.day));
+    box.append(el('div', {class: 'callout bad', text: `${dc.due} ${dc.due === 1 ? 'день мав' : 'дні мали'} закритись, але сервіс не працював: ${due.join(' і ')}. «Наздогнати» закриє їх зараз, по черзі.`}),
+      el('button', {class: 'primary', style: 'width:100%', onclick: catchUp}, `Наздогнати — ${dc.due} ${dc.due === 1 ? 'день' : 'дні'}`));
+    return;
+  }
+  const nextDay = (iso) => { const [y, m, d] = iso.split('-').map(Number); return shortDay(new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10)); };
+  const kv = el('dl', {class: 'kv'});
+  kv.append(el('dt', {text: 'Останнє'}), el('dd', {text: lastC ? `${shortDay(lastC.day)} — ${new Date(lastC.closed_at).toLocaleString('uk-UA', {timeZone: state.project.timezone, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})}` : 'ще немає'}),
+    el('dt', {text: 'Наступне'}), el('dd', {text: next ? `${shortDay(next.day)} — ${nextDay(next.day)} о ${pc.close_at}` : '—'}),
+    el('dt', {text: 'Помилки'}), el('dd', {text: dc.error || 'немає'}));
+  box.append(kv, el('button', {disabled: true, style: 'width:100%', text: 'Наздогнати'}),
+    el('p', {class: 'small muted', style: 'margin:8px 0 0', text: 'Усі минулі дні закрито. Кнопка оживає, коли день пропущено (сервіс був вимкнений).'}));
+}
+async function catchUp() {
+  try { const r = await api('/api/days/catchup', {method: 'POST', body: '{}'}); toast(r.closed.length ? 'Закрито: ' + r.closed.map(shortDay).join(', ') : 'Закривати нічого'); }
+  catch (e) { toast(e.message, true); }
+  await load(); await renderDaysList();
+}
+async function openStandupTab(id) {
+  showTab('stand'); await loadStandups(id);
+}
+
+const ICON_BACK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>';
+const ICON_DOTS = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg>';
+async function renderDay(day) {
+  $('daysList').hidden = true; $('dayView').hidden = false;
+  const g = await api('/api/days/' + day);
+  dayCur = g;
+  const reopened = g.state === 'reopened', closed = g.state === 'closed';
+  // закритий день — знімок; перевідкритий і ще не закритий — живий перерахунок
+  const snap = closed ? g.snapshot : g.live;
+  const titles = (g.snapshot && g.snapshot.titles) || snap.titles || {};
+  const root = $('dayView'); root.innerHTML = '';
+  const back = el('button', {class: 'crumb', onclick: () => { location.hash = '#days'; }});
+  back.innerHTML = ICON_BACK + 'Усі дні';
+  const when = (iso) => new Date(iso).toLocaleString('uk-UA', {timeZone: state.project.timezone, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});
+  const last = (act) => (g.log || []).filter(x => x.action === act).pop();
+  const lastClose = last('close'), lastReopen = last('reopen');
+  const stateChip = el('span', {class: 'chip ' + D.STATE[g.state].cls, text: D.STATE[g.state].label});
+  const stateNote = closed && g.closed_at ? `${lastClose && lastClose.via === 'auto' ? 'автоматично' : 'вручну'} ${when(g.closed_at)}`
+    : reopened && g.reopened_at ? `вручну ${when(g.reopened_at)}` : '';
+  // ⋯
+  const menu = el('div', {class: 'menu', role: 'menu', hidden: true});
+  const mbtn = el('button', {class: 'icon', 'aria-label': 'Дії з днем', 'aria-haspopup': 'menu', 'aria-expanded': 'false'});
+  mbtn.innerHTML = ICON_DOTS;
+  const item = (label, hint, fn, opts = {}) => {
+    const b = el('button', {role: 'menuitem', disabled: !!opts.disabled, onclick: () => { toggleMenu(false); fn(); }},
+      el('span', {class: opts.danger ? 'dz' : '', text: label}), hint ? el('span', {class: 'hint', text: hint}) : null);
+    return b;
+  };
+  function toggleMenu(open) { menu.hidden = !open; mbtn.setAttribute('aria-expanded', String(open)); }
+  mbtn.onclick = (ev) => { ev.stopPropagation(); toggleMenu(menu.hidden); };
+  menu.append(item('Копіювати підсумок дня', 'текст стендапу в буфер обміну', () => copyDaySummary(g), {disabled: !g.standup_id}),
+    item('Відкрити в «Стендапах»', '', () => openStandupTab(g.standup_id), {disabled: !g.standup_id}),
+    el('div', {class: 'sep'}),
+    closed ? item('Закрити день', 'уже закрито', () => {}, {disabled: true}) : item('Закрити день', 'новий знімок і стендап', () => closeDay(day), {disabled: g.state === 'pending'}),
+    closed ? item('Перевідкрити день…', 'знімок збережеться як попередній; потрібна причина', () => openReopen(day), {danger: true}) : null);
+  const head = el('div', {class: 'dayhead'},
+    el('div', {}, el('h2', {text: D.longDate(day)}),
+      el('div', {class: 'bar small', style: 'margin:4px 0 0;gap:8px'}, stateChip, el('span', {class: 'muted', text: stateNote}))),
+    el('div', {class: 'menuwrap'}, mbtn, menu));
+  root.append(back, head);
+  if (reopened) {
+    root.append(el('div', {class: 'callout warn', style: 'margin-top:14px'},
+      el('b', {class: 't', text: 'День перевідкрито — автоматика його не закриває'}),
+      `${lastReopen && lastReopen.reason ? `Причина: «${lastReopen.reason}». ` : ''}Нижче — живий перерахунок. Коли виправите, закрийте день: буде новий знімок і новий підсумок дня.`
+        + (g.previous ? ' Попередній знімок збережено.' : ''),
+      el('div', {class: 'acts'}, el('button', {class: 'primary', id: 'btnCloseDay', onclick: () => closeDay(day)}, 'Закрити день'))));
+  }
+  // KPI
+  const k = (cls, big, sub) => el('div', {class: 'dk ' + cls}, el('b', {text: big}), sub);
+  const range = snap.first ? `${snap.first} – ${snap.last}` : 'записів часу немає';
+  root.append(el('div', {class: 'kpis'}, k('k1', D.hm(snap.calendar_sec), 'фактичний час · ' + range),
+    k(snap.parallel_sec > 0 ? 'hl' : '', D.hm(snap.tickets_sum_sec), 'за тікетами разом'), k('', D.hm(snap.parallel_sec), 'паралельно')));
+  if (snap.parallel_sec > 0)
+    root.append(el('div', {class: 'callout', text: `За тікетами разом ${D.hm(snap.tickets_sum_sec)} — більше за фактичний час, бо ${D.hm(snap.parallel_sec)} роботи йшли паралельно (кілька агентів). Кожен тікет рахується повністю, без поділу.`}));
+  if (closed && g.drift)
+    root.append(el('div', {class: 'callout warn'}, el('b', {class: 't', text: 'Дані змінились після закриття'}), D.driftText(g.diff)));
+  root.append(timelineEl(snap, titles));
+  // таблиця тікетів + бічні картки
+  const rows = D.ticketRows(snap, closed ? g.diff : null);
+  const tbody = el('tbody');
+  for (const r of rows) tbody.append(el('tr', {},
+    el('td', {}, el('span', {class: 'key', text: r.key}), r.title ? ' — ' + r.title : '',
+      el('div', {class: 'small muted', text: `роботи ${r.works} · ${r.commits}`}),
+      r.drift ? el('span', {class: 'drift', text: 'після закриття: ' + r.drift}) : null),
+    el('td', {class: 'num', text: r.val})));
+  const table = el('table', {class: 'plain'}, el('thead', {}, el('tr', {}, el('th', {text: 'Тікет, роботи, коміти'}), el('th', {class: 'num', text: 'Час'}))), tbody,
+    el('tfoot', {}, el('tr', {}, el('td', {text: 'За тікетами разом'}), el('td', {class: 'num ' + (snap.parallel_sec > 0 ? 'over' : ''), text: D.hm(snap.tickets_sum_sec)})),
+      el('tr', {}, el('td', {class: 'muted', style: 'font-weight:400', text: 'Фактичний час дня'}), el('td', {class: 'num', style: 'font-weight:400', text: D.hm(snap.calendar_sec)}))));
+  const aside = el('aside', {class: 'stack', 'aria-label': 'Про день'});
+  const ow = D.openWorks(snap);
+  if (ow.length) aside.append(el('div', {class: 'card'}, el('h3', {text: 'Робиться на кінець дня'}),
+    ...ow.map(w => el('p', {}, el('span', {class: 'key', text: w.tickets}), ` — запис #${w.id}${w.since ? ' з ' + (w.sameDay ? w.since : shortDay(snapshotOpenDay(snap, w)) + ' ' + w.since) : ''}, не зупинений опівночі. У цей день пораховано до 24:00, далі він рахується в наступному.`)),
+    el('p', {class: 'small muted', style: 'margin:0', text: 'Якщо запис забули зупинити: перевідкрийте день, зупиніть запис потрібним часом (work_stop з end) і закрийте день знову.'})));
+  const nt = D.notes(snap);
+  if (nt.length) aside.append(el('div', {class: 'card'}, el('h3', {text: 'Примітки'}), ...nt.map((t, i) => el('p', {style: i === nt.length - 1 ? 'margin:0' : '', text: t}))));
+  aside.append(el('div', {class: 'card'}, el('h3', {text: 'Підсумок дня'}),
+    g.standup_id ? el('p', {class: 'small muted', text: closed && g.closed_at ? `Сформовано зі знімка ${when(g.closed_at)}` : 'Сформовано зі знімка попереднього закриття'}) : el('p', {class: 'small muted', text: closed ? 'Порожній день — стендапу немає' : 'З\'явиться після закриття дня'}),
+    g.standup_id ? el('button', {style: 'width:100%', onclick: () => openStandupTab(g.standup_id)}, 'Відкрити в «Стендапах»') : null),
+    el('p', {class: 'small muted', style: 'margin:0', text: `Сума записів без об'єднання — ${D.hm(snap.raw_sec)} · ${closed ? 'знімок' : 'живий перерахунок'}, алгоритм ${snap.algo} · ${snap.tz}`}));
+  root.append(el('div', {class: 'dtwo'}, el('section', {class: 'card', 'aria-labelledby': 'tk'}, el('h3', {id: 'tk', text: 'Тікети'}), table), aside));
+}
+function snapshotOpenDay(snap, w) { return (snap.works.find(x => x.id === w.id) || {}).open_from.slice(0, 10); }
+document.addEventListener('click', () => { for (const m of document.querySelectorAll('.menu')) if (!m.hidden) { m.hidden = true; const b = m.parentElement.querySelector('button[aria-haspopup]'); if (b) b.setAttribute('aria-expanded', 'false'); } });
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') document.dispatchEvent(new Event('click')); });
+
+function timelineEl(snap, titles) {
+  const narrow = matchMedia('(max-width:520px)').matches;
+  const tl = D.timeline(snap, titles);
+  const sec = el('section', {class: 'tl', 'aria-labelledby': 'tlh'});
+  const leg = el('div', {class: 'legend'});
+  leg.innerHTML = '<span><i class="sw u"></i>фактичний час</span><span><i class="sw p"></i>паралельно</span><span><i class="sw b"></i>запис тікета</span><span><i class="sw o"></i>відкритий на кінець дня</span>';
+  sec.append(el('div', {class: 'tlh'}, el('h3', {id: 'tlh', text: 'Шкала доби, 00–24'}), leg));
+  const track = (segs, cls, aria) => el('div', {class: 'track', role: 'img', 'aria-label': aria},
+    ...segs.map(s => el('i', {class: 'seg ' + (cls || (s.open ? 'o' : '')), style: `left:${s.left}%;width:${s.width}%`, title: s.title})));
+  sec.append(el('div', {class: 'tlr sum'}, el('span', {class: 'lab', text: 'Фактичний час'}), track(tl.union, 'u', tl.unionAria), el('span', {class: 'val', text: D.hm(snap.calendar_sec)})),
+    el('div', {class: 'tlr'}, el('span', {class: 'lab muted', text: 'Паралельно'}), track(tl.parallel, 'p', tl.parallelAria), el('span', {class: 'val muted', text: D.hm(snap.parallel_sec)})));
+  for (const r of tl.rows)
+    sec.append(el('div', {class: 'tlr'}, el('span', {class: 'lab'}, el('span', {class: 'key', text: r.key}), r.title ? ' ' : '', el('span', {class: 'muted', text: r.title})),
+      track(r.segs, null, r.aria), el('span', {class: 'val', text: D.hm(r.sec)})));
+  sec.append(el('div', {class: 'axis'}, el('span', {class: 'sp'}), el('div', {class: 'ticks'}, ...D.ticks(narrow).map(t => el('span', {text: t}))), el('span', {class: 'sp'})));
+  return sec;
+}
+async function copyDaySummary(g) {
+  try {
+    const s = await api('/api/standups/' + g.standup_id);
+    try { await navigator.clipboard.writeText(s.text); } catch (e) { const ta = el('textarea', {}); ta.value = s.text; document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+    toast('Підсумок дня скопійовано');
+  } catch (e) { toast(e.message, true); }
+}
+async function closeDay(day) {
+  const b = $('btnCloseDay'); if (b) b.disabled = true;
+  try { await api(`/api/days/${day}/close`, {method: 'POST', body: '{}'}); toast('День закрито: новий знімок і підсумок дня'); }
+  catch (e) { toast(e.message, true); if (b) b.disabled = false; return; }
+  await load(); await renderDay(day);
+}
+// діалог «Перевідкрити день»
+let reopenDay = null;
+function openReopen(day) {
+  reopenDay = day; $('rt').textContent = `Перевідкрити день ${shortDay(day)}?`;
+  $('reopenReason').value = ''; syncReopen(false); $('dlgReopen').showModal(); $('reopenReason').focus();
+}
+function syncReopen(showErr) {
+  const empty = !$('reopenReason').value.trim();
+  $('reopenOk').disabled = empty;
+  $('reopenReason').classList.toggle('bad', empty && showErr);
+  $('reopenMsg').className = 'small ' + (empty && showErr ? 'err' : 'muted');
+  $('reopenMsg').textContent = empty ? (showErr ? 'Вкажіть причину — без неї день не перевідкриється.' : '') : 'Перевідкрито буде вручну, з цією причиною й часом.';
+  if (empty && showErr) $('reopenMsg').setAttribute('role', 'alert'); else $('reopenMsg').removeAttribute('role');
+}
+$('reopenReason').oninput = () => syncReopen(true);
+$('reopenCancel').onclick = () => $('dlgReopen').close();
+$('reopenOk').onclick = async () => {
+  const reason = $('reopenReason').value.trim(); if (!reason) return syncReopen(true);
+  $('reopenOk').disabled = true;
+  try { await api(`/api/days/${reopenDay}/reopen`, {method: 'POST', body: JSON.stringify({reason, confirm: true})}); $('dlgReopen').close(); toast('День перевідкрито'); }
+  catch (e) { toast(e.message, true); $('reopenOk').disabled = false; return; }
+  await load(); await renderDay(reopenDay);
+};
+// перегенерування підсумку дня зі знімка
+$('standRegenDay').onclick = () => $('dlgRegen').showModal();
+$('regenCancel').onclick = () => $('dlgRegen').close();
+$('regenOk').onclick = async () => {
+  try { standCur = await api(`/api/standups/${standCur.id}/regenerate`, {method: 'POST', body: JSON.stringify({confirm: true})});
+    $('dlgRegen').close(); $('standText').value = standCur.text; toast('Підсумок дня перегенеровано'); await loadStandups(standCur.id); }
+  catch (e) { toast(e.message, true); }
+};
+
+loadProjects().then(load).then(() => { let t = 'works'; try { t = localStorage.getItem('wl-tab') || 'works'; } catch (e) {} if (/^#days?(\/|$)/.test(location.hash)) t = 'days'; showTab(t); })
+  .catch(e => toast(e.message, true));
+function editing() { const a = document.activeElement; return a && $('rows').contains(a) && (a.isContentEditable || a.tagName === 'INPUT' && a.type !== 'checkbox'); }
+setInterval(() => { if (!$('dlg').open && !editing()) load().catch(() => {}); }, 60000);
+</script>
+</body>
+</html>

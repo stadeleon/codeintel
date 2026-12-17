@@ -1,0 +1,1 @@
+{"name": "serena", "transport": "http", "path": "/mcp", "container": "codeintel-serena", "alias": "codeintel-serena", "port": 9121, "host": "serena.codeintel.localhost"}

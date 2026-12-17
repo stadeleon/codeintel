@@ -1,0 +1,5 @@
+kuzu==0.11.3
+mcp==1.30.0
+grpcio-tools==1.85.0
+# PyYAML: codeintel-projects.yaml (projects.py); same pin and hashes as services/worklog (2026-11-21)
+pyyaml==6.0.3

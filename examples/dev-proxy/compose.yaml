@@ -1,0 +1,20 @@
+# Minimal shared reverse proxy for codeintel (if you do not run one already).
+#   cp -R examples/dev-proxy ~/Projects/dev-proxy && cd ~/Projects/dev-proxy && docker compose up -d
+# codeintel's install.sh writes sites/codeintel.caddy and reloads Caddy; the network is dev-proxy_default.
+name: dev-proxy
+services:
+  proxy:
+    image: caddy:2.11.4-alpine@sha256:6aeddd44c3078b0f9a35206472a11420648a79c184603ef95957d0a20044cb2b
+    container_name: dev-proxy
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:80:80"      # loopback only; drop the address to listen on all interfaces
+      - "127.0.0.1:443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./sites:/etc/caddy/sites:ro
+      - caddy_data:/data
+      - caddy_config:/config
+volumes:
+  caddy_data:
+  caddy_config:

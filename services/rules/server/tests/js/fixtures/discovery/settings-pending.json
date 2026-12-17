@@ -1,0 +1,176 @@
+{
+ "approaches": [
+  "ddd",
+  "hexagonal"
+ ],
+ "catalogue_version": 1,
+ "confirmed": true,
+ "dims": {
+  "process": [
+   "spec-driven"
+  ]
+ },
+ "discovery": {
+  "at": "2026-11-29T12:00:00+00:00",
+  "commit": "0db26dea7e554612459ab51a42c0a30064fa6d17",
+  "id": 1
+ },
+ "facets": [
+  "containers"
+ ],
+ "history": [
+  {
+   "after": {
+    "approaches": [
+     "ddd",
+     "hexagonal"
+    ],
+    "catalogue_version": 1,
+    "dims": {
+     "process": [
+      "agent-team",
+      "spec-driven"
+     ]
+    },
+    "facets": [
+     "code-intel",
+     "containers",
+     "worklog"
+    ],
+    "level": "strict",
+    "profile": "modular-monolith"
+   },
+   "at": "2026-11-29T12:00:00+00:00",
+   "before": {
+    "approaches": [],
+    "catalogue_version": null,
+    "dims": {},
+    "facets": [],
+    "level": "standard",
+    "profile": "none"
+   },
+   "by": "discovery",
+   "commit": "0db26dea7e554612459ab51a42c0a30064fa6d17",
+   "discovery_id": 1,
+   "kind": "discovery-initial"
+  },
+  {
+   "after": {
+    "approaches": [
+     "ddd",
+     "hexagonal"
+    ],
+    "catalogue_version": 1,
+    "dims": {
+     "process": [
+      "spec-driven"
+     ]
+    },
+    "facets": [
+     "containers"
+    ],
+    "level": "standard",
+    "profile": "modular-monolith"
+   },
+   "at": "2026-11-29T12:00:00+00:00",
+   "before": {
+    "approaches": [
+     "ddd",
+     "hexagonal"
+    ],
+    "catalogue_version": 1,
+    "dims": {
+     "process": [
+      "agent-team",
+      "spec-driven"
+     ]
+    },
+    "facets": [
+     "code-intel",
+     "containers",
+     "worklog"
+    ],
+    "level": "strict",
+    "profile": "modular-monolith"
+   },
+   "by": "owner",
+   "commit": null,
+   "discovery_id": null,
+   "kind": "settings"
+  }
+ ],
+ "level": "standard",
+ "overrides": [],
+ "pending": {
+  "at": "2026-11-29T12:00:00+00:00",
+  "base": {
+   "approaches": [
+    "ddd",
+    "hexagonal"
+   ],
+   "dims": {
+    "process": [
+     "agent-team",
+     "spec-driven"
+    ]
+   },
+   "facets": [
+    "code-intel",
+    "containers",
+    "worklog"
+   ],
+   "level": "strict",
+   "profile": "modular-monolith"
+  },
+  "base_commit": "0db26dea7e554612459ab51a42c0a30064fa6d17",
+  "base_discovery_id": 1,
+  "changes": {
+   "facets": {
+    "added": [
+     "i18n"
+    ],
+    "removed": []
+   }
+  },
+  "commit": "32ccd22ba2cd804a3f982a40c28e9fc1f767ebd9",
+  "current": {
+   "approaches": [
+    "ddd",
+    "hexagonal"
+   ],
+   "dims": {
+    "process": [
+     "spec-driven"
+    ]
+   },
+   "facets": [
+    "containers"
+   ],
+   "level": "standard",
+   "profile": "modular-monolith"
+  },
+  "discovery_id": 2,
+  "found": {
+   "approaches": [
+    "ddd",
+    "hexagonal"
+   ],
+   "dims": {
+    "process": [
+     "agent-team",
+     "spec-driven"
+    ]
+   },
+   "facets": [
+    "code-intel",
+    "containers",
+    "i18n",
+    "worklog"
+   ],
+   "level": "strict",
+   "profile": "modular-monolith"
+  }
+ },
+ "profile": "modular-monolith",
+ "set_by": "owner"
+}

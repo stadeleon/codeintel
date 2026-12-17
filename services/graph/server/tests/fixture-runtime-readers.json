@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "kinds": {
+    "fastapi-app": {
+      "service": "api",
+      "reason": "fixture: guards that walk the whole app",
+      "calls": [{"name": "all_routes", "why": "route walk"}, {"name": "iter_route_contexts", "why": "helper walk"}, {"name": "openapi", "why": "document"}],
+      "strings": [{"value": "/openapi.json", "why": "document over HTTP"}],
+      "reads": [
+        {"path": "api/app/routers", "why": "routers"},
+        {"path": "api/app/schemas", "why": "schemas"},
+        {"path": "api/app/main.py", "why": "includes"}
+      ],
+      "exclude": []
+    }
+  },
+  "http_apps": [{"app": "api/app/main.py", "var": "app", "callers": ["api/tests/", "e2e/"], "why": "fixture"}],
+  "tests": [
+    {"test": "api/tests/test_mentions_only.py", "reason": "fixture: declared extra read",
+     "reads": [{"path": "api/app/content", "why": "fixture"}]}
+  ]
+}

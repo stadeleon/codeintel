@@ -1,0 +1,22 @@
+# Налаштування сервісу rules (у git, без секретів). Помилка поля — сервіс не стартує і називає поле.
+catalogue:
+  path: /home/dev/src/dev-rules   # host path of the rules catalogue; up.sh mounts it read-only as /catalogue
+retention:   # raw_days — сирі звіти старші за цей строк видаляються (при старті й щогодини під час запису)
+  raw_days: 30
+  runs_per_branch: 200
+ingest:
+  max_bytes: 20971520
+  mcp_max_bytes: 1048576
+discovery:   # discovery налаштувань з коміту гілки реєстру (DESIGN 13)
+  enabled: true
+  poll_s: 300             # як часто потік порівнює голову гілки з останнім записом; 0 — вимкнено
+  keep: 200               # записів discovery на проєкт (ті, на які посилаються налаштування чи історія, лишаються)
+  max_file_bytes: 1048576   # більші файли (маніфести) не читаються
+  max_grep_files: 500       # скільки імен файлів зберігає один маркер вмісту
+  author_commits: 200       # скільки останніх комітів дивиться підрахунок авторів, що б не просив маркер
+  max_failed_attempts: 3    # скільки разів опитування й прийом пробують коміт, на якому discovery падає; далі — до нового коміту чи ручного запуску
+  structure:              # крок структури після discovery: імпорти коміту, оцінювачі, матриця вжитку з графа (DESIGN 15)
+    enabled: true
+    bindings_file: /discovery/bindings.yaml
+    graph_url: http://graph:8811/mcp   # codeintel-graph у codeintel-net; без відповіді матриця лише з імпортів
+    graph_limit: 2000                  # рядків відповіді графа; рівно стільки — «обрізано», а не тиха недостача

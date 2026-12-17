@@ -1,0 +1,114 @@
+{
+ "approaches": [
+  "layered"
+ ],
+ "catalogue": {
+  "imported_at": "2026-11-29T12:00:00+00:00",
+  "sha": "c37bb97c703f4a41825e4798fe6d234416ceae15",
+  "version": 1
+ },
+ "catalogue_version": 1,
+ "confirmed": true,
+ "dims": {
+  "process": [
+   "agent-team",
+   "spec-driven"
+  ]
+ },
+ "discovery": {
+  "at": "2026-11-29T12:00:00+00:00",
+  "commit": "704609b1b15f147a4afc30549bae266652370cef",
+  "id": 1
+ },
+ "facets": [
+  "code-intel",
+  "sensitive-data",
+  "worklog"
+ ],
+ "history": [
+  {
+   "after": {
+    "approaches": [
+     "layered"
+    ],
+    "catalogue_version": 1,
+    "dims": {
+     "process": [
+      "agent-team",
+      "spec-driven"
+     ]
+    },
+    "facets": [
+     "code-intel",
+     "sensitive-data",
+     "worklog"
+    ],
+    "level": "standard",
+    "profile": "services-monorepo"
+   },
+   "at": "2026-11-29T12:00:00+00:00",
+   "before": {
+    "approaches": [],
+    "catalogue_version": null,
+    "dims": {},
+    "facets": [],
+    "level": "standard",
+    "profile": "none"
+   },
+   "by": "discovery",
+   "commit": "704609b1b15f147a4afc30549bae266652370cef",
+   "discovery_id": 1,
+   "kind": "discovery-initial"
+  },
+  {
+   "after": {
+    "approaches": [
+     "layered"
+    ],
+    "catalogue_version": 1,
+    "dims": {
+     "process": [
+      "agent-team",
+      "spec-driven"
+     ]
+    },
+    "facets": [
+     "code-intel",
+     "sensitive-data",
+     "worklog"
+    ],
+    "level": "standard",
+    "profile": "services-monorepo"
+   },
+   "at": "2026-11-29T12:00:00+00:00",
+   "before": {
+    "approaches": [
+     "layered"
+    ],
+    "catalogue_version": 1,
+    "dims": {
+     "process": [
+      "agent-team",
+      "spec-driven"
+     ]
+    },
+    "facets": [
+     "code-intel",
+     "sensitive-data",
+     "worklog"
+    ],
+    "level": "standard",
+    "profile": "services-monorepo"
+   },
+   "by": "owner",
+   "commit": null,
+   "discovery_id": null,
+   "kind": "settings"
+  }
+ ],
+ "level": "standard",
+ "overrides": [],
+ "pending": null,
+ "profile": "services-monorepo",
+ "set_by": "owner"
+}

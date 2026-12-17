@@ -1,0 +1,41 @@
+# ARCH-006 (чиста частина): час, випадковість і сон у чистому шарі `domain` приходять параметрами, а не беруться зі світу.
+# Це оцінювач discovery, що біжить на хості (services/rules/discover.sh); id правила каталогу — у metadata.rule. Тести, теки
+# testing/tests і файли *.test.*/test_*.py не чіпаються. Фікстури — fixtures/ (ruleid:/ok:), самоперевірка — bin/semgrep-selftest.sh.
+rules:
+  - id: domain-time-random-ts
+    severity: ERROR
+    languages: [typescript, javascript]
+    message: >-
+      Чистий шар читає годинник чи випадковість напряму (Date.now, new Date(), Math.random, performance.now): час і випадковість
+      приходять параметрами або через порти (ARCH-006).
+    metadata: {rule: ARCH-006}
+    paths:
+      include: ["**/domain/**"]
+      exclude: ["**/*.test.*", "**/*.spec.*", "**/testing/**", "**/tests/**", "**/e2e/**", "**/fixtures/**"]
+    pattern-either:
+      - pattern: Date.now()
+      - pattern: new Date()
+      - pattern: Math.random()
+      - pattern: performance.now()
+      - pattern: crypto.randomUUID()
+
+  - id: domain-time-random-py
+    severity: ERROR
+    languages: [python]
+    message: >-
+      Чистий шар читає годинник чи випадковість напряму (time.time, datetime.now, random.*, uuid4, sleep): час і випадковість
+      приходять параметрами або через порти (ARCH-006).
+    metadata: {rule: ARCH-006}
+    paths:
+      include: ["**/domain/**"]
+      exclude: ["**/test_*.py", "**/conftest.py", "**/testing/**", "**/tests/**", "**/e2e/**", "**/fixtures/**"]
+    pattern-either:
+      - pattern: time.time()
+      - pattern: time.monotonic()
+      - pattern: time.sleep(...)
+      - pattern: datetime.now(...)
+      - pattern: datetime.datetime.now(...)
+      - pattern: datetime.utcnow()
+      - pattern: date.today()
+      - pattern: random.$F(...)
+      - pattern: uuid.uuid4()

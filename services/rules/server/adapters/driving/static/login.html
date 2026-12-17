@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вхід — codeintel правила</title>
+<script src="/static/theme.js"></script>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<main class="page login-main">
+  <section class="card login-card" aria-labelledby="login-h">
+    <div class="brand"><span>codeintel</span><span class="sub">правила</span></div>
+    <h1 class="page-h1 login-h" id="login-h">Потрібен ключ доступу</h1>
+    <p class="flash" id="login-status" role="status">Ключ у посиланні не підійшов або застарів.</p>
+    <p>Окремої форми входу немає. Відкрийте посилання з ключем — так само, як для журналу часу:</p>
+    <p class="mono login-url">http://rules.codeintel.localhost/login?token=…</p>
+    <p class="muted login-note">Ключ спільний для сервісів оверлею. Після входу сторінка ставить cookie й прибирає ключ з адреси.</p>
+  </section>
+</main>
+<script src="/static/login.js"></script>
+</body>
+</html>

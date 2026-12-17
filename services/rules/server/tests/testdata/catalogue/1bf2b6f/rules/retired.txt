@@ -1,0 +1,2 @@
+# Retired rule ids: never reused (README.md, "Вилучені id"). One id per line, then the reason.
+PROC-015 one-time owner decision, moved to examples/one-time-decisions.md (29.11.2026)

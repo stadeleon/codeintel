@@ -1,0 +1,9 @@
+make: Entering directory '/tree'
+/overlay/bin/safe-copy.sh --project demo /tree /overlay/.cache/copies/_tree
+echo '[codeintel] depguard: gateway/'
+docker volume create codeintel-gomod >/dev/null
+docker run --rm --cpus 2 --memory 2g -v /overlay/.cache/copies/_tree:/src:ro -v codeintel-gomod:/go/pkg/mod \
+  -v /priv-overlay/guards/go:/cfg:ro -e GOTOOLCHAIN=local -e GOFLAGS=-buildvcs=false \
+  -w /src/gateway golangci/golangci-lint:v2.15.0@sha256:fbfcfd12a6f8d7f1b97b3362ca80fc2a244d46863148c73cb88e7793af96c481 \
+  golangci-lint run --config /cfg/golangci.yml ./...
+make: Leaving directory '/tree'

@@ -1,0 +1,57 @@
+# docker compose -p codeintel-rules -f compose.yaml -f compose.override.yaml up -d   (краще ./up.sh: він генерує override
+# з монтуваннями .git проєктів реєстру й каталогу правил та передає токен)
+name: codeintel-rules
+services:
+  codeintel-rules:
+    image: ${RULES_IMAGE:-codeintel-rules:0.1.0}
+    build: ./server
+    container_name: ${RULES_CONTAINER:-codeintel-rules}
+    restart: unless-stopped
+    user: "10003:10003"
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 256
+    cpus: 1
+    mem_limit: 512m
+    # Портів на хості немає: codeintel-rules:8814 (alias rules) у codeintel-net
+    # і rules.codeintel.localhost через dev-proxy (dev-proxy_default).
+    expose: ["8814"]
+    environment:
+      CODEINTEL_PROXY_TOKEN: ${CODEINTEL_PROXY_TOKEN:?up.sh передає токен проксі}
+      CODEINTEL_OWNER_TOKEN: ${CODEINTEL_OWNER_TOKEN:-}   # ключ власника: лише він міняє налаштування (не в MCP і не в скриптах агента)
+      RULES_CONFIG: /rules.yaml
+      RULES_REGISTRY: /registry/codeintel-projects.yaml
+      RULES_MAPPINGS_DIR: /mappings
+      RULES_CATALOGUE_DIR: /catalogue
+      RULES_REPOS_DIR: /repos
+      RULES_DATA: /data
+      RULES_GUARDS_DIR: /guards
+      RULES_SEMGREP_DIR: /semgrep
+    volumes:
+      - rulesdata:/data
+      - ${CODEINTEL_PRIVATE_DIR:?up.sh sets CODEINTEL_PRIVATE_DIR}/rules/rules.yaml:/rules.yaml:ro
+      - ${CODEINTEL_PRIVATE_DIR:?}/rules/mappings:/mappings:ro
+      - ${CODEINTEL_PRIVATE_DIR:?}/guards:/guards:ro                     # sources of tool exceptions (baselines, ignore_imports)
+      - ${CODEINTEL_PRIVATE_DIR:?}/semgrep:/semgrep:ro                   # rules of Semgrep: only to count them for the page
+      - ${CODEINTEL_PRIVATE_DIR:?}/codeintel-projects.yaml:/registry/codeintel-projects.yaml:ro
+      - ./discovery:/discovery:ro                                          # stack.yaml: the vocabulary of the stack
+      - ${CODEINTEL_PRIVATE_DIR:?}/rules:/private-rules:ro                 # the installation's own files (rules.yaml discovery.stack_file may point here)
+      - ../../secret-excludes.txt:/codeintel/secret-excludes.txt:ro        # what discovery never reads
+      - ${CODEINTEL_PRIVATE_DIR:?}/worklog/projects.yaml:/codeintel/worklog-projects.yaml:ro   # project keys only (no secrets there)
+    networks:
+      codeintel-net:
+        aliases: ["${RULES_ALIAS:-rules}"]
+      dev-proxy_default: {}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8814/healthz', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+volumes:
+  rulesdata: {name: "${RULES_VOLUME:-codeintel-rules-data}"}
+networks:
+  codeintel-net: {external: true}
+  dev-proxy_default: {external: true}

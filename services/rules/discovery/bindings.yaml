@@ -1,0 +1,55 @@
+# Прив'язки discovery структури (DESIGN 15.3): які оцінювачі перевіряють які правила каталогу, які теки що означають.
+# Це ДАНІ: код сервісу не знає назв тек, шарів і ролей. Монтується в контейнер лише для читання (/discovery/bindings.yaml);
+# SHA-256 файла входить у ключ оцінки структури, тож правка перераховує її для кожного discovery.
+# Відповідності, потрібні лише одному проєкту, — блок `structure:` у mappings/<проєкт>.yaml (він переважає цей файл).
+schema: 1
+
+evaluators:   # id правила каталогу -> оцінювач; правило без рядка тут — «не оцінено»
+  ARCH-002: {evaluator: closed-world}
+  ARCH-003: {evaluator: layer-direction, edges: imports}
+  ARCH-009: {evaluator: public-only, edges: imports}
+  ARCH-010: {evaluator: context-acyclic, edges: imports}
+  ARCH-030: {evaluator: cross-root, edges: imports}
+  # Semgrep-оцінювачі виконує хост (discover.sh); їхній результат приходить у PUT хост-частини. scope_layer — шар, теки якого
+  # сканує правило (назви теки шару й аліаси — з layer_aliases нижче); у файлі правила `paths.include` — типова область
+  ARCH-004: {evaluator: semgrep, config: semgrep/arch-004-domain-io.yml, scope_layer: domain}
+  ARCH-006: {evaluator: semgrep, config: semgrep/arch-006-time-random.yml, scope_layer: domain}
+
+# Назва теки -> шар таблиці `layers` підходу в каталозі. Таблиця береться в ПЕРШОГО обраного підходу, що її має (порядок
+# каталогу); назви шарів гексагонального підходу збігаються з теками самі, тож йому аліаси не потрібні. Лише те, що є в
+# деревах зареєстрованих проєктів (routers, handler, services, models, storage); загальні назви (app, components, adapters) — не аліаси:
+# `app` у api/app/ зробив би «presentation» з усього пакета.
+layer_aliases:
+  layered:
+    presentation: [routers, handler]
+    application: [services, storage]   # storage (Go): репозиторій, який handler використовує, а він handler — ні (depguard storage-no-handler)
+    domain: [models]
+
+# Ролі тек поза шарами. `kind` — що розуміє код (context-container, surface, shared, composition-root, testing);
+# `layer` прив'язує файли ролі до шару підходу (файл, що контекст показує іншим, стоїть у шарі public). Глоб із `/` на
+# кінці — тека; без нього — файл. Перший збіг у порядку kind: testing, composition-root, shared, surface.
+roles:
+  contexts:
+    kind: context-container
+    globs: ["**/contexts/*/"]
+  public:
+    kind: surface
+    layer: public
+    globs: ["**/contexts/*/public.*", "**/contexts/*/public-*.*"]
+  shared:
+    kind: shared
+    globs: ["**/shared/"]
+  composition_root:
+    kind: composition-root
+    globs: ["**/main/", "**/main.py", "**/main.ts", "**/bootstrap/"]
+  testing:
+    kind: testing
+    layer: testing
+    globs: ["**/testing/", "**/tests/", "**/e2e/", "**/testdata/", "**/fixtures/", "**/*.test.*", "**/*.spec.*",
+            "**/test_*.py", "**/*_test.go", "**/conftest.py"]
+
+# Порожній `__init__.py` — пакетний файл, а не вихідний код, якому потрібен шар: це правило мови, а не проєкту.
+structure:
+  matrix_depth: 2
+  closed_world_examples: 20
+  closed_world_ignore: ["**/__init__.py"]

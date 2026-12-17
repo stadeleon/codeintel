@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "_doc": ["Declarative runtime readers of the project (server/runtime_reads.py). Empty: AST and data-module passes only."],
+  "kinds": {},
+  "tests": []
+}

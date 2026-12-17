@@ -1,0 +1,47 @@
+# Grounded Docs (arabold/docs-mcp-server) — локальний індекс документації бібліотек
+# рівно версій проєктів. Лише повнотекстовий пошук: жодних ембедінгів і хмарних ключів.
+# Портів на хост не публікує; доступ — з codeintel-net або через dev-proxy.
+name: codeintel-docs
+
+services:
+  docs:
+    # 3.4.1 — реліз 2026-10-25 (GitHub releases), образ зібрано 2026-10-25T17:04Z.
+    image: ghcr.io/arabold/docs-mcp-server:3.4.1@sha256:3176256f0716fae6052b3350795e9117bff36ef3acbe9ef5f46b2b47033f4f41
+    container_name: codeintel-docs
+    # Типова команда образу: веб-UI + API + MCP (/mcp streamable HTTP, /sse застарілий) на 6280.
+    # --read-only: MCP реєструє лише інструменти читання (search_docs, read_page, list_pages,
+    # list_libraries, find_version, fetch_url). Індекс наповнює лише index.sh (CLI scrape).
+    command: ["--read-only"]
+    environment:
+      DOCS_MCP_TELEMETRY: "false"
+      DOCS_MCP_APP_TELEMETRY_ENABLED: "false"
+      # Локальні файли — лише з тому-копії наших документів.
+      DOCS_MCP_SCRAPER_SECURITY_FILE_ACCESS_ALLOWED_ROOTS: '["/src"]'
+      # Ім'я, під яким сервіс прийде через dev-proxy (захист від DNS rebinding відкидає невідомі Host).
+      DOCS_MCP_SERVER_ALLOWED_ORIGINS: '["http://docs.codeintel.localhost","https://docs.codeintel.localhost"]'
+      DOCS_MCP_SERVER_NAME: "codeintel-docs"
+    volumes:
+      - codeintel-docs-data:/data
+      - codeintel-docs-config:/config
+      - codeintel-docs-src:/src:ro
+    cpus: 2
+    mem_limit: 3g
+    restart: unless-stopped
+    networks:
+      codeintel-net:
+        aliases: [docs]
+      dev-proxy_default: {}
+
+volumes:
+  codeintel-docs-data:
+    name: codeintel-docs-data
+  codeintel-docs-config:
+    name: codeintel-docs-config
+  codeintel-docs-src:
+    name: codeintel-docs-src
+
+networks:
+  codeintel-net:
+    external: true
+  dev-proxy_default:
+    external: true

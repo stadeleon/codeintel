@@ -1,0 +1,55 @@
+{
+ "branch": "dev",
+ "key": "sample",
+ "mapping_warnings": [],
+ "overrides": [
+  {
+   "action": "disable",
+   "created_at": "2026-11-29T12:00:00+00:00",
+   "id": 1,
+   "paths": [
+    "server/**"
+   ],
+   "reason": "legacy suite is being replaced",
+   "review_by": null,
+   "rule_id": "TEST-018",
+   "severity": null
+  },
+  {
+   "action": "enable",
+   "created_at": "2026-11-29T12:00:00+00:00",
+   "id": 2,
+   "paths": [],
+   "reason": "models are pinned on purpose",
+   "review_by": null,
+   "rule_id": "SEC-008",
+   "severity": null
+  }
+ ],
+ "settings": {
+  "approaches": [],
+  "catalogue": {
+   "imported_at": "2026-11-29T12:00:00+00:00",
+   "sha": "3cf2abbea7f953579a52d6f8686858593eff4a56",
+   "version": 1
+  },
+  "catalogue_version": 1,
+  "confirmed": true,
+  "dims": {},
+  "discovery": null,
+  "facets": [],
+  "level": "strict",
+  "pending": null,
+  "profile": "none",
+  "set_by": "owner"
+ },
+ "suites": [
+  "go",
+  "quiet",
+  "semgrep",
+  "stale",
+  "unit"
+ ],
+ "title": "Sample",
+ "tool_exceptions": []
+}

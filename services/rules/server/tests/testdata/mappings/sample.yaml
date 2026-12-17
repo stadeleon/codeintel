@@ -1,0 +1,250 @@
+# Відповідності Sample: які тести архітектурних наборів перевіряють які правила каталогу dev-rules.
+# Шаблон — glob (лише * і ?) проти ПОВНОГО імені тесту зі звіту, або /регулярний вираз/. Набори й команди — runners/sample.sh.
+# Тест без шаблона, що впав, стає знахідкою «не зіставлено» (unmapped: note); шаблон без жодного тесту в звіті — «відповідність
+# застаріла» (mapping.stale), тому шаблони тримаються на назвах, що справді є у звітах голови dev.
+#
+# «deliberate violations / catches» — тест із навмисним порушенням: доводить, що перевірка ловить (TEST-010) і що межа
+# перевіряється тестом, а не рев'ю (ARCH-001).
+project: sample
+
+suites:
+  web-architecture:
+    tool: vitest
+    format: junit
+    unmapped: note
+    map:
+      "Architecture (ADR-0002, ADR-0010) > rule 1: *": [ARCH-002]                       # замкнений світ: кожен файл класифіковано
+      "Architecture (ADR-0002, ADR-0010) > rule 2: *": [ARCH-002]                       # контексти = теки, стрілки описані
+      "Architecture (ADR-0002, ADR-0010) > rules 3 and 4: *": [ARCH-003, ARCH-004, ARCH-009]
+      "Architecture (ADR-0002, ADR-0010) > rule 4: the arrow graph*": [ARCH-010]        # граф ациклічний
+      "Architecture (ADR-0002, ADR-0010) > deliberate violations are caught (the check is not empty) > rules 1 and 2: *": [ARCH-002, TEST-010]
+      "Architecture (ADR-0002, ADR-0010) > deliberate violations are caught (the check is not empty) > rule 3: domain *": [ARCH-003, TEST-010]
+      "Architecture (ADR-0002, ADR-0010) > deliberate violations are caught (the check is not empty) > rule 3: public *": [ARCH-013, TEST-010]
+      "Architecture (ADR-0002, ADR-0010) > deliberate violations are caught (the check is not empty) > rule 4: another context *": [ARCH-009, TEST-010]
+      "Architecture (ADR-0002, ADR-0010) > deliberate violations are caught (the check is not empty) > rule 4: shared imports *": [ARCH-009, TEST-010]
+      "Architecture (ADR-0002, ADR-0010) > deliberate violations are caught (the check is not empty) > purity: *": [ARCH-004, TEST-010]
+      "Architecture (ADR-0002, ADR-0010) > deliberate violations are caught (the check is not empty) > look modules *": [ARCH-003, TEST-010]
+      "Architecture (ADR-0002, ADR-0010) > deliberate violations are caught (the check is not empty) > import forms *": [ARCH-018, TEST-010]
+      "Architecture (ADR-0002, ADR-0010) > deliberate violations are caught (the check is not empty) > onnxruntime-web *": [ARCH-019, TEST-010]
+      "Architecture (ADR-0002, ADR-0010) > deliberate violations are caught (the check is not empty) > @mediapipe/tasks-vision *": [ARCH-019, TEST-010]
+      "Architecture (ADR-0002, ADR-0010) > deliberate violations are caught (the check is not empty) > i18n (SMP-16): *": [ARCH-019, TEST-010]
+      "Architecture (ADR-0002, ADR-0010) > deliberate violations are caught (the check is not empty) > the generator is a page of its own: *": [ARCH-028, TEST-010]
+      "Architecture (ADR-0002, ADR-0010) > deliberate violations are caught (the check is not empty) > SMP-14/SMP-21 bundle isolation: *": [ARCH-028, TEST-010]
+      "Architecture (ADR-0002, ADR-0010) > deliberate violations are caught (the check is not empty) > SMP-32: *": [ARCH-028, TEST-010]
+      "Architecture (ADR-0002, ADR-0010) > deliberate violations are caught (the check is not empty) > SMP-36 11.3: *": [ARCH-028, TEST-010]
+      "Architecture (ADR-0002, ADR-0010) > deliberate violations are caught (the check is not empty) > SMP-36 R2: *": [ARCH-014, TEST-010]
+      "Architecture (ADR-0002, ADR-0010) > deliberate violations are caught (the check is not empty) > SMP-36 R3: *": [ARCH-014, TEST-010]
+      "Architecture (ADR-0002, ADR-0010) > deliberate violations are caught (the check is not empty) > SMP-36 R4: *": [ARCH-017, TEST-010]
+      "Architecture (ADR-0002, ADR-0010) > deliberate violations are caught (the check is not empty) > SMP-36 R5: *": [ARCH-003, TEST-010]
+      "Architecture (ADR-0002, ADR-0010) > deliberate violations are caught (the check is not empty) > SMP-36 R6: *": [ARCH-020, TEST-010]
+      "Architecture (ADR-0002, ADR-0010) > deliberate violations are caught (the check is not empty) > SMP-36 R7/R8 *": [ARCH-006, ARCH-004, TEST-010]
+      "Architecture (ADR-0002, ADR-0010) > deliberate violations are caught (the check is not empty) > SMP-36 R8: *": [ARCH-004, TEST-010]
+      "Architecture (ADR-0002, ADR-0010) > deliberate violations are caught (the check is not empty) > SMP-36 R9: *": [ARCH-007, TEST-010]
+      "Architecture (ADR-0002, ADR-0010) > deliberate violations are caught (the check is not empty) > SMP-36 R9 (web)*": [ARCH-007, TEST-010]
+      "Architecture (ADR-0002, ADR-0010) > deliberate violations are caught (the check is not empty) > SMP-36 R10: *": [ARCH-016, TEST-010]
+      "Architecture (ADR-0002, ADR-0010) > deliberate violations are caught (the check is not empty) > SMP-36 R11: *": [ARCH-015, TEST-010]
+      "Architecture (ADR-0002, ADR-0010) > deliberate violations are caught (the check is not empty) > SMP-36 R12: *": [ARCH-006, TEST-010]
+      "Architecture (ADR-0002, ADR-0010) > deliberate violations are caught (the check is not empty) > SMP-36 R13: *": [ARCH-012, TEST-010]
+      "Architecture (ADR-0002, ADR-0010) > deliberate violations are caught (the check is not empty) > SMP-36 R14: *": [ARCH-011, TEST-010]
+      "Architecture (ADR-0002, ADR-0010) > deliberate violations are caught (the check is not empty) > SMP-36 R21: *": [ARCH-017, TEST-010]
+      "Architecture (ADR-0002, ADR-0010) > deliberate violations are caught (the check is not empty) > SMP-36 R22: *": [ARCH-009, TEST-010]
+      "Architecture (ADR-0002, ADR-0010) > deliberate violations are caught (the check is not empty) > SMP-36 R23: *": [ARCH-027, TEST-010]
+      "Architecture (ADR-0002, ADR-0010) > deliberate violations are caught (the check is not empty) > SMP-36 R28: *": [ARCH-014, TEST-010]
+      "Architecture (ADR-0002, ADR-0010) > deliberate violations are caught (the check is not empty) > SMP-36 task 6.4: *": [ARCH-016, TEST-010]
+      "Architecture (ADR-0002, ADR-0010) > deliberate violations are caught (the check is not empty) > SMP-25 *": [ARCH-027, TEST-010]
+      "Architecture (ADR-0002, ADR-0010) > deliberate violations are caught (the check is not empty) > SMP-09 (SMP-25 condition): *": [ARCH-027, TEST-010]
+      "Architecture (ADR-0002, ADR-0010) > ENTRY_MODULES: *": [ARCH-028]
+      "Architecture (ADR-0002, ADR-0010) > FACADES: *": [ARCH-013]
+      '/dist \(after npm run build\)(?! > SMP-25).*/': [ARCH-028]                      # ізоляція бандлів за точками входу
+      "dist (after npm run build) > SMP-25*": [ARCH-027]
+      "dist: user pages and admin bundles are isolated*": [ARCH-028]
+      "dist is the dist of the current sources*": [VER-007]                             # відсутній чи застарілий dist — помилка, а не пропуск
+      "a missing dist skips*": [VER-007]
+      "* > refers to nothing outside its own origin": [UI-005]                           # політика сторінок: без небезпечних конструкцій
+      "* > has no inline script, no inline style*": [UI-005]
+      "admin.html carries no font*": [UI-005]
+      "the table of page policies is closed*": [UI-005]
+
+  server-architecture:
+    tool: pytest
+    format: junit
+    unmapped: note
+    map:
+      "test_check_catches_deliberate_violations*": [ARCH-001, TEST-010]
+      "test_the_rules_of_the_layers_catch_each_deliberate_violation*": [ARCH-001, TEST-010]
+      "test_the_name_binding_table_makes_each_spelling_a_finding*": [ARCH-018]           # інші написання не рятують
+      "test_a_test_import_against_the_arrows_is_caught*": [ARCH-014]
+      "test_a_table_outside_the_schema_or_a_foreign_key_out_is_caught*": [ARCH-021]
+      "test_a_new_import_in_the_redis_login_store_is_caught*": [ARCH-001]
+      "test_check_allows_legal_imports*": [ARCH-001]
+      "test_the_rules_of_the_layers_do_not_flag_what_is_allowed*": [ARCH-001]
+      "test_the_name_binding_table_does_not_flag_what_only_looks_like_the_world*": [ARCH-018]
+      "test_a_legal_test_import_is_allowed*": [ARCH-014]
+      "test_tables_and_foreign_keys_inside_the_schema_are_allowed": [ARCH-021]
+      "test_every_table_is_in_the_schema_of_its_context*": [ARCH-021]
+      "test_the_real_tree_has_no_world_reads_in_pure_layers*": [ARCH-004, ARCH-007]
+      "test_the_arrow_map_decides_what_is_allowed": [ARCH-009]
+      "test_the_arrow_map_decides_what_a_test_may_import": [ARCH-014]
+      "test_the_tests_tree_is_laid_out_as_the_source_tree": [ARCH-014]
+      "test_the_generation_arrows_are_exactly_identity_and_library": [ARCH-009]
+      "test_the_usage_context_is_read_by_admin_only*": [ARCH-009]
+      "test_tests_import_only_declared_packages": [ARCH-019]
+      "test_r20_*": [ARCH-019]
+      "test_there_are_exactly_two_process_roots_and_both_exist": [ARCH-020]
+      "test_the_process_roots_read_the_environment_and_nobody_else_does": [ARCH-020]
+      "test_the_shared_exceptions_are_exactly_the_event_bus": [ARCH-017]
+      "test_the_list_of_accepted_test_exceptions_is_empty": [ARCH-017]
+      "test_there_is_no_empty_module_in_the_product_or_in_the_tests": [ARCH-017]
+      "test_r21_*": [ARCH-017]
+      "test_r14_*": [ARCH-011]
+      "test_r15_*": [ARCH-013]
+      "test_r30_*": [ARCH-013]
+      "test_r16_*": [ARCH-010]
+      "test_r17_*": [ARCH-021]
+      "test_r28_*": [ARCH-014]
+      "test_r29_*": [ARCH-006]
+      "test_r31_*": [ARCH-018]
+      "test_r1_*": [ARCH-014]
+      "test_root_fixtures_is_the_closed_world_of_the_root_conftest": [ARCH-014, ARCH-017]
+      "test_type_only_imports_are_told_from_value_imports": [ARCH-018]
+      "test_relative_imports_are_resolved_to_absolute_names": [ARCH-018]
+      "test_the_composition_root_is_not_checked": [ARCH-003]
+      "test_every_file_is_placed_and_respects_the_boundaries": [ARCH-002, ARCH-003]
+      "test_contexts_are_the_directories_of_the_contexts_folder": [ARCH-002]
+      "test_arrows_point_at_described_contexts": [ARCH-002]
+      "test_context_graph_is_acyclic": [ARCH-010]
+      "test_a_cycle_in_the_arrow_map_is_caught": [ARCH-010, TEST-010]
+      "test_only_the_root_subscribes_to_the_events_of_another_context": [ARCH-010]
+      "test_r13_*": [ARCH-012]                                                          # стрілка без вживання
+      "test_r11_*": [ARCH-015]                                                          # shared — мінімальне ядро з користувачами
+      "test_r12_*": [ARCH-006]
+      "test_every_shared_module_has_enough_users": [ARCH-015]
+      "test_a_router_of_the_sign_in_and_admin_apis_imports_no_other_context*": [ARCH-009]
+      "test_the_redis_login_store_imports_only_*": [ARCH-001]
+      "test_public_may_import_only_the_listed_facades_of_its_own_application": [ARCH-013]
+      "test_facades_has_no_stale_entry": [ARCH-013]
+      "test_no_public_imports_or_exports_an_aggregate_and_the_listed_aggregates_exist": [ARCH-013]
+      "test_product_code_imports_only_declared_packages": [ARCH-019]
+      "test_packages_resolve_inside_server": [ARCH-019]
+      "test_only_the_top_level_tests_folder_is_outside_the_source_tree": [ARCH-014]
+      "test_every_test_obeys_the_arrows": [ARCH-014]
+      "test_a_misplaced_test_is_caught": [ARCH-014, TEST-010]
+      "test_no_test_of_a_context_takes_a_root_fixture_that_is_not_its_own": [ARCH-014]
+      "test_no_scenario_port_or_public_takes_a_closure_that_returns_a_value_from_nowhere": [ARCH-006]
+      "test_no_dynamic_import_outside_the_root": [ARCH-018]
+      "test_name_bindings_follow_as_and_from_imports": [ARCH-018]
+      "test_no_context_repeats_the_shared_model_of_time_random_and_timers": [ARCH-006]
+      "test_every_keyspace_is_a_literal_of_its_own_context": [ARCH-021]
+      "test_contexts_with_tables_are_exactly_the_listed_ones": [ARCH-021]
+      "test_a_generation_table_outside_its_schema_or_a_foreign_key_to_another_context_is_caught": [ARCH-021, TEST-010]
+      "test_an_accepted_exception_hides_exactly_its_import_and_a_stale_one_is_reported": [ARCH-017]
+
+  server-pg-boundary:
+    tool: pytest
+    format: junit
+    kind: db-test
+    unmapped: note
+    map:
+      "test_no_foreign_key_crosses_a_schema": [ARCH-021]
+      "test_the_foreign_key_check_catches_a_deliberate_cross_schema_key": [ARCH-021, TEST-010]
+      "test_every_context_has_its_own_schema_and_role": [ARCH-021]
+      "test_every_context_with_tables_has_a_probe_table*": [ARCH-021]
+      "test_a_context_role_*": [ARCH-021]
+
+  tools-architecture:
+    tool: pytest
+    format: junit
+    unmapped: note
+    map:
+      "test_every_file_has_a_role": [ARCH-002]
+      "test_a_file_without_a_role_is_caught": [ARCH-002, TEST-010]
+      "test_tools_boundaries_hold_in_all_scripts": [ARCH-003]
+      "test_check_catches_deliberate_violations": [ARCH-001, TEST-010]
+      "test_check_allows_legal_imports": [ARCH-001]
+
+  helper-boundary:
+    tool: go-test
+    format: go-test-json
+    unmapped: note
+    map:
+      "TestInternalLayerMapHoldsForTheRealTree": [ARCH-003]
+      "TestDomainStaysPure": [ARCH-004]
+      "TestDomainPurityCheck*": [ARCH-004]
+      "/TestLayerLintCatches(?!AFuncReturningAValueFromNowhere|TimersAndClockReadsInApp|AStaleMapEntry).*/": [ARCH-001, TEST-010]
+      "TestLayerLintCatchesAFuncReturningAValueFromNowhere": [ARCH-006, TEST-010]
+      "TestLayerLintCatchesTimersAndClockReadsInApp": [ARCH-004, TEST-010]
+      "TestLayerLintCatchesAStaleMapEntry": [ARCH-017, TEST-010]
+      "TestLayerLintAllows*": [ARCH-001]
+      "TestLayerLintAccepts*": [ARCH-001]
+      "TestLayerLintDoes*": [ARCH-001]
+      "TestLayerLintForbids*": [ARCH-004]
+      "TestLayerLintSees*": [ARCH-006]
+      "TestLayerLintIgnores*": [ARCH-001]
+
+  repo:
+    tool: check-sh
+    format: canonical-json
+    unmapped: note
+    map: {}
+
+  hooks:
+    tool: test-guards
+    format: canonical-json
+    unmapped: note
+    map: {}
+
+# Структура проєкту для оцінювачів discovery (DESIGN 15.3): переважає discovery/bindings.yaml. Корені композиції — з ADR-0010
+# (web/src/main/, server/main.py, server/bootstrap/) і точка входу Go-помічника (ADR-0016).
+
+# Структура проєкту для оцінювачів discovery (DESIGN 15.3): переважає discovery/bindings.yaml. Правда про шари Sample — його власні
+# перевірки (web/src/architecture.test.ts, server/tests/test_architecture.py, helper/internal/domain/boundary_test.go R26) і
+# ADR-0010 §5.2: де таблиця шарів каталогу суворіша, тут записано дозвіл із посиланням на рядок, звідки він узятий.
+# Оцінювач не послаблено: це дані проєкту.
+structure:
+  matrix_depth: 3            # глибина для тек поза контекстами (web/src/<тека>, server/<тека>/…) і ГЛИБИНА ЗАПИТУ ДО ГРАФА; файли контексту складаються до теки контексту за роллю contexts (web/src/contexts/<к>, server/contexts/<к>) — однаково для web і server
+  closed_world_ignore: ["web/build/", "web/spike/", "web/stand/", "web/*.config.*", "web/src/vite-env.d.ts", "tools/"]   # джерело: web/src/architecture.test.ts сканує лише web/src; збірка, spike, stand і конфіги Vite — не шари; tools/ — окремий пакет зі своїм tools/tests/test_architecture.py
+  roles:
+    # корені композиції: ADR-0010 §5.2 (web/src/main/, server/main.py, server/bootstrap/) і точка входу Go-помічника (ADR-0016)
+    composition_root:
+      kind: composition-root
+      globs: ["web/src/main/", "server/main.py", "server/bootstrap/", "helper/cmd/"]
+    # Go-помічник: закритий світ internal/* — helper/internal/domain/boundary_test.go, R26, `allowedInternal`
+    helper_core:       # config {} і protocol {}: не імпортують жодного internal-пакета, їх беруть app і адаптери — рівень domain
+      kind: layer-member
+      layer: domain
+      globs: ["helper/internal/config/", "helper/internal/protocol/"]
+    helper_profiles:   # profiles {domain}: «domain <- ports/profiles <- app/adapters» (коментар над allowedInternal) — рівень ports
+      kind: layer-member
+      layer: ports
+      globs: ["helper/internal/profiles/"]
+    helper_app:        # app {config, domain, ports, profiles, protocol}
+      kind: layer-member
+      layer: application
+      globs: ["helper/internal/app/"]
+    helper_adapters:   # adapters/* {config, domain, ports, protocol, …}; один одного й app не імпортують
+      kind: layer-member
+      layer: adapters/driven
+      globs: ["helper/internal/adapters/"]
+  # Дозволи: імпорти, яких таблиця каталогу не знає, а власні перевірки проєкту дозволяють. source — рядок тесту чи ADR.
+  allow:
+    # --- server: server/tests/test_architecture.py ---
+    - {from: "server/contexts/*/application/**", to: "server/contexts/*/public.py", source: "server/tests/test_architecture.py, INTRA_CONTEXT і гілка `t.layer == \"public\"` правила 3: `public` власного контексту імпортує кожен шар, крім domain"}
+    - {from: "server/contexts/*/ports/**", to: "server/contexts/*/public.py", source: "server/tests/test_architecture.py, INTRA_CONTEXT: `public` власного контексту імпортує кожен шар, крім domain"}
+    - {from: "server/contexts/*/adapters/**", to: "server/contexts/*/public.py", source: "server/tests/test_architecture.py, INTRA_CONTEXT: `public` власного контексту імпортує кожен шар, крім domain"}
+    - {from: "server/contexts/*/ports/**", to: "server/contexts/*/application/**", type_only: true, source: "server/tests/test_architecture.py, TYPE_ONLY_INTRA (SMP-36 R5): порт називає сценарій лише в анотації, під TYPE_CHECKING"}
+    - {from: "server/contexts/*/adapters/driven/**", to: "server/contexts/*/application/**", type_only: true, source: "server/tests/test_architecture.py, TYPE_ONLY_INTRA (SMP-36 R5): driven-адаптер називає сценарій лише в анотації, під TYPE_CHECKING"}
+    - {from: "server/contexts/emotion/public.py", to: "server/contexts/emotion/application/voice_analysis.py", source: "server/tests/test_architecture.py, FACADES: emotion -> contexts.emotion.application.voice_analysis (ADR-0010 §5.1)"}
+    # --- web: web/src/architecture.test.ts ---
+    - {from: "web/src/contexts/*/ports/**", to: "web/src/contexts/*/application/**", type_only: true, source: "web/src/architecture.test.ts, TYPE_ONLY_APPLICATION (SMP-36 R5): порт досягає application лише типами"}
+    - {from: "web/src/contexts/*/adapters/driven/**", to: "web/src/contexts/*/application/**", type_only: true, source: "web/src/architecture.test.ts, TYPE_ONLY_APPLICATION (SMP-36 R5): driven-адаптер досягає application лише типами"}
+    - {from: "web/src/contexts/background/public.ts", to: "web/src/contexts/background/application/background.ts", source: "web/src/architecture.test.ts, FACADES.background (ADR-0010 §5.1)"}
+    - {from: "web/src/contexts/emotion/public.ts", to: "web/src/contexts/emotion/application/face-tracking.ts", source: "web/src/architecture.test.ts, FACADES.emotion (ADR-0010 §5.1)"}
+    - {from: "web/src/contexts/emotion/public.ts", to: "web/src/contexts/emotion/application/face-tracking-params.ts", source: "web/src/architecture.test.ts, FACADES.emotion (ADR-0010 §5.1)"}
+    - {from: "web/src/contexts/i18n/public.ts", to: "web/src/contexts/i18n/application/interface-language.ts", source: "web/src/architecture.test.ts, FACADES.i18n (ADR-0010 §5.1)"}
+    - {from: "web/src/contexts/live/public.ts", to: "web/src/contexts/live/application/server-link.ts", source: "web/src/architecture.test.ts, FACADES.live (ADR-0010 §5.1)"}
+    - {from: "web/src/contexts/*/public-ui.*", to: "web/src/contexts/*/adapters/driving/**", source: "web/src/architecture.test.ts, LAYER_RULES['public-ui'] і ADR-0010 §5.4: public-ui бере adapters/driving власного контексту"}
+    - {from: "web/src/contexts/*/public-react.*", to: "web/src/contexts/*/adapters/driving/**", source: "web/src/architecture.test.ts, LAYER_RULES['public-react'] (ADR-0014 §2): public-react бере adapters/driving власного контексту"}
+    - {from: "web/src/contexts/generation/adapters/driven/worker/step.worker.ts", to: "web/src/contexts/generation/application/**", source: "web/src/architecture.test.ts, WORKER_ROOTS (SMP-36 R5, R6): корінь Worker бере application значеннями"}
+    - {from: "web/src/contexts/generation/adapters/driven/worker/step-worker-core.ts", to: "web/src/contexts/generation/application/**", source: "web/src/architecture.test.ts, WORKER_ROOTS (SMP-36 R5, R6): корінь Worker бере application значеннями"}
+    - {from: "web/src/contexts/face/adapters/driven/face-landmarker.worker.ts", to: "web/src/contexts/face/application/**", source: "web/src/architecture.test.ts, WORKER_ROOTS (SMP-36 R5, R6): корінь Worker бере application значеннями"}
+    - {from: "web/src/contexts/face/adapters/driven/classifier.worker.ts", to: "web/src/contexts/face/application/**", source: "web/src/architecture.test.ts, WORKER_ROOTS (SMP-36 R5, R6): корінь Worker бере application значеннями"}

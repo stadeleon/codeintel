@@ -1,0 +1,1 @@
+{"name": "rules", "transport": "http", "path": "/mcp", "host": "rules.codeintel.localhost", "container": "codeintel-rules", "alias": "rules", "port": 8814}

@@ -1,0 +1,13 @@
+make: Entering directory '/tree'
+docker image inspect codeintel-guard-py:importlinter-2.15 >/dev/null 2>&1 || docker build -q -t codeintel-guard-py:importlinter-2.15 /overlay/guards/py >/dev/null
+docker image inspect codeintel-guard-ts:depcruise-18.7.0 >/dev/null 2>&1 || docker build -q -t codeintel-guard-ts:depcruise-18.7.0 /overlay/guards/ts >/dev/null
+/overlay/bin/safe-copy.sh --project demo /tree /overlay/.cache/copies/_tree
+[ -n "frontend worker" ] || echo '[codeintel] dependency-cruiser: пропущено (CI_TS_DIRS не задано в /priv-overlay/codeintel.mk)'
+for pkg in frontend worker; do \
+  echo "[codeintel] dependency-cruiser: $pkg/"; \
+  docker run --rm --network none --cpus 2 --memory 2g -v /overlay/.cache/copies/_tree:/src:ro \
+    -v /priv-overlay/guards/ts:/cfg:ro -w /src/$pkg codeintel-guard-ts:depcruise-18.7.0 \
+    -c /cfg/depcruise.cjs --ignore-known /cfg/known-violations-$pkg.json \
+    --output-type err src || exit 1; \
+done
+make: Leaving directory '/tree'

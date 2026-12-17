@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "default_mode": "delete_touched",
+  "modes": {"delete_touched": "DELETE the tables the test touched", "truncate_all": "TRUNCATE every table"},
+  "tables": {"items": {"mode": "truncate_table", "reason": "delete_trigger", "triggers": ["trg_items_del"]}},
+  "own_connection_sites": [
+    {"module": "app.services.poller", "symbol": "app.services.poller.open_own_connection",
+     "opens": "app.database.SessionLocal"},
+    {"module": "app.services.missing", "symbol": "app.services.missing.func", "opens": "engine.connect"}
+  ],
+  "tests": [
+    {"nodeid": "tests/test_check_registry.py::test_check", "mode": "truncate_all",
+     "reason": {"module": "app.services.poller", "symbol": "app.services.poller.open_own_connection"},
+     "tables": ["items", "messages"]}
+  ]
+}

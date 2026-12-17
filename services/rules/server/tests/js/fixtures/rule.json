@@ -1,0 +1,45 @@
+{
+ "applies_in": [
+  {
+   "applicable": true,
+   "findings": 2,
+   "project": "sample"
+  },
+  {
+   "applicable": true,
+   "findings": 0,
+   "project": "demo"
+  }
+ ],
+ "approaches": [],
+ "area": "TEST",
+ "check_kinds": [
+  "test",
+  "build-graph"
+ ],
+ "doc": "rules/06-TEST.md#TEST-004",
+ "facets": [],
+ "group": "quality",
+ "history": [
+  {
+   "hash": "426c4dfc8313a59a2a5364ec08312c13dde5a0467924e0315d592e8099f39a54",
+   "sha": "3cf2abbea7f953579a52d6f8686858593eff4a56",
+   "version": 1
+  }
+ ],
+ "how": "Тест на зібраному артефакті шукає маркери хуків (усі форми написання, VER-002) і не знаходить.",
+ "id": "TEST-004",
+ "level": "standard",
+ "optional": false,
+ "process": [],
+ "profiles": [],
+ "remediation": "rules/06-TEST.md#TEST-004",
+ "severity": {
+  "standard": "warning",
+  "strict": "critical"
+ },
+ "statement": "Тестові хуки (сценарний вхід, трасування, підміна двигуна) вмикаються лише в режимі розробки й вирізаються з продакшн-збірки. Є перевірка, що зібраний артефакт їх не містить.",
+ "title": "Тестові хуки — лише в dev, вирізаються зі збірки",
+ "version": 1,
+ "why": "Тестовий хук у продакшні — недокументована точка входу й ризик безпеки."
+}

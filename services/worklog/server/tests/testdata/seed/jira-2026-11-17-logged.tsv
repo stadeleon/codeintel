@@ -1,0 +1,4 @@
+# Neutral seed fixture (synthetic): ticket	HH:MM	seconds	description (already logged on the date of the file name)
+399	09:00	3600	Separate test database for the suite.
+403	10:00	1800	Workspace slug rename.
+400	10:30	1800	Status of messages without links.

@@ -1,0 +1,30 @@
+{
+ "branch": "dev",
+ "catalogue_version": 1,
+ "commit": "6453f83de6de8b49f9e8484c0a4ca86cf663a591",
+ "counts": {
+  "critical": 0,
+  "note": 0,
+  "outside_profile": 0,
+  "unmapped": 0,
+  "warning": 0
+ },
+ "dirty": false,
+ "findings": [],
+ "format": "junit",
+ "has_raw": true,
+ "id": 5,
+ "mapping_hash": "3b7a41b54ca8ed9f2ae5847b714add45c801f11e1f902a03becd25e3d2ac37aa",
+ "project": "sample",
+ "reason": "the report contains no tests (0 testcases)",
+ "received_at": "2026-11-29T12:00:00+00:00",
+ "settings_hash": "02883aa62bb2eba07885737014b3d458a83f4c594922a2d459aa2c69c1372848",
+ "started_at": null,
+ "status": "invalid",
+ "suite": "quiet",
+ "tests_skipped": 0,
+ "tests_total": null,
+ "tool": "vitest",
+ "tool_version": null,
+ "trigger": "agent"
+}

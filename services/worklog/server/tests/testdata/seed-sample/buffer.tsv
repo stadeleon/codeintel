@@ -1,0 +1,5 @@
+# Neutral seed fixture of a project without Jira (synthetic): tickets	start	end	hours	description
+	2026-11-20T22:18	2026-11-20T23:05		Setup of the repository.
+SMP-01	2026-11-20T23:05	2026-11-20T23:54		First feature skeleton.
+SMP-01	2026-11-21T00:13	2026-11-21T00:38		First feature tests.
+	2026-11-21T00:38	2026-11-21T01:10		Notes.

@@ -1,0 +1,1572 @@
+{
+ "branch": "dev",
+ "catalogue_version": 1,
+ "commit": "0db26dea7e554612459ab51a42c0a30064fa6d17",
+ "duration_ms": 60,
+ "effect": "written",
+ "engine_version": "1",
+ "error": null,
+ "evidence": {
+  "entries": [
+   {
+    "dimension": "profiles",
+    "hits": 0,
+    "id": "none",
+    "markers": [],
+    "note": "no markers",
+    "proposed": false,
+    "semantics": "all-of",
+    "total": 0
+   },
+   {
+    "dimension": "profiles",
+    "hits": 0,
+    "id": "monolith",
+    "markers": [],
+    "note": "no markers",
+    "proposed": false,
+    "semantics": "all-of",
+    "total": 0
+   },
+   {
+    "dimension": "profiles",
+    "hits": 3,
+    "id": "modular-monolith",
+    "markers": [
+     {
+      "count": 1,
+      "examples": [
+       "server/contexts/live/public.py"
+      ],
+      "hit": true,
+      "marker": "**/contexts/*/public.*"
+     },
+     {
+      "count": 17,
+      "examples": [
+       "server/contexts/live"
+      ],
+      "hit": true,
+      "marker": "**/contexts/*/"
+     },
+     {
+      "count": 1,
+      "examples": [
+       "server/shared"
+      ],
+      "hit": true,
+      "marker": "**/shared/"
+     }
+    ],
+    "note": null,
+    "proposed": true,
+    "semantics": "all-of",
+    "total": 3
+   },
+   {
+    "dimension": "profiles",
+    "hits": 1,
+    "id": "microservices-ready",
+    "markers": [
+     {
+      "count": 1,
+      "examples": [
+       "server/contexts/live/public.py"
+      ],
+      "hit": true,
+      "marker": "**/contexts/*/public.*"
+     },
+     {
+      "count": 0,
+      "hit": false,
+      "marker": "**/contexts/*/adapters/remote/"
+     },
+     {
+      "count": 0,
+      "hit": false,
+      "marker": "**/outbox*"
+     }
+    ],
+    "note": null,
+    "proposed": false,
+    "semantics": "all-of",
+    "total": 3
+   },
+   {
+    "dimension": "profiles",
+    "hits": 1,
+    "id": "services-monorepo",
+    "markers": [
+     {
+      "children": [
+       {
+        "count": 1,
+        "examples": [
+         "server/pyproject.toml"
+        ],
+        "hit": false,
+        "marker": {
+         "min": 2,
+         "path": "*/pyproject.toml"
+        }
+       },
+       {
+        "count": 0,
+        "hit": false,
+        "marker": {
+         "min": 2,
+         "path": "*/go.mod"
+        }
+       },
+       {
+        "count": 1,
+        "examples": [
+         "web/package.json"
+        ],
+        "hit": false,
+        "marker": {
+         "min": 2,
+         "path": "*/package.json"
+        }
+       },
+       {
+        "count": 0,
+        "hit": false,
+        "marker": {
+         "min": 2,
+         "path": "*/Cargo.toml"
+        }
+       },
+       {
+        "count": 0,
+        "hit": false,
+        "marker": {
+         "min": 2,
+         "path": "*/pom.xml"
+        }
+       },
+       {
+        "children": [
+         {
+          "count": 1,
+          "examples": [
+           "server/pyproject.toml"
+          ],
+          "hit": true,
+          "marker": {
+           "min": 1,
+           "path": "*/pyproject.toml"
+          }
+         },
+         {
+          "count": 0,
+          "hit": false,
+          "marker": {
+           "min": 1,
+           "path": "*/go.mod"
+          }
+         }
+        ],
+        "count": 1,
+        "examples": [
+         "server/pyproject.toml"
+        ],
+        "hit": false,
+        "marker": {
+         "all": [
+          {
+           "min": 1,
+           "path": "*/pyproject.toml"
+          },
+          {
+           "min": 1,
+           "path": "*/go.mod"
+          }
+         ]
+        }
+       },
+       {
+        "children": [
+         {
+          "count": 1,
+          "examples": [
+           "server/pyproject.toml"
+          ],
+          "hit": true,
+          "marker": {
+           "min": 1,
+           "path": "*/pyproject.toml"
+          }
+         },
+         {
+          "count": 1,
+          "examples": [
+           "web/package.json"
+          ],
+          "hit": true,
+          "marker": {
+           "min": 1,
+           "path": "*/package.json"
+          }
+         }
+        ],
+        "count": 2,
+        "examples": [
+         "server/pyproject.toml",
+         "web/package.json"
+        ],
+        "hit": true,
+        "marker": {
+         "all": [
+          {
+           "min": 1,
+           "path": "*/pyproject.toml"
+          },
+          {
+           "min": 1,
+           "path": "*/package.json"
+          }
+         ]
+        }
+       },
+       {
+        "children": [
+         {
+          "count": 0,
+          "hit": false,
+          "marker": {
+           "min": 1,
+           "path": "*/go.mod"
+          }
+         },
+         {
+          "count": 1,
+          "examples": [
+           "web/package.json"
+          ],
+          "hit": true,
+          "marker": {
+           "min": 1,
+           "path": "*/package.json"
+          }
+         }
+        ],
+        "count": 1,
+        "examples": [
+         "web/package.json"
+        ],
+        "hit": false,
+        "marker": {
+         "all": [
+          {
+           "min": 1,
+           "path": "*/go.mod"
+          },
+          {
+           "min": 1,
+           "path": "*/package.json"
+          }
+         ]
+        }
+       }
+      ],
+      "count": 1,
+      "examples": [
+       "server/pyproject.toml",
+       "web/package.json"
+      ],
+      "hit": true,
+      "marker": {
+       "any": [
+        {
+         "min": 2,
+         "path": "*/pyproject.toml"
+        },
+        {
+         "min": 2,
+         "path": "*/go.mod"
+        },
+        {
+         "min": 2,
+         "path": "*/package.json"
+        },
+        {
+         "min": 2,
+         "path": "*/Cargo.toml"
+        },
+        {
+         "min": 2,
+         "path": "*/pom.xml"
+        },
+        {
+         "all": [
+          {
+           "min": 1,
+           "path": "*/pyproject.toml"
+          },
+          {
+           "min": 1,
+           "path": "*/go.mod"
+          }
+         ]
+        },
+        {
+         "all": [
+          {
+           "min": 1,
+           "path": "*/pyproject.toml"
+          },
+          {
+           "min": 1,
+           "path": "*/package.json"
+          }
+         ]
+        },
+        {
+         "all": [
+          {
+           "min": 1,
+           "path": "*/go.mod"
+          },
+          {
+           "min": 1,
+           "path": "*/package.json"
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ],
+    "note": null,
+    "proposed": true,
+    "semantics": "all-of",
+    "total": 1
+   },
+   {
+    "dimension": "approaches",
+    "hits": 1,
+    "id": "ddd",
+    "markers": [
+     {
+      "count": 11,
+      "examples": [
+       "server/contexts/live/domain"
+      ],
+      "hit": true,
+      "marker": "**/domain/"
+     }
+    ],
+    "note": null,
+    "proposed": true,
+    "semantics": "all-of",
+    "total": 1
+   },
+   {
+    "dimension": "approaches",
+    "hits": 4,
+    "id": "hexagonal",
+    "markers": [
+     {
+      "count": 11,
+      "examples": [
+       "server/contexts/live/domain"
+      ],
+      "hit": true,
+      "marker": "**/domain/"
+     },
+     {
+      "count": 1,
+      "examples": [
+       "server/contexts/live/ports"
+      ],
+      "hit": true,
+      "marker": "**/ports/"
+     },
+     {
+      "count": 1,
+      "examples": [
+       "server/contexts/live/adapters/driving"
+      ],
+      "hit": true,
+      "marker": "**/adapters/driving/"
+     },
+     {
+      "count": 2,
+      "examples": [
+       "server/contexts/live/adapters/driven"
+      ],
+      "hit": true,
+      "marker": "**/adapters/driven/"
+     }
+    ],
+    "note": null,
+    "proposed": true,
+    "semantics": "all-of",
+    "total": 4
+   },
+   {
+    "dimension": "approaches",
+    "hits": 0,
+    "id": "layered",
+    "markers": [
+     {
+      "children": [
+       {
+        "children": [
+         {
+          "count": 11,
+          "examples": [
+           "server/contexts/live/domain"
+          ],
+          "hit": true,
+          "marker": "**/domain/"
+         },
+         {
+          "count": 1,
+          "examples": [
+           "server/contexts/live/application"
+          ],
+          "hit": true,
+          "marker": "**/application/"
+         },
+         {
+          "count": 0,
+          "hit": false,
+          "marker": "**/presentation/"
+         },
+         {
+          "count": 0,
+          "hit": false,
+          "marker": "**/infrastructure/"
+         }
+        ],
+        "count": 2,
+        "examples": [
+         "server/contexts/live/application",
+         "server/contexts/live/domain"
+        ],
+        "hit": false,
+        "marker": {
+         "all": [
+          "**/domain/",
+          "**/application/",
+          "**/presentation/",
+          "**/infrastructure/"
+         ]
+        }
+       },
+       {
+        "children": [
+         {
+          "children": [
+           {
+            "count": 0,
+            "hit": false,
+            "marker": "**/routers/"
+           },
+           {
+            "count": 0,
+            "hit": false,
+            "marker": "**/routes/"
+           }
+          ],
+          "count": 0,
+          "hit": false,
+          "marker": {
+           "any": [
+            "**/routers/",
+            "**/routes/"
+           ]
+          }
+         },
+         {
+          "count": 0,
+          "hit": false,
+          "marker": "**/services/"
+         },
+         {
+          "count": 0,
+          "hit": false,
+          "marker": "**/models/"
+         }
+        ],
+        "count": 0,
+        "hit": false,
+        "marker": {
+         "all": [
+          {
+           "any": [
+            "**/routers/",
+            "**/routes/"
+           ]
+          },
+          "**/services/",
+          "**/models/"
+         ]
+        }
+       }
+      ],
+      "count": 0,
+      "hit": false,
+      "marker": {
+       "any": [
+        {
+         "all": [
+          "**/domain/",
+          "**/application/",
+          "**/presentation/",
+          "**/infrastructure/"
+         ]
+        },
+        {
+         "all": [
+          {
+           "any": [
+            "**/routers/",
+            "**/routes/"
+           ]
+          },
+          "**/services/",
+          "**/models/"
+         ]
+        }
+       ]
+      }
+     }
+    ],
+    "note": null,
+    "proposed": false,
+    "semantics": "all-of",
+    "total": 1
+   },
+   {
+    "dimension": "approaches",
+    "hits": 0,
+    "id": "event-driven",
+    "markers": [
+     {
+      "count": 0,
+      "hit": false,
+      "marker": "**/events/"
+     },
+     {
+      "count": 0,
+      "hit": false,
+      "marker": "**/handlers/"
+     }
+    ],
+    "note": null,
+    "proposed": false,
+    "semantics": "all-of",
+    "total": 2
+   },
+   {
+    "dimension": "process",
+    "hits": 2,
+    "id": "spec-driven",
+    "markers": [
+     {
+      "count": 1,
+      "examples": [
+       "openspec/config.yaml"
+      ],
+      "hit": true,
+      "marker": "openspec/config.yaml"
+     },
+     {
+      "count": 0,
+      "hit": false,
+      "marker": "openspec/project.md"
+     },
+     {
+      "count": 1,
+      "examples": [
+       "openspec/specs/a/spec.md"
+      ],
+      "hit": true,
+      "marker": {
+       "min": 1,
+       "path": "openspec/specs/**/spec.md"
+      }
+     },
+     {
+      "count": 0,
+      "hit": false,
+      "marker": ".specify/"
+     },
+     {
+      "count": 0,
+      "hit": false,
+      "marker": "specs/**/spec.md"
+     }
+    ],
+    "note": null,
+    "proposed": true,
+    "semantics": "any-of",
+    "total": 5
+   },
+   {
+    "dimension": "process",
+    "hits": 1,
+    "id": "agent-team",
+    "markers": [
+     {
+      "count": 2,
+      "examples": [
+       ".claude/agents/architect.md",
+       ".claude/agents/dev.md"
+      ],
+      "hit": true,
+      "marker": {
+       "min": 2,
+       "path": ".claude/agents/*.md"
+      }
+     },
+     {
+      "count": 0,
+      "hit": false,
+      "marker": {
+       "min": 2,
+       "path": ".github/agents/*.md"
+      }
+     },
+     {
+      "count": 0,
+      "hit": false,
+      "marker": {
+       "min": 2,
+       "path": ".cursor/rules/*"
+      }
+     }
+    ],
+    "note": null,
+    "proposed": true,
+    "semantics": "any-of",
+    "total": 3
+   },
+   {
+    "dimension": "process",
+    "hits": 0,
+    "id": "human-team",
+    "markers": [
+     {
+      "count": 0,
+      "hit": false,
+      "marker": "CODEOWNERS"
+     },
+     {
+      "count": 0,
+      "hit": false,
+      "marker": ".github/CODEOWNERS"
+     },
+     {
+      "count": 1,
+      "hit": false,
+      "marker": {
+       "authors_min": 3,
+       "commits": 200
+      }
+     }
+    ],
+    "note": null,
+    "proposed": false,
+    "semantics": "any-of",
+    "total": 3
+   },
+   {
+    "dimension": "process",
+    "hits": 0,
+    "id": "solo-agent",
+    "markers": [
+     {
+      "count": 0,
+      "hit": false,
+      "marker": "CLAUDE.md"
+     },
+     {
+      "count": 0,
+      "hit": false,
+      "marker": "AGENTS.md"
+     },
+     {
+      "count": 0,
+      "hit": false,
+      "marker": ".cursorrules"
+     }
+    ],
+    "note": null,
+    "proposed": false,
+    "semantics": "any-of",
+    "total": 3
+   },
+   {
+    "dimension": "facets",
+    "hits": 0,
+    "id": "ui",
+    "markers": [
+     {
+      "count": 0,
+      "hit": false,
+      "marker": "**/*.tsx"
+     },
+     {
+      "count": 0,
+      "hit": false,
+      "marker": "**/*.vue"
+     },
+     {
+      "count": 0,
+      "hit": false,
+      "marker": "**/*.svelte"
+     },
+     {
+      "count": 0,
+      "hit": false,
+      "marker": {
+       "dep": [
+        "react",
+        "vue",
+        "svelte",
+        "next",
+        "@angular/core"
+       ],
+       "ecosystem": "npm"
+      }
+     }
+    ],
+    "note": null,
+    "proposed": false,
+    "semantics": "any-of",
+    "total": 4
+   },
+   {
+    "dimension": "facets",
+    "hits": 0,
+    "id": "i18n",
+    "markers": [
+     {
+      "count": 0,
+      "hit": false,
+      "marker": {
+       "min_distinct": 2,
+       "path": "**/locales/*/"
+      }
+     },
+     {
+      "count": 0,
+      "hit": false,
+      "marker": {
+       "min": 2,
+       "path": "**/*.po"
+      }
+     },
+     {
+      "count": 0,
+      "hit": false,
+      "marker": {
+       "dep": [
+        "i18next",
+        "react-intl",
+        "next-intl",
+        "@formatjs/intl"
+       ],
+       "ecosystem": "npm"
+      }
+     }
+    ],
+    "note": null,
+    "proposed": false,
+    "semantics": "any-of",
+    "total": 3
+   },
+   {
+    "dimension": "facets",
+    "hits": 0,
+    "id": "server",
+    "markers": [
+     {
+      "count": 0,
+      "hit": false,
+      "marker": {
+       "dep": [
+        "fastapi",
+        "django",
+        "flask",
+        "starlette",
+        "aiohttp"
+       ],
+       "ecosystem": "pypi"
+      }
+     },
+     {
+      "count": 0,
+      "hit": false,
+      "marker": {
+       "dep": [
+        "express",
+        "fastify",
+        "@nestjs/core"
+       ],
+       "ecosystem": "npm"
+      }
+     },
+     {
+      "count": 0,
+      "hit": false,
+      "marker": "**/cmd/*/main.go"
+     }
+    ],
+    "note": null,
+    "proposed": false,
+    "semantics": "any-of",
+    "total": 3
+   },
+   {
+    "dimension": "facets",
+    "hits": 0,
+    "id": "http-api",
+    "markers": [
+     {
+      "count": 0,
+      "hit": false,
+      "marker": {
+       "dep": [
+        "fastapi",
+        "django",
+        "flask",
+        "starlette",
+        "aiohttp"
+       ],
+       "ecosystem": "pypi"
+      }
+     },
+     {
+      "count": 0,
+      "hit": false,
+      "marker": {
+       "dep": [
+        "express",
+        "fastify",
+        "@nestjs/core"
+       ],
+       "ecosystem": "npm"
+      }
+     },
+     {
+      "count": 0,
+      "hit": false,
+      "marker": {
+       "content": "APIRouter\\(|@app\\.(get|post|put|delete|websocket)|http\\.HandleFunc|\\.WebSocket\\(",
+       "in": [
+        "**/*.py",
+        "**/*.go",
+        "**/*.ts"
+       ],
+       "min_files": 1
+      }
+     }
+    ],
+    "note": null,
+    "proposed": false,
+    "semantics": "any-of",
+    "total": 3
+   },
+   {
+    "dimension": "facets",
+    "hits": 0,
+    "id": "multi-tenant",
+    "markers": [
+     {
+      "count": 0,
+      "hit": false,
+      "marker": {
+       "content": "tenant_id|tenantId|\\btenants?\\b",
+       "in": [
+        "**/*.py",
+        "**/*.ts",
+        "**/*.go",
+        "**/*.sql"
+       ],
+       "min_files": 5
+      }
+     }
+    ],
+    "note": null,
+    "proposed": false,
+    "semantics": "any-of",
+    "total": 1
+   },
+   {
+    "dimension": "facets",
+    "hits": 0,
+    "id": "sensitive-data",
+    "markers": [
+     {
+      "count": 0,
+      "hit": false,
+      "marker": {
+       "content": "getUserMedia|MediaRecorder|AudioWorklet|biometric|passport_number",
+       "in": [
+        "**/*.py",
+        "**/*.ts",
+        "**/*.tsx",
+        "**/*.go"
+       ],
+       "min_files": 1
+      }
+     },
+     {
+      "count": 0,
+      "hit": false,
+      "marker": {
+       "content": "\\b(msisdn|MSISDN|[Pp]hone(_?[Nn]umber)?|sms|SMS|[Ss]hort[_ ]?[Mm]essage)\\b",
+       "in": [
+        "**/models/**",
+        "**/model/**",
+        "**/models.py",
+        "**/*_model.*",
+        "**/schemas/**",
+        "**/migrations/**",
+        "**/*.sql"
+       ],
+       "min_files": 2
+      }
+     },
+     {
+      "count": 0,
+      "hit": false,
+      "marker": "**/gsm*/"
+     },
+     {
+      "count": 0,
+      "hit": false,
+      "marker": "**/sms*/"
+     }
+    ],
+    "note": null,
+    "proposed": false,
+    "semantics": "any-of",
+    "total": 4
+   },
+   {
+    "dimension": "facets",
+    "hits": 0,
+    "id": "ml-models",
+    "markers": [
+     {
+      "count": 0,
+      "hit": false,
+      "marker": "**/*.onnx"
+     },
+     {
+      "count": 0,
+      "hit": false,
+      "marker": "**/models/manifest.json"
+     },
+     {
+      "count": 0,
+      "hit": false,
+      "marker": {
+       "dep": [
+        "onnxruntime",
+        "torch",
+        "tensorflow",
+        "transformers",
+        "funasr"
+       ],
+       "ecosystem": "pypi"
+      }
+     },
+     {
+      "count": 0,
+      "hit": false,
+      "marker": {
+       "dep": [
+        "onnxruntime-web",
+        "@mediapipe/tasks-vision",
+        "@huggingface/transformers"
+       ],
+       "ecosystem": "npm"
+      }
+     }
+    ],
+    "note": null,
+    "proposed": false,
+    "semantics": "any-of",
+    "total": 4
+   },
+   {
+    "dimension": "facets",
+    "hits": 2,
+    "id": "containers",
+    "markers": [
+     {
+      "count": 1,
+      "examples": [
+       "Dockerfile"
+      ],
+      "hit": true,
+      "marker": "**/Dockerfile*"
+     },
+     {
+      "count": 1,
+      "examples": [
+       "compose.yml"
+      ],
+      "hit": true,
+      "marker": "**/compose*.yml"
+     },
+     {
+      "count": 0,
+      "hit": false,
+      "marker": "**/compose*.yaml"
+     },
+     {
+      "count": 0,
+      "hit": false,
+      "marker": "**/docker-compose*.yml"
+     }
+    ],
+    "note": null,
+    "proposed": true,
+    "semantics": "any-of",
+    "total": 4
+   },
+   {
+    "dimension": "facets",
+    "hits": 0,
+    "id": "admin-surface",
+    "markers": [
+     {
+      "count": 0,
+      "hit": false,
+      "marker": "**/admin/"
+     },
+     {
+      "count": 0,
+      "hit": false,
+      "marker": "**/contexts/admin/"
+     },
+     {
+      "count": 0,
+      "hit": false,
+      "marker": "**/admin.html"
+     },
+     {
+      "count": 0,
+      "hit": false,
+      "marker": "**/admin*.py"
+     },
+     {
+      "count": 0,
+      "hit": false,
+      "marker": "**/admin*.ts"
+     }
+    ],
+    "note": null,
+    "proposed": false,
+    "semantics": "any-of",
+    "total": 5
+   },
+   {
+    "dimension": "facets",
+    "hits": 1,
+    "id": "polyglot",
+    "markers": [
+     {
+      "count": 2,
+      "examples": [
+       "python",
+       "typescript"
+      ],
+      "hit": true,
+      "marker": {
+       "languages_min": 2
+      }
+     },
+     {
+      "children": [
+       {
+        "count": 0,
+        "hit": false,
+        "marker": "**/*-cases.json"
+       },
+       {
+        "count": 0,
+        "hit": false,
+        "marker": "contracts/"
+       },
+       {
+        "count": 0,
+        "hit": false,
+        "marker": "**/*.proto"
+       },
+       {
+        "count": 0,
+        "hit": false,
+        "marker": "**/openapi*.json"
+       },
+       {
+        "count": 0,
+        "hit": false,
+        "marker": "**/openapi*.yaml"
+       }
+      ],
+      "count": 0,
+      "hit": false,
+      "marker": {
+       "any": [
+        "**/*-cases.json",
+        "contracts/",
+        "**/*.proto",
+        "**/openapi*.json",
+        "**/openapi*.yaml"
+       ]
+      }
+     }
+    ],
+    "note": null,
+    "proposed": false,
+    "semantics": "all-of",
+    "total": 2
+   },
+   {
+    "dimension": "facets",
+    "hits": 0,
+    "id": "persistent-data",
+    "markers": [
+     {
+      "count": 0,
+      "hit": false,
+      "marker": "**/alembic/versions/"
+     },
+     {
+      "count": 0,
+      "hit": false,
+      "marker": "**/migrations/"
+     },
+     {
+      "count": 0,
+      "hit": false,
+      "marker": {
+       "dep": [
+        "sqlalchemy",
+        "alembic",
+        "asyncpg",
+        "psycopg",
+        "pymysql",
+        "redis",
+        "boto3"
+       ],
+       "ecosystem": "pypi"
+      }
+     },
+     {
+      "count": 0,
+      "hit": false,
+      "marker": {
+       "dep": [
+        "pg",
+        "mysql2",
+        "ioredis",
+        "prisma"
+       ],
+       "ecosystem": "npm"
+      }
+     },
+     {
+      "count": 0,
+      "hit": false,
+      "marker": {
+       "dep": [
+        "github.com/go-sql-driver/mysql",
+        "github.com/jackc/pgx/v5",
+        "github.com/redis/go-redis/v9"
+       ],
+       "ecosystem": "go"
+      }
+     }
+    ],
+    "note": null,
+    "proposed": false,
+    "semantics": "any-of",
+    "total": 5
+   },
+   {
+    "dimension": "facets",
+    "hits": 1,
+    "id": "code-intel",
+    "markers": [
+     {
+      "count": 1,
+      "examples": [
+       "graph"
+      ],
+      "hit": true,
+      "marker": {
+       "registry": "graph"
+      }
+     },
+     {
+      "count": 0,
+      "hit": false,
+      "marker": {
+       "registry": "docs"
+      }
+     }
+    ],
+    "note": null,
+    "proposed": true,
+    "semantics": "any-of",
+    "total": 2
+   },
+   {
+    "dimension": "facets",
+    "hits": 1,
+    "id": "worklog",
+    "markers": [
+     {
+      "count": 1,
+      "examples": [
+       "worklog"
+      ],
+      "hit": true,
+      "marker": {
+       "overlay": "worklog"
+      }
+     }
+    ],
+    "note": null,
+    "proposed": true,
+    "semantics": "any-of",
+    "total": 1
+   },
+   {
+    "dimension": "facets",
+    "hits": 0,
+    "id": "web-bundle",
+    "markers": [
+     {
+      "count": 0,
+      "hit": false,
+      "marker": {
+       "min": 2,
+       "path": "**/*.html"
+      }
+     },
+     {
+      "count": 0,
+      "hit": false,
+      "marker": {
+       "content": "rollupOptions|input\\s*:\\s*\\{|entry\\s*:\\s*\\{",
+       "in": [
+        "**/vite.config.*",
+        "**/webpack.config.*"
+       ],
+       "min_files": 1
+      }
+     }
+    ],
+    "note": null,
+    "proposed": false,
+    "semantics": "all-of",
+    "total": 2
+   }
+  ],
+  "level": {
+   "level": "strict",
+   "reason": "strict holds",
+   "reasons": [],
+   "roots": [
+    {
+     "checks": {
+      "arch-test": {
+       "closed_world_files": [
+        "server/tests/test_architecture.py"
+       ],
+       "files": [
+        "server/tests/test_architecture.py"
+       ]
+      },
+      "build-graph": {
+       "closed_world_files": [],
+       "files": [
+        "web/dist-graph.test.ts"
+       ]
+      },
+      "gate-hook-tests": {
+       "closed_world_files": [],
+       "files": [
+        ".claude/hooks/test-guards.sh"
+       ]
+      },
+      "gate-hooks": {
+       "closed_world_files": [],
+       "files": [
+        ".claude/hooks/guard-push.sh"
+       ]
+      }
+     },
+     "path": "server"
+    },
+    {
+     "checks": {
+      "arch-test": {
+       "closed_world_files": [
+        "web/src/architecture.test.ts"
+       ],
+       "files": [
+        "web/src/architecture.test.ts"
+       ]
+      },
+      "build-graph": {
+       "closed_world_files": [],
+       "files": [
+        "web/dist-graph.test.ts"
+       ]
+      },
+      "gate-hook-tests": {
+       "closed_world_files": [],
+       "files": [
+        ".claude/hooks/test-guards.sh"
+       ]
+      },
+      "gate-hooks": {
+       "closed_world_files": [],
+       "files": [
+        ".claude/hooks/guard-push.sh"
+       ]
+      }
+     },
+     "path": "web"
+    }
+   ],
+   "rules": [
+    {
+     "all": [
+      {
+       "check": "arch-test",
+       "closed_world": true,
+       "files": 2,
+       "message": "arch-test: closed-world proof in 2 of 2 roots",
+       "ok": true,
+       "roots_every": true,
+       "roots_total": 2,
+       "roots_with": 2,
+       "skipped": false,
+       "when_facet": null
+      },
+      {
+       "check": "gate-hooks",
+       "closed_world": false,
+       "files": 1,
+       "message": "gate-hooks: found",
+       "ok": true,
+       "roots_every": false,
+       "roots_total": 1,
+       "roots_with": 1,
+       "skipped": false,
+       "when_facet": null
+      },
+      {
+       "check": "gate-hook-tests",
+       "closed_world": false,
+       "files": 1,
+       "message": "gate-hook-tests: found",
+       "ok": true,
+       "roots_every": false,
+       "roots_total": 1,
+       "roots_with": 1,
+       "skipped": false,
+       "when_facet": null
+      },
+      {
+       "check": "build-graph",
+       "closed_world": false,
+       "message": "build-graph: not required, facet web-bundle is not proposed",
+       "ok": true,
+       "roots_every": false,
+       "skipped": true,
+       "when_facet": "web-bundle"
+      }
+     ],
+     "any": [],
+     "failed": [],
+     "held": true,
+     "level": "strict"
+    }
+   ],
+   "table": [
+    {
+     "check": "arch-test",
+     "kind": "arch-test",
+     "rows": [
+      {
+       "closed_world": true,
+       "closed_world_lines": 1,
+       "file_count": 1,
+       "files": [
+        {
+         "closed_world_lines": 1,
+         "path": "server/tests/test_architecture.py"
+        }
+       ],
+       "root": "server"
+      },
+      {
+       "closed_world": true,
+       "closed_world_lines": 1,
+       "file_count": 1,
+       "files": [
+        {
+         "closed_world_lines": 1,
+         "path": "web/src/architecture.test.ts"
+        }
+       ],
+       "root": "web"
+      }
+     ],
+     "scope": "per-root"
+    },
+    {
+     "check": "build-graph",
+     "kind": "build-graph",
+     "rows": [
+      {
+       "closed_world": false,
+       "closed_world_lines": 0,
+       "file_count": 1,
+       "files": [
+        {
+         "closed_world_lines": 0,
+         "path": "web/dist-graph.test.ts"
+        }
+       ],
+       "root": "."
+      }
+     ],
+     "scope": "global"
+    },
+    {
+     "check": "gate-hooks",
+     "kind": "hook",
+     "rows": [
+      {
+       "closed_world": false,
+       "closed_world_lines": 0,
+       "file_count": 1,
+       "files": [
+        {
+         "closed_world_lines": 0,
+         "path": ".claude/hooks/guard-push.sh"
+        }
+       ],
+       "root": "."
+      }
+     ],
+     "scope": "global"
+    },
+    {
+     "check": "gate-hook-tests",
+     "kind": "hook",
+     "rows": [
+      {
+       "closed_world": false,
+       "closed_world_lines": 0,
+       "file_count": 1,
+       "files": [
+        {
+         "closed_world_lines": 0,
+         "path": ".claude/hooks/test-guards.sh"
+        }
+       ],
+       "root": "."
+      }
+     ],
+     "scope": "global"
+    }
+   ]
+  },
+  "notes": [],
+  "profile": {
+   "chosen": "modular-monolith",
+   "fallback": false
+  },
+  "roots": [
+   {
+    "path": "server",
+    "source_files": 19
+   },
+   {
+    "path": "web",
+    "source_files": 13
+   }
+  ]
+ },
+ "finished_at": "2026-11-29T12:00:00+00:00",
+ "id": 1,
+ "proposal": {
+  "approaches": [
+   "ddd",
+   "hexagonal"
+  ],
+  "dims": {
+   "process": [
+    "agent-team",
+    "spec-driven"
+   ]
+  },
+  "facets": [
+   "code-intel",
+   "containers",
+   "worklog"
+  ],
+  "level": "strict",
+  "profile": "modular-monolith"
+ },
+ "proposal_hash": "8260ad84aa05e72d02285500ce82a92bcbb5a50f8abc672dd5001620386ab4fb",
+ "stack": {
+  "languages": [
+   {
+    "files": 19,
+    "language": "python",
+    "share": 0.5938
+   },
+   {
+    "files": 13,
+    "language": "typescript",
+    "share": 0.4062
+   }
+  ],
+  "roots": [
+   {
+    "frameworks": [],
+    "languages": [
+     {
+      "files": 19,
+      "language": "python",
+      "share": 1.0
+     }
+    ],
+    "manifests": [],
+    "path": "server"
+   },
+   {
+    "frameworks": [],
+    "languages": [
+     {
+      "files": 13,
+      "language": "typescript",
+      "share": 1.0
+     }
+    ],
+    "manifests": [],
+    "path": "web"
+   }
+  ]
+ },
+ "started_at": "2026-11-29T12:00:00+00:00",
+ "status": "ok",
+ "trigger": "catalogue"
+}

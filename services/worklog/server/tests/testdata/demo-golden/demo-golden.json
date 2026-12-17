@@ -1,0 +1,1020 @@
+{
+ "api_state": {
+  "last_sync_error": null,
+  "pending": [],
+  "project": {
+   "id": "demo",
+   "jira": true,
+   "jira_keys": [
+    "DEMO"
+   ],
+   "keys": [
+    "DEMO"
+   ],
+   "norm_hours": 8.0,
+   "since": "2026-11-13",
+   "timezone": "Europe/Warsaw",
+   "title": "demo",
+   "workday": {
+    "end": "18:00",
+    "lunch_end": "14:00",
+    "lunch_start": "13:00",
+    "start": "09:00"
+   },
+   "workdays": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri"
+   ],
+   "writes_enabled": true
+  },
+  "rows": [
+   {
+    "covered_min": 0,
+    "description": "Last week.",
+    "discrepant_schedules": [],
+    "done_from": "2026-11-13 09:00",
+    "done_to": "2026-11-13 10:00",
+    "estimate": false,
+    "id": 5,
+    "logged": [],
+    "logged_min": 0,
+    "manual_hours": false,
+    "minutes": 60,
+    "open": false,
+    "pending_schedules": [],
+    "pre_since_min": 0,
+    "source": "mcp",
+    "status": "буфер",
+    "tickets": [
+     "DEMO-5"
+    ],
+    "worklogs": []
+   },
+   {
+    "covered_min": 0,
+    "description": "First thing.",
+    "discrepant_schedules": [],
+    "done_from": "2026-11-16 09:00",
+    "done_to": "2026-11-16 16:00",
+    "estimate": false,
+    "id": 1,
+    "logged": [],
+    "logged_min": 0,
+    "manual_hours": false,
+    "minutes": 210,
+    "open": false,
+    "pending_schedules": [],
+    "pre_since_min": 0,
+    "source": "mcp",
+    "status": "буфер",
+    "tickets": [
+     "DEMO-1"
+    ],
+    "worklogs": []
+   },
+   {
+    "covered_min": 0,
+    "description": "Overlaps the first one.",
+    "discrepant_schedules": [],
+    "done_from": "2026-11-16 10:00",
+    "done_to": "2026-11-16 12:00",
+    "estimate": false,
+    "id": 3,
+    "logged": [],
+    "logged_min": 0,
+    "manual_hours": false,
+    "minutes": 120,
+    "open": false,
+    "pending_schedules": [],
+    "pre_since_min": 0,
+    "source": "mcp",
+    "status": "буфер",
+    "tickets": [
+     "DEMO-1"
+    ],
+    "worklogs": []
+   },
+   {
+    "covered_min": 0,
+    "description": "Batch release.",
+    "discrepant_schedules": [],
+    "done_from": "2026-11-16 23:30",
+    "done_to": "2026-11-17 00:45",
+    "estimate": false,
+    "id": 2,
+    "logged": [],
+    "logged_min": 0,
+    "manual_hours": false,
+    "minutes": 75,
+    "open": false,
+    "pending_schedules": [],
+    "pre_since_min": 0,
+    "source": "mcp",
+    "status": "буфер",
+    "tickets": [
+     "DEMO-2",
+     "DEMO-3"
+    ],
+    "worklogs": []
+   },
+   {
+    "covered_min": 0,
+    "description": "Live done.",
+    "discrepant_schedules": [],
+    "done_from": "2026-11-17 13:00",
+    "done_to": "2026-11-17 13:20",
+    "estimate": false,
+    "id": 4,
+    "logged": [],
+    "logged_min": 0,
+    "manual_hours": false,
+    "minutes": 20,
+    "open": false,
+    "pending_schedules": [],
+    "pre_since_min": 0,
+    "source": "mcp",
+    "status": "буфер",
+    "tickets": [
+     "DEMO-4"
+    ],
+    "worklogs": []
+   }
+  ],
+  "since": "2026-11-13",
+  "standup_error": null,
+  "summary": {
+   "buffer_min": 485,
+   "done_min": 485,
+   "logged_min": 0
+  },
+  "today": "2026-11-17",
+  "unmatched": [],
+  "writes_enabled": true
+ },
+ "buffer_summary": {
+  "buffer_hours": 8.08,
+  "done_hours": 8.08,
+  "logged_hours": 0.0,
+  "rows": [
+   {
+    "description": "Last week.",
+    "hours_left": 1.0,
+    "id": 5,
+    "status": "буфер",
+    "tickets": [
+     "DEMO-5"
+    ]
+   },
+   {
+    "description": "First thing.",
+    "hours_left": 3.5,
+    "id": 1,
+    "status": "буфер",
+    "tickets": [
+     "DEMO-1"
+    ]
+   },
+   {
+    "description": "Overlaps the first one.",
+    "hours_left": 2.0,
+    "id": 3,
+    "status": "буфер",
+    "tickets": [
+     "DEMO-1"
+    ]
+   },
+   {
+    "description": "Batch release.",
+    "hours_left": 1.25,
+    "id": 2,
+    "status": "буфер",
+    "tickets": [
+     "DEMO-2",
+     "DEMO-3"
+    ]
+   },
+   {
+    "description": "Live done.",
+    "hours_left": 0.33,
+    "id": 4,
+    "status": "буфер",
+    "tickets": [
+     "DEMO-4"
+    ]
+   }
+  ]
+ },
+ "http_defaults": {
+  "booked_by_date": {},
+  "booked_min": 0,
+  "date": "2026-11-17",
+  "norm_hours": 8.0,
+  "window": {
+   "end": "18:00",
+   "lunch_end": "14:00",
+   "lunch_start": "13:00",
+   "start": "09:00"
+  },
+  "x_hours": 8.0
+ },
+ "http_patch_work": {
+  "ok": true
+ },
+ "http_projects": {
+  "active": "demo",
+  "default": "demo",
+  "projects": [
+   {
+    "id": "demo",
+    "jira": true,
+    "jira_keys": [
+     "DEMO"
+    ],
+    "keys": [
+     "DEMO"
+    ],
+    "title": "demo",
+    "writes_enabled": true
+   },
+   {
+    "id": "other",
+    "jira": true,
+    "jira_keys": [
+     "OPS"
+    ],
+    "keys": [
+     "OPS"
+    ],
+    "title": "other",
+    "writes_enabled": false
+   }
+  ],
+  "selected": "demo"
+ },
+ "http_standups": {
+  "error": null,
+  "standups": [
+   {
+    "created_at": "2026-11-17T12:20:15Z",
+    "edited": true,
+    "has_generated": false,
+    "id": 1,
+    "logged_date": null,
+    "source": "manual",
+    "source_ref": null,
+    "standup_date": "2026-11-17",
+    "text": "Done: x.",
+    "title": "",
+    "updated_at": "2026-11-17T12:20:15Z"
+   }
+  ]
+ },
+ "log_preview_add": {
+  "entries": [
+   {
+    "date": "2026-11-18",
+    "end": "12:30",
+    "minutes": 210,
+    "row_id": 1,
+    "seq": 0,
+    "start": "09:00",
+    "ticket": "DEMO-1"
+   },
+   {
+    "date": "2026-11-18",
+    "end": "13:00",
+    "minutes": 30,
+    "row_id": 3,
+    "seq": 1,
+    "start": "12:30",
+    "ticket": "DEMO-1"
+   },
+   {
+    "date": "2026-11-18",
+    "end": "15:30",
+    "minutes": 90,
+    "row_id": 3,
+    "seq": 2,
+    "start": "14:00",
+    "ticket": "DEMO-1"
+   },
+   {
+    "date": "2026-11-18",
+    "end": "16:15",
+    "minutes": 45,
+    "row_id": 2,
+    "seq": 3,
+    "start": "15:30",
+    "ticket": "DEMO-2"
+   },
+   {
+    "date": "2026-11-18",
+    "end": "16:45",
+    "minutes": 30,
+    "row_id": 2,
+    "seq": 4,
+    "start": "16:15",
+    "ticket": "DEMO-3"
+   }
+  ],
+  "errors": [],
+  "notes": [
+   "DEMO-1 «Overlaps the first one.» (#3) ділиться на 2 записи через обід або межу дня."
+  ],
+  "rows": [
+   {
+    "after_min": 210,
+    "before_min": 210,
+    "chosen": [
+     "DEMO-1"
+    ],
+    "covers_min": 210,
+    "description": "First thing.",
+    "row_id": 1,
+    "split": [
+     [
+      "DEMO-1",
+      210
+     ]
+    ],
+    "tickets": [
+     "DEMO-1"
+    ],
+    "times": [
+     "18.11 09:00–12:30"
+    ]
+   },
+   {
+    "after_min": 120,
+    "before_min": 120,
+    "chosen": [
+     "DEMO-1"
+    ],
+    "covers_min": 120,
+    "description": "Overlaps the first one.",
+    "row_id": 3,
+    "split": [
+     [
+      "DEMO-1",
+      120
+     ]
+    ],
+    "tickets": [
+     "DEMO-1"
+    ],
+    "times": [
+     "18.11 12:30–13:00",
+     "18.11 14:00–15:30"
+    ]
+   },
+   {
+    "after_min": 75,
+    "before_min": 75,
+    "chosen": [
+     "DEMO-2",
+     "DEMO-3"
+    ],
+    "covers_min": 75,
+    "description": "Batch release.",
+    "row_id": 2,
+    "split": [
+     [
+      "DEMO-2",
+      45
+     ],
+     [
+      "DEMO-3",
+      30
+     ]
+    ],
+    "tickets": [
+     "DEMO-2",
+     "DEMO-3"
+    ],
+    "times": [
+     "18.11 15:30–16:15",
+     "18.11 16:15–16:45"
+    ]
+   }
+  ],
+  "schedule_id": "<hex>",
+  "total_after": 405,
+  "total_before": 405,
+  "updates": [],
+  "warnings": []
+ },
+ "log_preview_fit": {
+  "entries": [
+   {
+    "date": "2026-11-18",
+    "end": "11:30",
+    "minutes": 150,
+    "row_id": 1,
+    "seq": 0,
+    "start": "09:00",
+    "ticket": "DEMO-1"
+   },
+   {
+    "date": "2026-11-18",
+    "end": "13:00",
+    "minutes": 90,
+    "row_id": 3,
+    "seq": 1,
+    "start": "11:30",
+    "ticket": "DEMO-1"
+   },
+   {
+    "date": "2026-11-18",
+    "end": "14:30",
+    "minutes": 30,
+    "row_id": 2,
+    "seq": 2,
+    "start": "14:00",
+    "ticket": "DEMO-2"
+   },
+   {
+    "date": "2026-11-18",
+    "end": "15:00",
+    "minutes": 30,
+    "row_id": 2,
+    "seq": 3,
+    "start": "14:30",
+    "ticket": "DEMO-3"
+   }
+  ],
+  "errors": [],
+  "notes": [],
+  "rows": [
+   {
+    "after_min": 150,
+    "before_min": 210,
+    "chosen": [
+     "DEMO-1"
+    ],
+    "covers_min": 210,
+    "description": "First thing.",
+    "row_id": 1,
+    "split": [
+     [
+      "DEMO-1",
+      150
+     ]
+    ],
+    "tickets": [
+     "DEMO-1"
+    ],
+    "times": [
+     "18.11 09:00–11:30"
+    ]
+   },
+   {
+    "after_min": 90,
+    "before_min": 120,
+    "chosen": [
+     "DEMO-1"
+    ],
+    "covers_min": 120,
+    "description": "Overlaps the first one.",
+    "row_id": 3,
+    "split": [
+     [
+      "DEMO-1",
+      90
+     ]
+    ],
+    "tickets": [
+     "DEMO-1"
+    ],
+    "times": [
+     "18.11 11:30–13:00"
+    ]
+   },
+   {
+    "after_min": 60,
+    "before_min": 75,
+    "chosen": [
+     "DEMO-2",
+     "DEMO-3"
+    ],
+    "covers_min": 75,
+    "description": "Batch release.",
+    "row_id": 2,
+    "split": [
+     [
+      "DEMO-2",
+      30
+     ],
+     [
+      "DEMO-3",
+      30
+     ]
+    ],
+    "tickets": [
+     "DEMO-2",
+     "DEMO-3"
+    ],
+    "times": [
+     "18.11 14:00–14:30",
+     "18.11 14:30–15:00"
+    ]
+   }
+  ],
+  "schedule_id": "<hex>",
+  "total_after": 300,
+  "total_before": 405,
+  "updates": [],
+  "warnings": []
+ },
+ "log_preview_spread": {
+  "entries": [
+   {
+    "date": "2026-11-18",
+    "end": "12:30",
+    "minutes": 210,
+    "row_id": 1,
+    "seq": 0,
+    "start": "09:00",
+    "ticket": "DEMO-1"
+   },
+   {
+    "date": "2026-11-18",
+    "end": "13:00",
+    "minutes": 30,
+    "row_id": 3,
+    "seq": 1,
+    "start": "12:30",
+    "ticket": "DEMO-1"
+   },
+   {
+    "date": "2026-11-18",
+    "end": "15:30",
+    "minutes": 90,
+    "row_id": 3,
+    "seq": 2,
+    "start": "14:00",
+    "ticket": "DEMO-1"
+   },
+   {
+    "date": "2026-11-18",
+    "end": "16:15",
+    "minutes": 45,
+    "row_id": 2,
+    "seq": 3,
+    "start": "15:30",
+    "ticket": "DEMO-2"
+   },
+   {
+    "date": "2026-11-18",
+    "end": "16:45",
+    "minutes": 30,
+    "row_id": 2,
+    "seq": 4,
+    "start": "16:15",
+    "ticket": "DEMO-3"
+   }
+  ],
+  "errors": [],
+  "notes": [
+   "DEMO-1 «Overlaps the first one.» (#3) ділиться на 2 записи через обід або межу дня."
+  ],
+  "rows": [
+   {
+    "after_min": 210,
+    "before_min": 210,
+    "chosen": [
+     "DEMO-1"
+    ],
+    "covers_min": 210,
+    "description": "First thing.",
+    "row_id": 1,
+    "split": [
+     [
+      "DEMO-1",
+      210
+     ]
+    ],
+    "tickets": [
+     "DEMO-1"
+    ],
+    "times": [
+     "18.11 09:00–12:30"
+    ]
+   },
+   {
+    "after_min": 120,
+    "before_min": 120,
+    "chosen": [
+     "DEMO-1"
+    ],
+    "covers_min": 120,
+    "description": "Overlaps the first one.",
+    "row_id": 3,
+    "split": [
+     [
+      "DEMO-1",
+      120
+     ]
+    ],
+    "tickets": [
+     "DEMO-1"
+    ],
+    "times": [
+     "18.11 12:30–13:00",
+     "18.11 14:00–15:30"
+    ]
+   },
+   {
+    "after_min": 75,
+    "before_min": 75,
+    "chosen": [
+     "DEMO-2",
+     "DEMO-3"
+    ],
+    "covers_min": 75,
+    "description": "Batch release.",
+    "row_id": 2,
+    "split": [
+     [
+      "DEMO-2",
+      45
+     ],
+     [
+      "DEMO-3",
+      30
+     ]
+    ],
+    "tickets": [
+     "DEMO-2",
+     "DEMO-3"
+    ],
+    "times": [
+     "18.11 15:30–16:15",
+     "18.11 16:15–16:45"
+    ]
+   }
+  ],
+  "schedule_id": "<hex>",
+  "total_after": 405,
+  "total_before": 405,
+  "updates": [],
+  "warnings": []
+ },
+ "project_list": {
+  "active": "demo",
+  "default": "demo",
+  "projects": [
+   {
+    "id": "demo",
+    "jira": true,
+    "jira_keys": [
+     "DEMO"
+    ],
+    "keys": [
+     "DEMO"
+    ],
+    "title": "demo",
+    "writes_enabled": true
+   },
+   {
+    "id": "other",
+    "jira": true,
+    "jira_keys": [
+     "OPS"
+    ],
+    "keys": [
+     "OPS"
+    ],
+    "title": "other",
+    "writes_enabled": false
+   }
+  ]
+ },
+ "project_show": {
+  "id": "demo",
+  "jira": true,
+  "jira_keys": [
+   "DEMO"
+  ],
+  "keys": [
+   "DEMO"
+  ],
+  "norm_hours": 8.0,
+  "since": "2026-11-13",
+  "timezone": "Europe/Warsaw",
+  "title": "demo",
+  "workday": {
+   "end": "18:00",
+   "lunch_end": "14:00",
+   "lunch_start": "13:00",
+   "start": "09:00"
+  },
+  "workdays": [
+   "mon",
+   "tue",
+   "wed",
+   "thu",
+   "fri"
+  ],
+  "writes_enabled": true
+ },
+ "standup_list": {
+  "standups": [
+   {
+    "created_at": "2026-11-17T12:20:15Z",
+    "edited": true,
+    "has_generated": false,
+    "id": 1,
+    "logged_date": null,
+    "source": "manual",
+    "source_ref": null,
+    "standup_date": "2026-11-17",
+    "text": "Done: x.",
+    "title": "",
+    "updated_at": "2026-11-17T12:20:15Z"
+   }
+  ]
+ },
+ "state_after_patch": {
+  "last_sync_error": null,
+  "pending": [],
+  "project": {
+   "id": "demo",
+   "jira": true,
+   "jira_keys": [
+    "DEMO"
+   ],
+   "keys": [
+    "DEMO"
+   ],
+   "norm_hours": 8.0,
+   "since": "2026-11-13",
+   "timezone": "Europe/Warsaw",
+   "title": "demo",
+   "workday": {
+    "end": "18:00",
+    "lunch_end": "14:00",
+    "lunch_start": "13:00",
+    "start": "09:00"
+   },
+   "workdays": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri"
+   ],
+   "writes_enabled": true
+  },
+  "rows": [
+   {
+    "covered_min": 0,
+    "description": "Last week.",
+    "discrepant_schedules": [],
+    "done_from": "2026-11-13 09:00",
+    "done_to": "2026-11-13 10:00",
+    "estimate": false,
+    "id": 5,
+    "logged": [],
+    "logged_min": 0,
+    "manual_hours": false,
+    "minutes": 60,
+    "open": false,
+    "pending_schedules": [],
+    "pre_since_min": 0,
+    "source": "mcp",
+    "status": "буфер",
+    "tickets": [
+     "DEMO-5"
+    ],
+    "worklogs": []
+   },
+   {
+    "covered_min": 0,
+    "description": "First, edited.",
+    "discrepant_schedules": [],
+    "done_from": "2026-11-16 09:00",
+    "done_to": "2026-11-16 16:00",
+    "estimate": false,
+    "id": 1,
+    "logged": [],
+    "logged_min": 0,
+    "manual_hours": true,
+    "minutes": 200,
+    "open": false,
+    "pending_schedules": [],
+    "pre_since_min": 0,
+    "source": "mcp",
+    "status": "буфер",
+    "tickets": [
+     "DEMO-1"
+    ],
+    "worklogs": []
+   },
+   {
+    "covered_min": 0,
+    "description": "Overlaps the first one.",
+    "discrepant_schedules": [],
+    "done_from": "2026-11-16 10:00",
+    "done_to": "2026-11-16 12:00",
+    "estimate": false,
+    "id": 3,
+    "logged": [],
+    "logged_min": 0,
+    "manual_hours": false,
+    "minutes": 120,
+    "open": false,
+    "pending_schedules": [],
+    "pre_since_min": 0,
+    "source": "mcp",
+    "status": "буфер",
+    "tickets": [
+     "DEMO-1"
+    ],
+    "worklogs": []
+   },
+   {
+    "covered_min": 0,
+    "description": "Batch release.",
+    "discrepant_schedules": [],
+    "done_from": "2026-11-16 23:30",
+    "done_to": "2026-11-17 00:45",
+    "estimate": false,
+    "id": 2,
+    "logged": [],
+    "logged_min": 0,
+    "manual_hours": false,
+    "minutes": 75,
+    "open": false,
+    "pending_schedules": [],
+    "pre_since_min": 0,
+    "source": "mcp",
+    "status": "буфер",
+    "tickets": [
+     "DEMO-2",
+     "DEMO-3"
+    ],
+    "worklogs": []
+   },
+   {
+    "covered_min": 0,
+    "description": "Live done.",
+    "discrepant_schedules": [],
+    "done_from": "2026-11-17 13:00",
+    "done_to": "2026-11-17 13:20",
+    "estimate": false,
+    "id": 4,
+    "logged": [],
+    "logged_min": 0,
+    "manual_hours": false,
+    "minutes": 20,
+    "open": false,
+    "pending_schedules": [],
+    "pre_since_min": 0,
+    "source": "mcp",
+    "status": "буфер",
+    "tickets": [
+     "DEMO-4"
+    ],
+    "worklogs": []
+   }
+  ],
+  "since": "2026-11-13",
+  "standup_error": null,
+  "summary": {
+   "buffer_min": 475,
+   "done_min": 475,
+   "logged_min": 0
+  },
+  "today": "2026-11-17",
+  "unmatched": [],
+  "writes_enabled": true
+ },
+ "work_add_1": {
+  "hours": 3.5,
+  "work_id": 1
+ },
+ "work_add_2": {
+  "hours": 1.25,
+  "work_id": 2
+ },
+ "work_add_3": {
+  "hours": 2.0,
+  "work_id": 3
+ },
+ "work_add_past": {
+  "hours": 1.0,
+  "work_id": 5
+ },
+ "work_list": {
+  "rows": [
+   {
+    "description": "Last week.",
+    "done_from": "2026-11-13 09:00",
+    "done_to": "2026-11-13 10:00",
+    "hours": 1.0,
+    "id": 5,
+    "logged": [],
+    "open": false,
+    "status": "буфер",
+    "tickets": [
+     "DEMO-5"
+    ]
+   },
+   {
+    "description": "First thing.",
+    "done_from": "2026-11-16 09:00",
+    "done_to": "2026-11-16 16:00",
+    "hours": 3.5,
+    "id": 1,
+    "logged": [],
+    "open": false,
+    "status": "буфер",
+    "tickets": [
+     "DEMO-1"
+    ]
+   },
+   {
+    "description": "Overlaps the first one.",
+    "done_from": "2026-11-16 10:00",
+    "done_to": "2026-11-16 12:00",
+    "hours": 2.0,
+    "id": 3,
+    "logged": [],
+    "open": false,
+    "status": "буфер",
+    "tickets": [
+     "DEMO-1"
+    ]
+   },
+   {
+    "description": "Batch release.",
+    "done_from": "2026-11-16 23:30",
+    "done_to": "2026-11-17 00:45",
+    "hours": 1.25,
+    "id": 2,
+    "logged": [],
+    "open": false,
+    "status": "буфер",
+    "tickets": [
+     "DEMO-2",
+     "DEMO-3"
+    ]
+   },
+   {
+    "description": "Live done.",
+    "done_from": "2026-11-17 13:00",
+    "done_to": "2026-11-17 13:20",
+    "hours": 0.33,
+    "id": 4,
+    "logged": [],
+    "open": false,
+    "status": "буфер",
+    "tickets": [
+     "DEMO-4"
+    ]
+   }
+  ]
+ },
+ "work_list_filtered": {
+  "rows": [
+   {
+    "description": "First thing.",
+    "done_from": "2026-11-16 09:00",
+    "done_to": "2026-11-16 16:00",
+    "hours": 3.5,
+    "id": 1,
+    "logged": [],
+    "open": false,
+    "status": "буфер",
+    "tickets": [
+     "DEMO-1"
+    ]
+   },
+   {
+    "description": "Overlaps the first one.",
+    "done_from": "2026-11-16 10:00",
+    "done_to": "2026-11-16 12:00",
+    "hours": 2.0,
+    "id": 3,
+    "logged": [],
+    "open": false,
+    "status": "буфер",
+    "tickets": [
+     "DEMO-1"
+    ]
+   }
+  ]
+ },
+ "work_start": {
+  "started": true,
+  "work_id": 4
+ },
+ "work_stop": {
+  "hours": 0.33,
+  "stopped": true,
+  "work_id": 4
+ }
+}

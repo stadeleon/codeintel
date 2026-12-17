@@ -1,0 +1,80 @@
+# ARCH-004 (чиста частина): `domain` не імпортує й не викликає світ — файли, мережу, процеси, середовище, UI. Оцінювач discovery
+# на хості (services/rules/discover.sh); id правила каталогу — у metadata.rule. Тести й фікстури не чіпаються.
+rules:
+  - id: domain-world-io-ts
+    severity: ERROR
+    languages: [typescript, javascript]
+    message: >-
+      Чистий шар імпортує світ (файли, мережа, процеси, середовище): нова залежність від світу — спершу порт (ARCH-004).
+    metadata: {rule: ARCH-004}
+    paths:
+      include: ["**/domain/**"]
+      exclude: ["**/*.test.*", "**/*.spec.*", "**/testing/**", "**/tests/**", "**/e2e/**", "**/fixtures/**"]
+    patterns:
+      - pattern-either:
+          - pattern: import $X from "$MOD"
+          - pattern: import {...} from "$MOD"
+          - pattern: import * as $X from "$MOD"
+          - pattern: require("$MOD")
+      - metavariable-regex:
+          metavariable: $MOD
+          regex: ^(node:.*|fs|fs/promises|path|os|child_process|http|https|net|dns|worker_threads|crypto)$
+
+  - id: domain-world-calls-ts
+    severity: ERROR
+    languages: [typescript, javascript]
+    message: >-
+      Чистий шар звертається до світу (fetch, XMLHttpRequest, localStorage, document, window, process.env): нова залежність від
+      світу — спершу порт (ARCH-004).
+    metadata: {rule: ARCH-004}
+    paths:
+      include: ["**/domain/**"]
+      exclude: ["**/*.test.*", "**/*.spec.*", "**/testing/**", "**/tests/**", "**/e2e/**", "**/fixtures/**"]
+    pattern-either:
+      - pattern: fetch(...)
+      - pattern: new XMLHttpRequest(...)
+      - pattern: localStorage.$M(...)
+      - pattern: sessionStorage.$M(...)
+      - pattern: document.$M
+      - pattern: window.$M
+      - pattern: process.env.$V
+
+  - id: domain-world-io-py
+    severity: ERROR
+    languages: [python]
+    message: >-
+      Чистий шар імпортує чи викликає світ (файли, мережа, процеси, середовище): нова залежність від світу — спершу порт (ARCH-004).
+    metadata: {rule: ARCH-004}
+    paths:
+      include: ["**/domain/**"]
+      exclude: ["**/test_*.py", "**/conftest.py", "**/testing/**", "**/tests/**", "**/e2e/**", "**/fixtures/**"]
+    pattern-either:
+      - pattern: import socket
+      - pattern: import subprocess
+      - pattern: import urllib
+      - pattern: import urllib.request
+      - pattern: import urllib.parse
+      - pattern: import http
+      - pattern: import http.client
+      - pattern: import http.server
+      - pattern: import requests
+      - pattern: import httpx
+      - pattern: import sqlite3
+      - pattern: import shutil
+      - pattern: import tempfile
+      - pattern: from socket import $Y
+      - pattern: from subprocess import $Y
+      - pattern: from urllib import $Y
+      - pattern: from urllib.request import $Y
+      - pattern: from urllib.parse import $Y
+      - pattern: from http import $Y
+      - pattern: from http.client import $Y
+      - pattern: from http.server import $Y
+      - pattern: from requests import $Y
+      - pattern: from httpx import $Y
+      - pattern: from sqlite3 import $Y
+      - pattern: from shutil import $Y
+      - pattern: from tempfile import $Y
+      - pattern: open(...)
+      - pattern: os.environ
+      - pattern: os.getenv(...)

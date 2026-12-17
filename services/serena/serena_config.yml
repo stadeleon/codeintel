@@ -1,0 +1,89 @@
+# Serena 2.1.0 global configuration for the codeintel overlay.
+# Derived from serena/resources/serena_config.template.yml (v2.1.0); only the keys below
+# differ from the template and every difference is deliberate:
+#   * agent_interface: tools  — the default REPL executes arbitrary Python inside the server;
+#   * web_dashboard: False    — no extra port, nothing to open in a container;
+#   * base_modes without "editing", excluded_tools covering every writing / shell tool;
+#   * project_serena_folder_location under /data — Serena must never write into the repo
+#     (the repo is mounted read-only anyway; this keeps project.yml and caches in the volume).
+
+language_backend: LSP
+agent_interface: tools
+line_ending: native
+
+gui_log_window: False
+web_dashboard: False
+web_dashboard_open_on_launch: False
+web_dashboard_interface:
+web_dashboard_listen_address: 127.0.0.1
+web_dashboard_trusted_hosts:
+  - 127.0.0.1
+  - localhost
+
+jetbrains_plugin_server_address: 127.0.0.1
+jetbrains_launch_command:
+
+log_level: 20
+trace_lsp_communication: False
+
+ls_specific_settings: {}
+ls_priorities:
+
+ignored_paths:
+  - "**/node_modules/**"
+  - "**/.next/**"
+  - "dump/**"
+  - "backups/**"
+
+read_only_memory_patterns: []
+ignored_memory_patterns: []
+
+tool_timeout: 240
+
+# Read-only toolset: nothing that edits files, memories or projects, no shell, no REPL.
+excluded_tools:
+  - create_text_file
+  - delete_lines
+  - replace_lines
+  - insert_at_line
+  - insert_after_symbol
+  - insert_before_symbol
+  - replace_symbol_body
+  - replace_content
+  - replace_in_files
+  - rename_symbol
+  - safe_delete_symbol
+  - execute_shell_command
+  - serena_repl
+  - write_memory
+  - edit_memory
+  - delete_memory
+  - rename_memory
+  - remove_project
+  - onboarding
+  - open_dashboard
+included_optional_tools: []
+fixed_tools: []
+excluded_apis: []
+included_apis: []
+
+base_modes:
+  - interactive
+default_modes:
+  - planning
+  - no-onboarding
+  - no-memories
+
+default_max_tool_answer_chars: 150000
+token_count_estimator: CHAR_COUNT
+symbol_info_budget: 10
+
+project_serena_folder_location: "/data/projects/$projectFolderName/.serena"
+
+# No project is trusted: project-level ls_specific_settings / activation_command are ignored
+# and project-local language-server installs (node_modules) are never executed.
+trusted_project_path_patterns: []
+
+auth_secret:
+
+projects: []

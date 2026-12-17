@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<script src="/static/theme.js"></script>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="/">
+      <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="7" fill="var(--ac)"></rect><path d="M8 9h10M8 13h6M8 17h8" stroke="var(--on-ac)" stroke-width="2" stroke-linecap="round"></path></svg>
+      <span>codeintel</span><span class="sub">правила</span>
+    </a>
+    <nav class="topnav" aria-label="Розділи">
+      <a class="navlink" href="/"{{nav_projects}}>Проєкти</a>
+      <a class="navlink" href="/catalogue"{{nav_catalogue}}>Каталог правил</a>
+    </nav>
+    <div class="spacer"></div>
+    <a class="pill-cat" id="catalogue-pill" href="/catalogue" hidden><span>каталог dev-rules</span><b id="catalogue-sha"></b><span id="catalogue-count"></span></a>
+    <button type="button" class="btn btn-small logout-btn" id="logout-btn" aria-label="Вийти" title="Вийти" hidden><span class="logout-text">Вийти</span><svg class="logout-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H5v16h4"></path><path d="M16 8l4 4-4 4"></path><path d="M20 12H10"></path></svg></button>
+    <button type="button" class="theme-btn" id="theme-btn" aria-label="Тема: системна. Змінити тему">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 3.5v17"></path><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"></path></svg>
+    </button>
+  </div>
+</header>
+{{project_head}}
+<main class="page" id="app" data-page="{{page}}" data-project="{{project}}" data-rule="{{rule}}" data-run="{{run}}">
+  {{loading}}
+  <noscript><p class="flash">Для цієї сторінки потрібен JavaScript.</p></noscript>
+</main>
+<script src="/static/common.js"></script>
+<script src="/static/shell.js"></script>
+{{page_script}}
+</body>
+</html>

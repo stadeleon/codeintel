@@ -1,0 +1,73 @@
+{
+ "discoveries": [
+  {
+   "branch": "dev",
+   "catalogue_version": 1,
+   "commit": "32ccd22ba2cd804a3f982a40c28e9fc1f767ebd9",
+   "duration_ms": 55,
+   "effect": "waits for the owner",
+   "engine_version": "1",
+   "error": null,
+   "finished_at": "2026-11-29T12:00:00+00:00",
+   "id": 2,
+   "proposal": {
+    "approaches": [
+     "ddd",
+     "hexagonal"
+    ],
+    "dims": {
+     "process": [
+      "agent-team",
+      "spec-driven"
+     ]
+    },
+    "facets": [
+     "code-intel",
+     "containers",
+     "i18n",
+     "worklog"
+    ],
+    "level": "strict",
+    "profile": "modular-monolith"
+   },
+   "proposal_hash": "43a5fc44e147a6cdb245a0386c52416dea0f7cae88b470f45a78059c7c99844a",
+   "started_at": "2026-11-29T12:00:00+00:00",
+   "status": "ok",
+   "trigger": "mcp"
+  },
+  {
+   "branch": "dev",
+   "catalogue_version": 1,
+   "commit": "0db26dea7e554612459ab51a42c0a30064fa6d17",
+   "duration_ms": 60,
+   "effect": "written",
+   "engine_version": "1",
+   "error": null,
+   "finished_at": "2026-11-29T12:00:00+00:00",
+   "id": 1,
+   "proposal": {
+    "approaches": [
+     "ddd",
+     "hexagonal"
+    ],
+    "dims": {
+     "process": [
+      "agent-team",
+      "spec-driven"
+     ]
+    },
+    "facets": [
+     "code-intel",
+     "containers",
+     "worklog"
+    ],
+    "level": "strict",
+    "profile": "modular-monolith"
+   },
+   "proposal_hash": "8260ad84aa05e72d02285500ce82a92bcbb5a50f8abc672dd5001620386ab4fb",
+   "started_at": "2026-11-29T12:00:00+00:00",
+   "status": "ok",
+   "trigger": "catalogue"
+  }
+ ]
+}

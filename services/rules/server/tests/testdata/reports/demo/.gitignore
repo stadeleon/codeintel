@@ -1,0 +1,2 @@
+# fixtures of the demo guard reports: captured tool logs, kept in git although the repository ignores *.log
+!*.log

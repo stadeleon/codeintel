@@ -1,0 +1,47 @@
+# docker compose -p codeintel-worklog -f compose.yaml up -d   (краще ./up.sh: він передає токен, файли приватного оверлею й монтування секретів)
+name: codeintel-worklog
+services:
+  codeintel-worklog:
+    image: codeintel-worklog:0.1.0
+    build: ./server
+    container_name: codeintel-worklog
+    restart: unless-stopped
+    user: "10002:10002"
+    read_only: true
+    tmpfs: ["/tmp"]
+    cpus: 1
+    mem_limit: 512m
+    # Портів на хості немає: codeintel-worklog:8813 (alias worklog) у codeintel-net
+    # і worklog.codeintel.localhost через dev-proxy (dev-proxy_default).
+    expose: ["8813"]
+    environment:
+      CODEINTEL_PROXY_TOKEN: ${CODEINTEL_PROXY_TOKEN:?up.sh передає токен проксі}
+      # Проєкти, їхній час логування і writes_enabled — у projects.yaml (без секретів).
+      WORKLOG_PROJECTS: /projects.yaml
+      WORKLOG_SECRETS_DIRS: /run/worklog-secrets:/run/worklog-secrets-repo
+      WORKLOG_SYNC_MINUTES: "10"
+      WORKLOG_DAYCLOSE_MINUTES: "5"
+      WORKLOG_GIT_DIR: /run/worklog-git
+      WORKLOG_DB: /data/worklog.db
+    volumes:
+      - codeintel-worklog-data:/data
+      - ${WORKLOG_PROJECTS_FILE:?up.sh передає worklog/projects.yaml приватного оверлею}:/projects.yaml:ro
+      - ${WORKLOG_SEED_DIR:?up.sh передає worklog/seed приватного оверлею}:/seed:ro
+      # секрети проєктів: secrets/<file> (каталог у .gitignore); файли з репозиторіїв проєктів (jira.repo_env) —
+      # у /run/worklog-secrets-repo, їх монтує override, який генерує up.sh
+      - ./secrets:/run/worklog-secrets:ro
+    networks:
+      codeintel-net:
+        aliases: [worklog]
+      dev-proxy_default: {}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8813/healthz', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+volumes:
+  codeintel-worklog-data: {name: codeintel-worklog-data}
+networks:
+  codeintel-net: {external: true}
+  dev-proxy_default: {external: true}

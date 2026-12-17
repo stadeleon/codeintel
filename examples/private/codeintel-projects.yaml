@@ -1,0 +1,29 @@
+# Project registry of the codeintel overlay (copy this directory to $CODEINTEL_PRIVATE_DIR, default
+# ../codeintel-private next to the core, and edit). Used by codeintel-graph, codeintel-docs, codeintel-serena
+# and codeintel-rules. No secrets here. Validate: <core>/bin/projects.sh check
+version: 1
+projects:
+  demo:                                   # the key every MCP call passes as `project`
+    title: Demo
+    repo_path: /home/dev/src/demo-app     # main checkout (a directory with .git), mounted read-only
+    branch: main                          # the branch the graph indexes (the watcher follows it)
+    graph:
+      services:                           # top-level directories, indexed one by one
+        - {name: api, indexer: scip-python, requirements: requirements-lock.txt, memory: 3g}
+        - {name: web, indexer: scip-typescript}          # web/bun.lock or web/package-lock.json
+      # - {name: gateway, indexer: scip-go}             # gateway/go.mod
+      # runtime_readers: graph/runtime-readers.json     # relative to THIS directory
+      # cleanup_registry: api/tests/cleanup_registry.json   # relative to the repository
+      # extra_suites: [e2e]                             # test directories that are not services
+      # test_layout:                                    # default: api/tests/**.py, web/tests/**, web/**.test.ts(x)
+      #   test_side: ['^api/tests/.*\.py$', '^web/.*\.test\.tsx?$']
+    docs:
+      paths: [docs]                       # indexed as the library demo-docs
+      options: "--max-pages 1000 --max-depth 10"
+      libraries: [fastapi@0.162.0]        # shared libraries from docs/libraries.txt
+    serena:
+      worktrees: "wt-*"                   # sibling work trees next to the checkout
+      # mirror: ["demo-app", "wt-*"]      # what the Serena mirror copies (default: checkout + worktrees)
+      # ignored_paths: ["reports/**"]     # project.yml ignored_paths
+      # mirror_excludes: ["*.bin"]        # extra rsync excludes for this parent directory
+      # volume: codeintel-serena-src-src  # mirror volume of the parent directory (default derived)

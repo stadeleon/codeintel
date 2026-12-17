@@ -1,0 +1,8 @@
+secrets.env
+*.log
+data/
+.cache/
+services/worklog/secrets/
+services/worklog/.pw-cache/
+services/worklog/ui-shots/
+.DS_Store

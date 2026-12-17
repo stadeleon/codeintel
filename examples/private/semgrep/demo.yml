@@ -1,0 +1,7 @@
+rules:
+  - id: no-print-in-api
+    languages: [python]
+    severity: ERROR
+    message: use logging instead of print in the API
+    paths: {include: ["api/app/**"]}
+    pattern: print(...)

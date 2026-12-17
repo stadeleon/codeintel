@@ -1,0 +1,29 @@
+# worklog projects (mounted as /projects.yaml). No secrets: jira.secrets names a file in
+# <core>/services/worklog/secrets/ (KEY=VALUE: JIRA_BASE_URL, JIRA_EMAIL, JIRA_API_TOKEN), or
+# jira.repo_env names such a file inside the project's repository (registry repo_path), mounted read-only.
+default: demo
+# mcp_instructions: >-      # optional: this installation's MCP instructions for agents (else the core default)
+#   ...
+projects:
+  demo:
+    title: Demo
+    timezone: Europe/Berlin
+    workday: {start: "09:00", end: "18:00", lunch_start: "13:00", lunch_end: "14:00"}
+    norm_hours: 8
+    workdays: [mon, tue, wed, thu, fri]
+    jira:
+      keys: [DEMO]
+      secrets: demo.env
+      # repo_env: .env.jira
+      # property_key: codeintel-worklog   # entity property marking the service's own worklogs
+    since: "2026-01-01"
+    writes_enabled: false                 # Jira writes only on the owner's word
+  notes:                                  # a project without Jira: a plain local work log
+    title: Notes
+    timezone: Europe/Berlin
+    workday: {start: "09:00", end: "18:00", lunch_start: "13:00", lunch_end: "14:00"}
+    norm_hours: 8
+    workdays: [mon, tue, wed, thu, fri]
+    keys: [NOTE]
+    ticket_digits: 2
+    since: "2026-01-01"

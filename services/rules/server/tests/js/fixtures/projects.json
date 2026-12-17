@@ -1,0 +1,54 @@
+{
+ "projects": [
+  {
+   "approaches": [],
+   "branch": "dev",
+   "catalogue": {
+    "imported_at": "2026-11-29T12:00:00+00:00",
+    "sha": "3cf2abbea7f953579a52d6f8686858593eff4a56",
+    "version": 1
+   },
+   "catalogue_version": 1,
+   "confirmed": true,
+   "discovery": null,
+   "key": "sample",
+   "level": "strict",
+   "pending": null,
+   "profile": "none",
+   "set_by": "owner",
+   "summary": {
+    "critical": 3,
+    "note": 0,
+    "outside_profile": 1,
+    "unmapped": 1,
+    "warning": 3
+   },
+   "title": "Sample"
+  },
+  {
+   "approaches": [],
+   "branch": "local",
+   "catalogue": {
+    "imported_at": "2026-11-29T12:00:00+00:00",
+    "sha": "3cf2abbea7f953579a52d6f8686858593eff4a56",
+    "version": 1
+   },
+   "catalogue_version": 1,
+   "confirmed": true,
+   "discovery": null,
+   "key": "demo",
+   "level": "strict",
+   "pending": null,
+   "profile": "none",
+   "set_by": "owner",
+   "summary": {
+    "critical": 0,
+    "note": 0,
+    "outside_profile": 0,
+    "unmapped": 0,
+    "warning": 0
+   },
+   "title": "Demo"
+  }
+ ]
+}

@@ -1,0 +1,1 @@
+{"name": "codegraph", "transport": "http", "path": "/mcp", "host": "graph.codeintel.localhost", "container": "codeintel-graph", "alias": "graph", "port": 8811}
