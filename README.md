@@ -265,9 +265,14 @@ On a fresh install the import normally runs before `./install.sh proxy`: without
 `--rules-only` then needs the token and fails without it.
 
 An overlay copied from `examples/private` still holds the example project: `--drop-example` removes every example
-project whose registry entry is still exactly the example's (entry, `default:`, its unchanged files under
-`projects/<k>/`, `rules/mappings/`, `rules/runners/`, and its unchanged work log entry); without the flag the plan
-names it, and a changed entry or file is left alone.
+project whose registry entry is still exactly the example's (entry, `default:`, its unchanged work log entry) and
+every file still byte-identical to `examples/private` — its layer and mapping, `semgrep/demo.yml` and its
+`semgrep-tests` fixtures, `guards/ts/known-violations-web.json`, `codeintel.mk`, and `graph/runtime-readers.json`
+when no remaining project references it (the imported project's own file then takes that path) — plus the example
+lines of `docs/libraries.txt` that no remaining project lists. Never removed: the registry, `rules/rules.yaml`,
+`rules/runners/README.md`, files the import writes, and anything you changed. Without the flag the plan names the
+example project, and `--take-shared` warns about example Semgrep rules that would run next to the imported ones
+(an example rule left in `semgrep/` makes `make codeintel-semgrep` report its findings on your project).
 
 | in the archive | how it is imported |
 |---|---|

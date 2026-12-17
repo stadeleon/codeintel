@@ -11,7 +11,9 @@
   dirty catalogue, and imports the catalogue's HEAD.
 * bin/projects.sh check fails when a registry repo_path is not a git checkout on this host.
 * --drop-example removes the untouched example project of examples/private (registry entry and `default:`, its unchanged
-  files, its unchanged work log entry); without it the plan names it; a changed example entry or file is left alone.
+  work log entry) and every file still byte-identical to the example (layer, mapping, Semgrep rules and fixtures,
+  baselines, an unreferenced runtime-readers file), and example library lines no remaining project lists; without it the
+  plan names it, --take-shared warns about example Semgrep rules; a changed example entry or file is left alone.
 * import: --dry-run writes nothing and shows the diff; the registry entry is merged and validated; an existing key is refused
   without --force; a runtime-readers file of another project is not overwritten; unresolved placeholders refuse; the rules data
   goes through the owner session (the owner key only in a mode-600 header file: never argv, never output); a second run sends
@@ -620,6 +622,56 @@ class ExampleOverlayTest(TransferCase):
         self.assertIn("# worklog projects", (self.dst / "worklog/projects.yaml").read_text())   # comments kept
         r = self.check()
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_drop_example_removes_every_unchanged_example_file(self):
+        ex = self.core / "examples/private"
+        r = self.imp("--drop-example", "--take-shared")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        for gone in ("semgrep/demo.yml", "semgrep-tests/tree/api/app/example.py", "guards/ts/known-violations-web.json",
+                     "projects/demo/AGENTS.local.md", "rules/mappings/demo.yaml"):
+            self.assertFalse((self.dst / gone).exists(), gone)
+        # the example runtime-readers file no longer referenced: the project's own file takes its place, no rename
+        self.assertFalse((self.dst / "graph/runtime-readers-sample.json").exists())
+        self.assertEqual((self.dst / "graph/runtime-readers.json").read_text(), '{"version": 1, "rules": []}\n')
+        reg = yaml.safe_load((self.dst / "codeintel-projects.yaml").read_text())
+        self.assertEqual(reg["projects"]["sample"]["graph"]["runtime_readers"], "graph/runtime-readers.json")
+        # example library lines that no remaining project lists are gone; the project's line is there
+        libs = (self.dst / "docs/libraries.txt").read_text()
+        self.assertNotIn("fastapi", libs)
+        self.assertNotIn("pydantic", libs)
+        self.assertIn("libone 1.2.3", libs)
+        # nothing byte-identical to the example is left but the installation's own configuration
+        keep = {"codeintel-projects.yaml", "rules/rules.yaml", "rules/runners/README.md", "docs/libraries.txt"}
+        left = sorted(str(f.relative_to(ex)) for f in ex.rglob("*") if f.is_file()
+                      and not str(f.relative_to(ex)).startswith("worklog/") and str(f.relative_to(ex)) not in keep
+                      and (self.dst / f.relative_to(ex)).is_file()
+                      and (self.dst / f.relative_to(ex)).read_bytes() == f.read_bytes())
+        self.assertEqual(left, [])
+        self.assertTrue((self.dst / "rules/runners/README.md").is_file())
+        self.assertEqual(self.check().returncode, 0)
+
+    def test_an_example_file_listed_by_a_remaining_project_stays(self):
+        # the project itself lists the example library: its line stays
+        reg = self.src / "codeintel-projects.yaml"
+        reg.write_text(reg.read_text().replace("libraries: [libone@1.2.3]", "libraries: [libone@1.2.3, fastapi@0.162.0]"))
+        libs = self.src / "docs/libraries.txt"
+        libs.write_text(libs.read_text() + (self.core / "examples/private/docs/libraries.txt").read_text())
+        r, tgz = self.export("--no-rules", name="with-fastapi.tgz")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        r = self.run_sh("project-import.sh", str(tgz), "--repo-path", str(self.target_repo), "--no-rules", "--drop-example",
+                        priv=self.dst)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        text = (self.dst / "docs/libraries.txt").read_text()
+        self.assertIn("fastapi", text)
+        self.assertNotIn("pydantic", text)
+
+    def test_take_shared_without_drop_example_warns_about_example_semgrep_rules(self):
+        r = self.imp("--take-shared")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("WARNING: semgrep/demo.yml is an example Semgrep rule file", r.stdout)
+        self.assertTrue((self.dst / "semgrep/demo.yml").is_file())
+        quiet = self.imp("--drop-example", "--take-shared", "--force")
+        self.assertNotIn("WARNING: semgrep/demo.yml", quiet.stdout)
 
     def test_a_changed_example_file_or_entry_is_left_alone(self):
         (self.dst / "projects/demo/AGENTS.local.md").write_text("my own notes\n")

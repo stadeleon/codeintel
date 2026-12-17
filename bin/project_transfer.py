@@ -482,6 +482,15 @@ def cmd_plan(a) -> None:
     rr = (entry.get("graph") or {}).get("runtime_readers")
     own_rr = ((existing or {}).get("graph") or {}).get("runtime_readers")
     refused = []
+    # with --drop-example, a file of an untouched example project that nobody else references is not "taken"
+    early_drops = set(example_leftovers(core, priv, key, reg_text)[0]) if a.drop_example else set()
+    ex_dir = core / "examples/private"
+    other_refs = {((p.get("graph") or {}).get("runtime_readers")) for k2, p in ((reg.get("projects") or {}).items())
+                  if k2 not in early_drops and k2 != key and isinstance(p, dict)}
+
+    def example_free(rel: str) -> bool:
+        return (a.drop_example and (ex_dir / rel).is_file() and (priv / rel).is_file() and rel not in other_refs
+                and (priv / rel).read_bytes() == (ex_dir / rel).read_bytes())
     for f in manifest["files"]:
         arc, kind = f["path"], f["kind"]
         if kind in ("registry", "rules", "libraries", "catalogue"):
@@ -490,6 +499,9 @@ def cmd_plan(a) -> None:
         new = resolved(arc, rel)
         mode = 0o755 if f["mode"] == "755" else 0o644
         cur = priv / rel
+        if kind == "project" and rel == rr and example_free(rel) and cur.read_bytes() != new:
+            actions.append(("replace", rel, new, mode, "replaces the unchanged example file (--drop-example)"))
+            continue
         if kind == "project" and rel == rr and cur.is_file() and cur.read_bytes() != new and not (a.force and own_rr == rr):
             stem, ext = posixpath.splitext(rel)
             alt = f"{stem}-{key}{ext}"
@@ -532,11 +544,6 @@ def cmd_plan(a) -> None:
     if drops and a.drop_example:
         for k, info in drops.items():
             reg_text = drop_entry(reg_text, k)
-            for rel, same in info["files"]:
-                if same:
-                    deletes.append(("delete", rel, None, 0, f"example project {k}"))
-                else:
-                    deletes.append(("keep", rel, None, 0, f"file of example project {k} changed by you: not removed"))
             if info["worklog"] is not None:
                 actions.append(("replace", "worklog/projects.yaml", info["worklog"].encode("utf-8"), 0o644,
                                 f"example project {k} removed from the work log"))
@@ -551,6 +558,8 @@ def cmd_plan(a) -> None:
         projects.parse(yaml.safe_load(merged))
     except (ValueError, yaml.YAMLError) as e:
         raise Refused(f"the merged registry is not valid: {e}")
+    deletes, more_notes = example_file_cleanup(core, priv, manifest, actions, yaml.safe_load(merged), a)
+    notes.extend(more_notes)
     actions.insert(0, ("replace" if existing is not None else "add-project", "codeintel-projects.yaml", merged.encode("utf-8"),
                        0o644, f"project {key}" + (f"; example project(s) {', '.join(drops)} removed"
                                                    if drops and a.drop_example else "")))
@@ -608,6 +617,70 @@ def drop_entry(text: str, key: str) -> str:
         lines = lines[:span[0]] + lines[span[1]:]
     lines = [l for l in lines if not re.match(r"^default:\s*['\"]?" + re.escape(key) + r"['\"]?\s*(#.*)?$", l)]
     return "\n".join(lines) + "\n"
+
+
+# Files of examples/private that are this installation's own configuration, not the example project's: never removed.
+EXAMPLE_KEEP = ("codeintel-projects.yaml", "rules/rules.yaml", "rules/runners/README.md", "docs/libraries.txt")
+
+
+def example_file_cleanup(core: Path, priv: Path, manifest: dict, actions: list, merged: dict, a) -> tuple[list, list[str]]:
+    """--drop-example: delete every file of <core>/examples/private still byte-identical in the overlay (the example
+    project's layer, mapping, Semgrep rules and fixtures, baselines, codeintel.mk, ...), except the installation's own
+    configuration (EXAMPLE_KEEP, worklog/), files this import writes, and runtime-readers files a remaining project
+    references; drop example lines of docs/libraries.txt that no remaining project lists. Nothing when an example project
+    is still in the registry (changed by its owner). --take-shared without --drop-example: warn about example Semgrep
+    rule files that stay next to the imported ones."""
+    ex = core / "examples/private"
+    if not ex.is_dir():
+        return [], []
+    ex_keys = set(((yaml.safe_load((ex / "codeintel-projects.yaml").read_text(encoding="utf-8")) or {})
+                   .get("projects") or {}) if (ex / "codeintel-projects.yaml").is_file() else ())
+    projects = merged.get("projects") or {}
+    ours = {f["source"] for f in manifest["files"] if f["kind"] in ("project", "shared")} | {x[1] for x in actions}
+    candidates = [rel for rel in walk(ex, ".") if rel not in EXAMPLE_KEEP and not rel.startswith("worklog/")
+                  and rel not in ours and (priv / rel).is_file()]
+    identical = [rel for rel in candidates if (priv / rel).read_bytes() == (ex / rel).read_bytes()]
+    notes: list[str] = []
+    if not a.drop_example:
+        if a.take_shared:
+            for rel in identical:
+                if rel.startswith("semgrep/"):
+                    notes.append(f"WARNING: {rel} is an example Semgrep rule file still in the overlay: the guards run it "
+                                 "next to the imported rules; --drop-example removes it")
+        return [], notes
+    left = sorted(ex_keys & set(projects))
+    if left:
+        return [], [f"example project(s) {', '.join(left)} still in the registry (changed): example files left alone"]
+    referenced = {((p.get("graph") or {}).get("runtime_readers")) for p in projects.values() if isinstance(p, dict)}
+    deletes = []
+    for rel in sorted(candidates):
+        if rel in identical and rel not in referenced:
+            deletes.append(("delete", rel, None, 0, "example file, unchanged"))
+        elif rel in identical:
+            deletes.append(("keep", rel, None, 0, "example file, but a project of the registry references it"))
+        else:
+            deletes.append(("keep", rel, None, 0, "example file changed by you: not removed"))
+    # docs/libraries.txt: example lines no remaining project lists
+    ex_lib = ex / "docs/libraries.txt"
+    if ex_lib.is_file():
+        listed = {lib for p in projects.values() if isinstance(p, dict) for lib in ((p.get("docs") or {}).get("libraries") or [])}
+        ex_lines = {tuple(l.split()[:2]) for l in ex_lib.read_text(encoding="utf-8").splitlines()
+                    if l.split() and not l.startswith("#")}
+        lib_action = next((x for x in actions if x[1] == "docs/libraries.txt"), None)
+        if lib_action is not None and lib_action[2] is not None:
+            text = lib_action[2].decode("utf-8")
+        else:
+            text = (priv / "docs/libraries.txt").read_text(encoding="utf-8") if (priv / "docs/libraries.txt").is_file() else ""
+        drop = [l for l in text.splitlines() if l.split() and not l.startswith("#") and tuple(l.split()[:2]) in ex_lines
+                and f"{l.split()[0]}@{l.split()[1]}" not in listed and l.split()[0] not in listed]
+        if drop:
+            new = "\n".join(l for l in text.splitlines() if l not in drop) + "\n"
+            if lib_action is not None:
+                actions.remove(lib_action)
+            actions.append(("replace", "docs/libraries.txt", new.encode("utf-8"), 0o644,
+                            f"{len(drop)} example library line(s) no project lists"
+                            + (f"; {lib_action[4]}" if lib_action is not None and lib_action[0] != "same" else "")))
+    return deletes, notes
 
 
 def example_leftovers(core: Path, priv: Path, key: str, reg_text: str) -> tuple[dict, list[str]]:
