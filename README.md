@@ -165,6 +165,10 @@ order of magnitude for yours, not a guarantee.
    services/docs/index.sh             # index library and project documentation
    ```
 
+   The default order runs `services` before `proxy`: the `services` step itself creates `secrets.env` (mode 600) if
+   it is missing and generates the proxy token and the owner key when absent, so worklog and rules start on a fresh
+   install. Run alone, `services/<name>/up.sh` still requires the token (`./install.sh proxy` or `services` first).
+
 7. **Other MCP clients**: URL `http://<service>.codeintel.localhost/mcp`, header
    `X-Codeintel-Token: <CODEINTEL_PROXY_TOKEN>`, transport streamable HTTP — e.g. Codex
    `~/.codex/config.toml`, Gemini CLI `~/.gemini/settings.json`, Cursor `~/.cursor/mcp.json`.

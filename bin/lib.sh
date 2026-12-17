@@ -33,8 +33,14 @@ load_secrets() {
   export -n CODEINTEL_OWNER_TOKEN 2>/dev/null || true
 }
 
+# A fresh install may have no secrets.env yet: the ensure_* steps create it empty (mode 600) before generating keys.
+ensure_secrets_file() {
+  [ -f "$SECRETS" ] || { (umask 077; : > "$SECRETS"); say "створено $SECRETS (600)"; }
+}
+
 # Токен проксі: генерується один раз і дописується в secrets.env (не друкується).
 ensure_proxy_token() {
+  ensure_secrets_file
   load_secrets
   if [ -z "${CODEINTEL_PROXY_TOKEN:-}" ]; then
     local t; t="$(openssl rand -hex 24)"
@@ -47,6 +53,7 @@ ensure_proxy_token() {
 
 # Ключ власника (сторінки rules): окремий від токена агента; не потрапляє в конфігурації MCP і в rules-report.sh.
 ensure_owner_token() {
+  ensure_secrets_file
   load_secrets
   if [ -z "${CODEINTEL_OWNER_TOKEN:-}" ]; then
     local t; t="$(openssl rand -hex 24)"

@@ -36,6 +36,10 @@ step_images() {
 }
 
 step_services() {
+  # worklog and rules need the proxy token, rules also the owner key: make them here, so that `services` works before
+  # `proxy` (the default order) on a fresh install. The up.sh scripts stay strict when run alone.
+  ensure_proxy_token
+  ensure_owner_token
   docker network inspect codeintel-net >/dev/null 2>&1 \
     || docker network create --label codeintel=1 codeintel-net >/dev/null
   docker network inspect dev-proxy_default >/dev/null 2>&1 \
