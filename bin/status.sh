@@ -15,6 +15,33 @@ for f in "$O"/.cache/graph-status/*/status.json; do
   [ -f "$O/.cache/graph-status/$p/graph-last-built" ] && echo "граф [$p]: зібрано $(cut -c1-12 "$O/.cache/graph-status/$p/graph-last-built")"
   echo "свіжість графа [$p] ($f):"
   grep -E '"(branch|updated_at|local_sha|graph_sha|stale|behind_commits|lag_since|last_success_at|consecutive_failures|last_error|alert_active)"' \
-    "$f" | sed 's/^ */  /'
+    "$f" | sed 's/^ */  /' || true   # a status without these fields must not end the script (set -e, pipefail)
 done
 [ "$found" = 1 ] || echo "свіжість графа: стану немає (вотчер ще не запускався після встановлення)"
+# watcher_alive as graph_info computes it: a status file written within CGC_WATCHER_MAX_AGE (1200 s). When it is false,
+# say why from launchd's side: the job's last exit code (126 + "Operation not permitted" = macOS privacy protection, see
+# README) and the last line of its log.
+max_age="${CGC_WATCHER_MAX_AGE:-1200}"
+if [ -n "$(find "$O/.cache/graph-status" -name status.json -mmin "-$(( (max_age + 59) / 60 ))" 2>/dev/null | head -1)" ]; then
+  echo "watcher_alive: true"
+else
+  echo "watcher_alive: false — no status written in the last $max_age s"
+  lc="${CODEINTEL_LAUNCHCTL:-launchctl}"
+  if command -v "$lc" >/dev/null 2>&1; then
+    job="$("$lc" print "gui/$(id -u)/local.codeintel.reindex" 2>&1)" || job=""
+    if [ -z "$job" ]; then
+      echo "  launchd: job local.codeintel.reindex is not loaded (./install.sh watcher)"
+    else
+      printf '%s\n' "$job" | grep -m1 -E 'last exit code' | sed 's/^[[:space:]]*/  launchd: /'
+    fi
+  fi
+  if [ -s "$O/.cache/reindex.log" ]; then
+    echo "  last log line: $(tail -n 1 "$O/.cache/reindex.log" | cut -c1-300)"
+    if grep -q "Operation not permitted" "$O/.cache/reindex.log"; then
+      echo "  → macOS privacy protection (TCC) blocks the watcher: move the core and checkouts out of ~/Desktop, ~/Documents,"
+      echo "    ~/Downloads, iCloud Drive (README, Deployment), then ./install.sh watcher"
+    fi
+  else
+    echo "  log: $O/.cache/reindex.log is empty or missing"
+  fi
+fi

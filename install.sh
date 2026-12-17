@@ -227,9 +227,65 @@ step_links() { # AGENTS.local.md і CLAUDE.local.md проєкту → зген�
   [ $n -gt 0 ] || say "жоден проєкт реєстру не має projects/<проєкт>/AGENTS.local.md — посилань немає"
 }
 
+# Directories for the launchd PATH: where the installing shell finds the tools the watcher runs (docker REQUIRED: OrbStack
+# puts it in ~/.orbstack/bin, Docker Desktop in /usr/local/bin or ~/.docker/bin), plus the directory a symlinked docker
+# resolves to (its credential helpers live there), then the system defaults.
+watcher_path() {
+  local t p d dirs="" seen=" "
+  p="$(command -v docker 2>/dev/null)" || die "watcher: docker not found in PATH=$PATH — install Docker/OrbStack or put its bin directory on PATH, then rerun ./install.sh watcher"
+  case "$p" in /*) ;; *) die "watcher: docker is '$p' (an alias or function), not a file on PATH" ;; esac
+  add() { case "$seen" in *" $1 "*) ;; *) dirs="${dirs:+$dirs:}$1"; seen="$seen$1 " ;; esac; }
+  add "$(cd "$(dirname "$p")" && pwd -P)"
+  while [ -L "$p" ]; do   # follow the symlink chain (BSD readlink has no -f)
+    t="$(readlink "$p")"; case "$t" in /*) p="$t" ;; *) p="$(dirname "$p")/$t" ;; esac
+  done
+  add "$(cd "$(dirname "$p")" && pwd -P)"
+  for t in bash git curl jq rsync; do
+    p="$(command -v "$t" 2>/dev/null)" || continue
+    case "$p" in /*) add "$(cd "$(dirname "$p")" && pwd -P)" ;; esac
+  done
+  for d in /usr/local/bin /opt/homebrew/bin /usr/bin /bin /usr/sbin /sbin; do add "$d"; done
+  printf '%s\n' "$dirs"
+}
+
+# macOS privacy protection (TCC): a background launchd job may not read ~/Desktop, ~/Documents, ~/Downloads or iCloud Drive
+# (~/Library/Mobile Documents). The watcher then dies at once with "Operation not permitted" (launchd exit 126), and
+# graph_info reports watcher_alive: false. Refuse to install it over such paths.
+protected_paths() { # protected_paths <path>... → the paths that lie in a protected folder (raw or physical path)
+  local p phys d home="${CODEINTEL_TCC_HOME:-$HOME}"
+  for p in "$@"; do
+    [ -n "$p" ] || continue
+    phys="$p"; [ -d "$p" ] && phys="$(cd "$p" && pwd -P)"
+    for d in "$home/Desktop" "$home/Documents" "$home/Downloads" "$home/Library/Mobile Documents"; do
+      case "$p/" in "$d"/*) echo "$p"; continue 2 ;; esac
+      case "$phys/" in "$d"/*) echo "$p"; continue 2 ;; esac
+    done
+  done
+}
+
 step_watcher() {
-  local plist="$HOME/Library/LaunchAgents/local.codeintel.reindex.plist"
-  mkdir -p "$O/.cache" "$HOME/Library/LaunchAgents"
+  if [ "${CODEINTEL_WATCHER_ALLOW_PROTECTED:-0}" != 1 ]; then
+    local blocked r repos=()
+    while IFS= read -r r; do repos+=("$r"); done < <("$O/bin/projects.sh" watch | cut -f2)
+    blocked="$(protected_paths "$O" "${repos[@]+"${repos[@]}"}")"
+    if [ -n "$blocked" ]; then
+      printf '[codeintel] ПОМИЛКА: watcher not installed — these paths are in folders macOS protects from background jobs (TCC):\n' >&2
+      printf '%s\n' "$blocked" | sed 's/^/  /' >&2
+      cat >&2 <<'MSG'
+  launchd would start the watcher and macOS would stop it at once ("Operation not permitted", exit 126), so graph_info
+  would report watcher_alive: false forever. Two ways out:
+    1. (recommended) move the core / the checkout out of ~/Desktop, ~/Documents, ~/Downloads and iCloud Drive
+       (e.g. to ~/Projects or ~/src), update repo_path in codeintel-projects.yaml, rerun ./install.sh watcher;
+    2. (weaker: every bash script then reads all your files) System Settings → Privacy & Security → Full Disk Access →
+       add /bin/bash, then CODEINTEL_WATCHER_ALLOW_PROTECTED=1 ./install.sh watcher
+MSG
+      exit 1
+    fi
+  fi
+  local agents="${CODEINTEL_LAUNCH_AGENTS_DIR:-$HOME/Library/LaunchAgents}" launchctl="${CODEINTEL_LAUNCHCTL:-launchctl}"
+  local plist="$agents/local.codeintel.reindex.plist" log="$O/.cache/reindex.log" path
+  path="$(watcher_path)" || exit 1
+  mkdir -p "$O/.cache" "$agents"
   cat > "$plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -237,7 +293,7 @@ step_watcher() {
   <key>Label</key><string>local.codeintel.reindex</string>
   <key>ProgramArguments</key><array><string>$O/bin/reindex-if-changed.sh</string></array>
   <key>EnvironmentVariables</key><dict>
-    <key>PATH</key><string>/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin</string>
+    <key>PATH</key><string>$path</string>
     <key>CODEINTEL_DIR</key><string>$O</string>
   </dict>
   <key>StartInterval</key><integer>300</integer>
@@ -245,13 +301,36 @@ step_watcher() {
   <key>Nice</key><integer>10</integer>
   <key>LowPriorityIO</key><true/>
   <key>ProcessType</key><string>Background</string>
-  <key>StandardOutPath</key><string>$O/.cache/reindex.log</string>
-  <key>StandardErrorPath</key><string>$O/.cache/reindex.log</string>
+  <key>StandardOutPath</key><string>$log</string>
+  <key>StandardErrorPath</key><string>$log</string>
 </dict></plist>
 EOF
-  launchctl bootout "gui/$(id -u)/local.codeintel.reindex" >/dev/null 2>&1 || true
-  launchctl bootstrap "gui/$(id -u)" "$plist"
-  say "watcher: launchd local.codeintel.reindex (кожні 5 хв, лог $O/.cache/reindex.log)"
+  local before=0; [ -f "$log" ] && before="$(wc -c < "$log" | tr -d ' ')"
+  local mark="$O/.cache/.watcher-installed"; : > "$mark"
+  "$launchctl" bootout "gui/$(id -u)/local.codeintel.reindex" >/dev/null 2>&1 || true
+  "$launchctl" bootstrap "gui/$(id -u)" "$plist"
+  say "watcher: launchd local.codeintel.reindex (кожні 5 хв, лог $log), PATH=$path"
+  # RunAtLoad: wait (bounded, on state, not a fixed pause) for the first run to write status files or to finish its log
+  local deadline=$(( $(date +%s) + ${CODEINTEL_WATCHER_WAIT:-90} )) fresh="" grew=""
+  while [ "$(date +%s)" -le "$deadline" ]; do
+    fresh="$(find "$O/.cache/graph-status" -name status.json -newer "$mark" 2>/dev/null | head -50 || true)"
+    [ -n "$fresh" ] && break
+    sleep 1
+  done
+  [ -f "$log" ] && [ "$(wc -c < "$log" | tr -d ' ')" -gt "$before" ] && grew=1
+  local first_err=""
+  [ -z "$grew" ] || first_err="$(tail -c "+$((before + 1))" "$log" | grep -m1 -E 'not found|not running|not permitted|ПОМИЛКА|error|Error|недоступн|не прочитано' || true)"
+  rm -f "$mark"
+  if [ -n "$fresh" ]; then
+    say "watcher_alive: true — the first run wrote status for $(printf '%s\n' "$fresh" | wc -l | tr -d ' ') project(s)"
+    [ -z "$first_err" ] || say "watcher: first error in the log: $first_err"
+  elif [ -n "$grew" ] && [ -z "$first_err" ]; then   # running, e.g. a first reindex that takes minutes: not a failure
+    say "watcher: the first run is still going (no status yet after ${CODEINTEL_WATCHER_WAIT:-90} s); watcher_alive turns true when it ends — tail -f $log"
+  else
+    say "watcher_alive: false — no status within ${CODEINTEL_WATCHER_WAIT:-90} s (log $log)"
+    [ -z "$first_err" ] || say "watcher: first error in the log: $first_err"
+    die "watcher did not run cleanly — see $log and: $launchctl print gui/$(id -u)/local.codeintel.reindex"
+  fi
 }
 
 steps=("$@"); [ ${#steps[@]} -gt 0 ] || steps=(images services proxy mcp links watcher)

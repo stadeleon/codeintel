@@ -169,6 +169,22 @@ order of magnitude for yours, not a guarantee.
    it is missing and generates the proxy token and the owner key when absent, so worklog and rules start on a fresh
    install. Run alone, `services/<name>/up.sh` still requires the token (`./install.sh proxy` or `services` first).
 
+   launchd runs the watcher with only the PATH written into its plist. `./install.sh watcher` puts there the directory
+   where your shell finds `docker` (e.g. `~/.orbstack/bin`), the target directory of a symlinked `docker`, and those
+   of `bash`, `git`, `curl`, `jq`, `rsync`, then the system directories; it refuses to install without `docker` on
+   PATH. After loading it waits (up to `CODEINTEL_WATCHER_WAIT`, 90 s) for the first run and prints
+   `watcher_alive` and the first error of `.cache/reindex.log` (e.g. `docker not found in PATH=…` or
+   `docker not running`). If you move Docker later, run `./install.sh watcher` again.
+
+   **Keep the core and your checkouts out of `~/Desktop`, `~/Documents`, `~/Downloads` and iCloud Drive
+   (`~/Library/Mobile Documents`).** macOS privacy protection (TCC) does not let a background launchd job read
+   them: the watcher dies at once with `Operation not permitted` (launchd exit code 126) and `graph_info` reports
+   `watcher_alive: false`. `./install.sh watcher` refuses to install over such paths and names them. Move them (e.g. to
+   `~/Projects` or `~/src`) and update `repo_path` — recommended; or grant Full Disk Access to `/bin/bash` (System
+   Settings → Privacy & Security) and run `CODEINTEL_WATCHER_ALLOW_PROTECTED=1 ./install.sh watcher` — weaker, since
+   every bash script then reads all your files. `bin/status.sh` prints `watcher_alive` and, when it is false,
+   launchd's last exit code and the last line of `.cache/reindex.log`.
+
 7. **Other MCP clients**: URL `http://<service>.codeintel.localhost/mcp`, header
    `X-Codeintel-Token: <CODEINTEL_PROXY_TOKEN>`, transport streamable HTTP — e.g. Codex
    `~/.codex/config.toml`, Gemini CLI `~/.gemini/settings.json`, Cursor `~/.cursor/mcp.json`.

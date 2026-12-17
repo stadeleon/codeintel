@@ -33,7 +33,15 @@ lock="$O/.cache/reindex.lock"
 mkdir -p "$O/.cache" "$STATUS_ROOT"
 now() { date -u +%FT%TZ; }
 iso2epoch() { [ -n "$1" ] && date -j -u -f '%Y-%m-%dT%H:%M:%SZ' "$1" +%s 2>/dev/null || true; }
-docker_ok=1; docker info >/dev/null 2>&1 || docker_ok=0
+# launchd runs this with the PATH of the plist (install.sh watcher writes the installing shell's docker dir into it): say
+# plainly which of the two it is — the binary is not on PATH, or the daemon does not answer
+docker_ok=1; docker_why=""
+if ! command -v docker >/dev/null 2>&1; then
+  docker_ok=0; docker_why="docker not found in PATH=$PATH"
+elif ! docker info >/dev/null 2>&1; then
+  docker_ok=0; docker_why="docker not running (docker info failed)"
+fi
+[ "$docker_ok" = 1 ] || say "$(now) $docker_why"
 
 
 # ---- перелік проєктів ----
@@ -43,7 +51,7 @@ if [ -n "${CODEINTEL_TEST_PROJECTS:-}" ]; then
 elif [ "$docker_ok" = 1 ] && projects="$("$O/bin/projects.sh" watch 2>"$STATUS_ROOT/.projects.err")"; then
   printf '%s\n' "$projects" > "$list.tmp" && mv "$list.tmp" "$list"
 else
-  say "$(now) реєстр проєктів не прочитано ($( [ "$docker_ok" = 1 ] && head -c 300 "$STATUS_ROOT/.projects.err" || echo 'docker недоступний')); беру останній перелік $list"
+  say "$(now) реєстр проєктів не прочитано ($( [ "$docker_ok" = 1 ] && head -c 300 "$STATUS_ROOT/.projects.err" || echo "$docker_why")); беру останній перелік $list"
   projects="$(cat "$list" 2>/dev/null)"
 fi
 [ -n "$projects" ] || { say "$(now) проєктів немає (ні реєстру, ні $list) — нічого не роблю"; exit 0; }
@@ -84,7 +92,7 @@ if [ -z "$sha" ]; then
   say "$(now) [$name] не знайшов refs/heads/$branch у $REPO"; note="refs/heads/$branch not found"
 elif [ "$(cat "$last_built" 2>/dev/null)" != "$sha" ]; then
   if [ "$docker_ok" = 0 ]; then
-    say "$(now) [$name] docker недоступний"; note="docker unavailable"
+    say "$(now) [$name] $docker_why"; note="$docker_why"
   elif ! mkdir "$lock" 2>/dev/null; then
     say "$(now) [$name] уже йде інша переіндексація"; note="another reindex in progress"
   else
