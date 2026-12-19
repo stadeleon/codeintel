@@ -20,7 +20,8 @@ Library + CLI (run inside the graph image, which has PyYAML; no Python on the ho
   projects.py <registry> docs                  name<TAB>repo_path<TAB>branch<TAB>library<TAB>paths(,)<TAB>options<TAB>libraries(,)
   projects.py <registry> compose-override      compose file: per-project .git mounts for the graph server
   projects.py <registry> layout <name>          the project's test layout as JSON (testedges.Layout)
-  projects.py <registry> serena-override        compose file: Serena mirror roots (volumes, sync roots)
+  projects.py <registry> serena-override [--external]  compose file: Serena mirror roots (volumes, sync roots);
+                                               --external: mirror volumes declared external (single compose project)
   projects.py <registry> serena-seed            root<TAB>pattern<TAB>languages(,)<TAB>ignored(,) per mirrored dir;
                                                a parent root itself with an empty pattern
 """
@@ -334,10 +335,11 @@ def mirror_roots(projects: dict[str, Project]) -> list[dict]:
     return out
 
 
-def serena_override(projects: dict[str, Project]) -> str:
+def serena_override(projects: dict[str, Project], external: bool = False) -> str:
     """Compose override for codeintel-serena: per root, the mirror volume mounted read-only at the root's absolute
     path in Serena; in the sync container the host root read-only at /src/<i> and the volume at /mirror/<i>;
-    SYNC_ROOTS=<n> and SYNC_ROOT_<i>_KEEP / _EXCLUDES for sync.sh."""
+    SYNC_ROOTS=<n> and SYNC_ROOT_<i>_KEEP / _EXCLUDES for sync.sh. external=True declares every mirror volume
+    `external: true` (the single compose project reuses volumes another project created; up.sh creates missing ones)."""
     roots = mirror_roots(projects)
     serena_vols, sync_vols, env, vols = [], [], {"SYNC_ROOTS": str(len(roots))}, {}
     for r in roots:
@@ -348,7 +350,7 @@ def serena_override(projects: dict[str, Project]) -> str:
                       {"type": "volume", "source": r["volume"], "target": f"/mirror/{i}"}]
         env[f"SYNC_ROOT_{i}_KEEP"] = " ".join(r["keep"])
         env[f"SYNC_ROOT_{i}_EXCLUDES"] = " ".join(r["excludes"])
-        vols[r["volume"]] = {"name": r["volume"]}
+        vols[r["volume"]] = {"name": r["volume"], "external": True} if external else {"name": r["volume"]}
     doc = {"services": {"codeintel-serena": {"volumes": serena_vols},
                         "codeintel-serena-sync": {"volumes": sync_vols, "environment": env}},
            "volumes": vols}
@@ -484,7 +486,9 @@ def _main(argv: list[str]) -> int:
         elif cmd == "layout":
             print(json.dumps(resolve(projects, default, args[0] if args else None).layout(), sort_keys=True))
         elif cmd == "serena-override":
-            sys.stdout.write(serena_override(projects))
+            if args not in ([], ["--external"]):
+                raise ValueError(f"serena-override: unknown arguments {args} (only --external)")
+            sys.stdout.write(serena_override(projects, external=args == ["--external"]))
         elif cmd == "serena-seed":
             print("\n".join(serena_seed(projects)))
         else:

@@ -11,7 +11,7 @@ Two keys, two powers:
   ``Authorization: Bearer <key>`` to ``/api/owner-ticket`` (Caddy redacts that header in its error log; a custom header it
   would print in the clear) and gets a random single-use ticket (60 s). The page opens ``/login#ticket=…`` (a fragment never
   reaches a server or a log); ``static/login.js`` POSTs it to ``/api/owner-login``, which burns the ticket and sets the
-  HttpOnly cookie ``codeintel_owner``, which holds a random SESSION id (server side, in memory, 30 days). A restart, or
+  HttpOnly cookie ``codeintel_owner``, which holds a random SESSION id (server side, in memory, 7 days). A restart, or
   a new owner key, ends every ticket and session. Only such a session may change settings, exceptions, the catalogue
   pin or delete results; the agent key is refused there with 403, so an agent cannot lower the bar it is measured
   against.
@@ -44,9 +44,13 @@ GATE_PATH = "/_auth/owner"
 MCP_PREFIX = "/mcp"
 OLD_TICKET_LINK = "codeintel: ticket links are no longer accepted — update bin/open-page.sh (the ticket now travels in the URL fragment)"
 LOGOUT_PATH = "/api/owner-logout"
+# Owner key as Bearer only (never the agent key, never a session): the portal ends every owner session on logout and reads
+# how many there are; the dev-proxy answers 403 for both paths on the public site, so only codeintel-net reaches them.
+REVOKE_PATH = "/api/owner-revoke"
+SESSIONS_PATH = "/api/owner-sessions"
 REUSED = "квиток уже використано — відкриту ним сесію скасовано"
 TICKET_TTL_S = 60.0
-SESSION_TTL_S = 30 * 24 * 3600.0
+SESSION_TTL_S = 7 * 24 * 3600.0  # every owner session, portal step or open-page.sh (owner's decision; it was 30 days)
 _WRONG_KEY_RATE = (10, 60.0)  # at most 10 wrong-key requests per minute; a right key is never counted
 LOGIN_BODY_MAX = 2048  # bytes; a ticket JSON is ~60, so anything near this is not a login
 OWNER_HINT = "codeintel: forbidden — if you are the owner, open the page with <codeintel>/bin/open-page.sh rules --owner"
@@ -116,6 +120,16 @@ class _Expiring:
         if key is not None:
             self._items.pop(key, None)
 
+    def count(self) -> int:
+        self._purge()
+        return len(self._items)
+
+    def clear(self) -> int:
+        """Drop everything; the number of live items dropped."""
+        n = self.count()
+        self._items.clear()
+        return n
+
     def _purge(self) -> None:
         now = self._now()
         for key in [k for k, deadline in self._items.items() if deadline <= now]:
@@ -173,6 +187,24 @@ class TokenGuard:
         self._tickets.add(ticket, TICKET_TTL_S)
         return await JSONResponse({"ticket": ticket, "expires_in": int(TICKET_TTL_S)},
                                   headers={"Cache-Control": "no-store"})(scope, receive, send)
+
+    async def _owner_admin(self, req: Request, scope, receive, send):
+        """``POST /api/owner-revoke`` (end every owner session and unused ticket) and ``GET /api/owner-sessions`` (a count):
+        the owner key as a Bearer token only. Wrong keys feed the wrong-key limit; the agent key and sessions are 403."""
+        revoke = req.url.path == REVOKE_PATH
+        if req.method != ("POST" if revoke else "GET"):
+            return await PlainTextResponse("codeintel: method not allowed", status_code=405)(scope, receive, send)
+        if not self._same(self._bearer(req), self._owner):
+            if self._wrong_key_limited():
+                return await PlainTextResponse("codeintel: too many requests", status_code=429)(scope, receive, send)
+            return await PlainTextResponse("codeintel: forbidden", status_code=403)(scope, receive, send)
+        if revoke:
+            body = {"revoked_sessions": self._sessions.clear(), "dropped_tickets": self._tickets.clear()}
+            self._burnt.clear()
+            self._burnt_session.clear()
+        else:
+            body = {"sessions": self._sessions.count()}
+        return await JSONResponse(body, headers={"Cache-Control": "no-store"})(scope, receive, send)
 
     async def _owner_gate(self, req: Request, scope, receive, send):
         """Internal ``forward_auth`` target: 204 for a valid owner session, 403 otherwise. Reads only the cookie, never
@@ -257,6 +289,8 @@ class TokenGuard:
             return await self.app(scope, receive, send)  # the key-less login page needs them too
         if path == TICKET_PATH:
             return await self._ticket(req, scope, receive, send)
+        if path in (REVOKE_PATH, SESSIONS_PATH):
+            return await self._owner_admin(req, scope, receive, send)
         if path == GATE_PATH:
             return await self._owner_gate(req, scope, receive, send)
         if path == LOGIN_PATH:

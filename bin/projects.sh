@@ -6,7 +6,7 @@
 # проєкту був git-чекаутом на цьому хості.
 set -eu
 O="${CODEINTEL_DIR:-$(cd "$(dirname "$0")/.." && pwd)}"
-PRIV="${CODEINTEL_PRIVATE_DIR:-$(cd "$O/.." && pwd)/codeintel-private}"
+PRIV="${CODEINTEL_PRIVATE_DIR:-$([ -d "$O/private" ] && echo "$O/private" || echo "$(cd "$O/.." && pwd)/codeintel-private")}"
 REG="${CODEINTEL_PROJECTS:-$PRIV/codeintel-projects.yaml}"
 IMG="${CODEINTEL_GRAPH_IMAGE:-codeintel-graph:scip2kuzu-2}"
 [ -f "$REG" ] || { echo "codeintel-projects: ERROR: no registry $REG (start from examples/private/codeintel-projects.yaml)" >&2; exit 1; }

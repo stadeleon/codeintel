@@ -1,0 +1,42 @@
+# codeintel-portal: home page https://codeintel.localhost (service status cards) and the single sign-in check that the
+# dev-proxy asks (forward_auth -> codeintel-portal:8815/auth) for the browser pages of *.codeintel.localhost.
+# Part of the single compose project (../../compose.yaml includes this file): start it with `<core>/up.sh portal`.
+# No volume: sessions are signed cookies, the registry is read from the private overlay (read-only).
+services:
+  codeintel-portal:
+    image: codeintel-portal:0.1.0
+    build: ./server
+    container_name: codeintel-portal
+    restart: unless-stopped
+    user: "10004:10004"
+    read_only: true
+    tmpfs: ["/tmp"]
+    cpus: 0.5
+    mem_limit: 256m
+    # No host port: codeintel-portal:8815 in codeintel-net and dev-proxy_default; codeintel.localhost through dev-proxy.
+    expose: ["8815"]
+    environment:
+      CODEINTEL_PROXY_TOKEN: ${CODEINTEL_PROXY_TOKEN:?up.sh passes the proxy token (secrets.env)}
+      # the human password of the login form; generated into secrets.env when absent (lib.sh ensure_portal_password)
+      CODEINTEL_PORTAL_PASSWORD: ${CODEINTEL_PORTAL_PASSWORD:?no CODEINTEL_PORTAL_PASSWORD in secrets.env - run ./up.sh or ./setup.sh}
+      # the rules owner key: the portal's owner step asks rules for a ticket with it and logout ends owner sessions; it
+      # never leaves the portal process (services/portal/README.md, «Rules owner mode through the portal»)
+      CODEINTEL_OWNER_TOKEN: ${CODEINTEL_OWNER_TOKEN:?no CODEINTEL_OWNER_TOKEN in secrets.env - run ./up.sh or ./setup.sh}
+      PORTAL_DOMAIN: codeintel.localhost
+      PORTAL_SESSION_DAYS: "7"
+      PORTAL_REGISTRY: /registry.yaml
+    volumes:
+      - ${CODEINTEL_PROJECTS_FILE:?up.sh passes the registry path (.cache/compose.env)}:/registry.yaml:ro
+    networks:
+      codeintel-net:
+        aliases: [portal]
+      dev-proxy_default: {}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8815/healthz', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+networks:
+  codeintel-net: {external: true}
+  dev-proxy_default: {external: true}

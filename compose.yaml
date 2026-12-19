@@ -1,0 +1,25 @@
+# The whole of codeintel as ONE compose project: `docker compose up -d` here starts every service.
+# Prefer ./up.sh: it creates missing networks and volumes, writes the generated files below from the project registry
+# and the secrets, builds the images and seeds Serena. A plain `docker compose up -d` works once ./up.sh has run.
+#
+# Each service keeps its own compose file under services/<s>/ (relative paths there stay relative to that directory);
+# `include` merges each with
+#   - the override generated from the private overlay (mounts of the projects' .git, mirror roots, secrets files), and
+#   - compose/<s>.volumes.yaml, which declares the service's named volumes `external: true`: they already hold the
+#     data, compose reuses them as they are and never re-creates or removes them (not even with `down -v`).
+# Interpolation (tokens, overlay paths) comes from secrets.env and .cache/compose.env, which ./up.sh writes.
+name: codeintel
+
+include:
+  - path: [services/docs/compose.yaml, compose/docs.volumes.yaml]
+    env_file: [secrets.env, .cache/compose.env]
+  - path: [services/graph/compose.yaml, .cache/graph-compose.projects.json, compose/graph.volumes.yaml]
+    env_file: [secrets.env, .cache/compose.env]
+  - path: [services/serena/compose.yaml, .cache/serena-compose.roots.external.json, compose/serena.volumes.yaml]
+    env_file: [secrets.env, .cache/compose.env]
+  - path: [services/worklog/compose.yaml, .cache/worklog-compose.git.yaml, compose/worklog.volumes.yaml]
+    env_file: [secrets.env, .cache/compose.env]
+  - path: [services/rules/compose.yaml, services/rules/compose.override.yaml, compose/rules.volumes.yaml]
+    env_file: [secrets.env, .cache/compose.env]
+  - path: [services/portal/compose.yaml]
+    env_file: [secrets.env, .cache/compose.env]

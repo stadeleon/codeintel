@@ -1,0 +1,3 @@
+# Single compose project: see docs.volumes.yaml (`rulesdata` is the key of ${RULES_VOLUME:-codeintel-rules-data}).
+volumes:
+  rulesdata: {external: true}

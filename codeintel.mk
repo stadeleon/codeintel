@@ -5,7 +5,7 @@
 # Немає цього файла — Makefile поводиться як без оверлею.
 #
 # Сторожі (import-linter, depguard, dependency-cruiser) і правила Semgrep — проєктні: їхні конфігурації лежать у
-# приватному оверлеї ($(CODEINTEL_PRIVATE_DIR), типово — сусідня тека codeintel-private), а теки, які вони
+# приватному оверлеї ($(CODEINTEL_PRIVATE_DIR), типово — <ядро>/private, інакше сусідня тека codeintel-private), а теки, які вони
 # перевіряють, задає $(CODEINTEL_PRIVATE_DIR)/codeintel.mk (CI_PY_DIR, CI_GO_DIR, CI_TS_DIRS). Не задано —
 # сторож пропускається з повідомленням.
 #
@@ -14,7 +14,7 @@
 # або робоче дерево гілки.
 # ===========================================================
 
-CODEINTEL_PRIVATE_DIR ?= $(abspath $(CODEINTEL_DIR)/../codeintel-private)
+CODEINTEL_PRIVATE_DIR ?= $(if $(wildcard $(CODEINTEL_DIR)/private/.),$(abspath $(CODEINTEL_DIR)/private),$(abspath $(CODEINTEL_DIR)/../codeintel-private))
 export CODEINTEL_PRIVATE_DIR
 # Проєктні налаштування сторожів (теки й, за потреби, інші шляхи нижче) — з приватного оверлею.
 -include $(CODEINTEL_PRIVATE_DIR)/codeintel.mk

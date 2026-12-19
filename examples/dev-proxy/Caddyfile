@@ -1,1 +1,14 @@
+# Shared reverse proxy: imports the site snippets in ./sites (codeintel's install.sh writes sites/codeintel.caddy).
+{
+	# The agent key of codeintel (request header X-Codeintel-Token) never goes into a log. Caddy writes the request
+	# headers into error and proxy entries ("aborting with incomplete response", dial errors) and into access entries;
+	# the filter deletes only that header there (measured on Caddy 2.11.4: all three kinds, other headers kept).
+	log default {
+		output stderr
+		format filter {
+			wrap json
+			request>headers>X-Codeintel-Token delete
+		}
+	}
+}
 import /etc/caddy/sites/*.caddy

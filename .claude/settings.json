@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(**/secrets.env)",
+      "Edit(**/secrets.env)",
+      "Read(**/services/worklog/secrets/**)",
+      "Edit(**/services/worklog/secrets/**)",
+      "Bash(./uninstall.sh:*)",
+      "Bash(uninstall.sh:*)",
+      "Bash(docker volume rm:*)",
+      "Bash(docker volume prune:*)",
+      "Bash(docker system prune:*)",
+      "Bash(docker compose down -v:*)",
+      "Bash(docker compose down --volumes:*)"
+    ]
+  }
+}

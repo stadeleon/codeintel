@@ -227,7 +227,7 @@ class RecountTest(Base):
 
 class ScopesOfTheHostEvaluatorsTest(Base):
     """``structure.detail.scopes``: for each Semgrep evaluator with a ``scope_layer`` the directories discover.sh scans; and the engine of
-    the count is 3, so a structure counted before scopes existed is recounted."""
+    the count is 5, so a structure counted before scopes existed is recounted."""
 
     EXPECTED = {"ARCH-004": ["domain"], "ARCH-006": ["domain"]}
 
@@ -240,9 +240,9 @@ class ScopesOfTheHostEvaluatorsTest(Base):
         scopes = self.detail(out["discovery_id"], "demo")["structure"]["detail"]["scopes"]
         self.assertEqual(scopes, {"ARCH-004": ["domain", "models"], "ARCH-006": ["domain", "models"]})
 
-    def test_the_rows_carry_engine_3(self):
+    def test_the_rows_carry_engine_5(self):
         self.run_discovery()
-        self.assertEqual({row[1] for row in self.structure_rows()}, {"3"})
+        self.assertEqual({row[1] for row in self.structure_rows()}, {"5"})
 
     def test_a_structure_counted_by_the_engine_2_is_recounted_with_its_scopes(self):
         out = self.run_discovery()
@@ -258,9 +258,23 @@ class ScopesOfTheHostEvaluatorsTest(Base):
             con.close()
         self.d.clock.advance(seconds=60)
         self.run_discovery()
-        self.assertEqual({row[1] for row in self.structure_rows()}, {"3"})
+        self.assertEqual({row[1] for row in self.structure_rows()}, {"5"})
         self.assertEqual(self.detail(out["discovery_id"])["structure"]["detail"]["scopes"], self.EXPECTED)
         self.assertEqual(len(self.structure_runs()), runs_before + 1, "a different engine recounts everything, the evaluators included")
+
+    def test_a_structure_counted_by_the_engine_4_is_recounted_because_shared_became_the_lowest_level(self):
+        self.run_discovery()
+        runs_before = len(self.structure_runs())
+        con = sqlite3.connect(self.d.db(AVA))
+        try:
+            con.execute("UPDATE structure SET engine = '4'")
+            con.commit()
+        finally:
+            con.close()
+        self.d.clock.advance(seconds=60)
+        self.run_discovery()
+        self.assertEqual({row[1] for row in self.structure_rows()}, {"5"})
+        self.assertEqual(len(self.structure_runs()), runs_before + 1)
 
     def test_a_change_of_the_scope_layer_in_the_bindings_changes_the_scopes_and_recounts(self):
         tmp = Path(tempfile.mkdtemp())

@@ -23,7 +23,7 @@ while [ $# -gt 0 ]; do
 done
 HERE="$(cd "$(dirname "$0")" && pwd)"
 O="$(cd "$HERE/../.." && pwd)"
-PRIV="${CODEINTEL_PRIVATE_DIR:-$(cd "$O/.." && pwd)/codeintel-private}"
+PRIV="${CODEINTEL_PRIVATE_DIR:-$([ -d "$O/private" ] && echo "$O/private" || echo "$(cd "$O/.." && pwd)/codeintel-private")}"
 REG_DIR="$(dirname "${CODEINTEL_PROJECTS:-$PRIV/codeintel-projects.yaml}")"   # registry-relative paths (runtime_readers)
 GIT_IMG="alpine/git:v2.47.2@sha256:062a01ad7a0eb17cff382bc5e26086b4d710e56dfdfdf001109a49b6d9bd378c"
 IDX_IMG="codeintel-graph-indexer:py0.6.8-ts0.5.2"

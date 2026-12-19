@@ -16,7 +16,7 @@
 set -eu
 cd "$(dirname "$0")"
 O="$(cd ../.. && pwd)"
-PRIV="${CODEINTEL_PRIVATE_DIR:-$(cd "$O/.." && pwd)/codeintel-private}"
+PRIV="${CODEINTEL_PRIVATE_DIR:-$([ -d "$O/private" ] && echo "$O/private" || echo "$(cd "$O/.." && pwd)/codeintel-private")}"
 LIBRARIES="${CODEINTEL_DOCS_LIBRARIES:-$PRIV/docs/libraries.txt}"   # catalogue of shared libraries (core: examples/private/docs/libraries.txt)
 
 C=codeintel-docs

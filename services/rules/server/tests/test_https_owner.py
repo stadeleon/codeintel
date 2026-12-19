@@ -65,7 +65,7 @@ class CookieSecureFlagTest(Base):
             self.assertIn("httponly", c["flags"], name)
             self.assertEqual(c["attrs"]["samesite"].lower(), "strict", name)
             self.assertEqual(c["attrs"]["path"], "/", name)
-            self.assertEqual(int(c["attrs"]["max-age"]), 30 * 24 * 3600, name)
+            self.assertEqual(int(c["attrs"]["max-age"]), 7 * 24 * 3600, name)
 
     def test_over_plain_http_the_owner_cookie_is_not_secure(self):
         got = cookies(self.login())

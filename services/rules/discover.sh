@@ -196,7 +196,7 @@ fi
 
 # ---- 3. сторожі проєкту (лише на потрібному коміті) -------------------------------------------------------------
 if [ "$with_guards" -eq 1 ]; then
-  runner="${CODEINTEL_PRIVATE_DIR:-$(cd "$O/.." && pwd)/codeintel-private}/rules/runners/$project.sh"   # private overlay
+  runner="${CODEINTEL_PRIVATE_DIR:-$([ -d "$O/private" ] && echo "$O/private" || echo "$(cd "$O/.." && pwd)/codeintel-private")}/rules/runners/$project.sh"   # private overlay
   if [ ! -x "$runner" ]; then
     echo "── --with-guards: прогонника $runner немає"
   elif [ "$(git -C "$gtree" rev-parse HEAD)" != "$sha" ]; then

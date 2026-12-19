@@ -1,5 +1,5 @@
 """The owner ticket (cb6a29d, a460b5c): ``POST /api/owner-ticket`` with ``Authorization: Bearer <owner key>`` -> one-time ticket
-(60 s) -> ``POST /api/owner-login`` (ticket from the URL fragment) -> HttpOnly session cookie (random id, 30 days, in memory); ``POST /api/owner-logout`` ends it.
+(60 s) -> ``POST /api/owner-login`` (ticket from the URL fragment) -> HttpOnly session cookie (random id, 7 days since the portal owner step; 30 before, in memory); ``POST /api/owner-logout`` ends it.
 
 Rules of a460b5c pinned here:
 * the key travels ONLY as ``Authorization: Bearer`` (Caddy redacts that header in its log; a custom header it would print);
@@ -197,13 +197,14 @@ class TicketEndpointTest(unittest.TestCase):
             self.assertEqual(self.c.get("/login", params={"owner": value}, follow_redirects=False).status_code, 403)
             self.assertEqual(self.c.post(LOGIN_PATH, json={"owner": value}).status_code, 403)
 
-    def test_the_session_cookie_is_a_random_id_with_a_30_day_lifetime(self):
+    def test_the_session_cookie_is_a_random_id_with_a_7_day_lifetime(self):
+        # 7 days for every owner session (owner's decision with the portal owner step; it was 30 days)
         r = login(self.c, ask(self.c).json()["ticket"])
         self.c.cookies.clear()
         sid = session_of(r)
         self.assertNotIn(OWNER_TOKEN, sid)
-        self.assertIn(f"max-age={30 * 24 * 3600}", r.headers["set-cookie"].lower())
-        self.assertEqual(SESSION_TTL_S, 30 * 24 * 3600)
+        self.assertIn(f"max-age={7 * 24 * 3600}", r.headers["set-cookie"].lower())
+        self.assertEqual(SESSION_TTL_S, 7 * 24 * 3600)
 
     def test_a_restart_ends_every_session_and_ticket(self):
         t_open = ask(self.c).json()["ticket"]
@@ -374,7 +375,7 @@ class TimeRulesTest(unittest.TestCase):
         return [ask(self.c, "wrong").status_code for _ in range(n)]
 
     def test_the_documented_lifetimes(self):
-        self.assertEqual((TICKET_TTL_S, SESSION_TTL_S), (60.0, 30 * 24 * 3600.0))
+        self.assertEqual((TICKET_TTL_S, SESSION_TTL_S), (60.0, 7 * 24 * 3600.0))
 
     def test_a_ticket_works_just_before_60_seconds_and_not_at_60(self):
         t = self.ticket()

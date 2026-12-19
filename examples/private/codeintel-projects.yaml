@@ -1,5 +1,5 @@
 # Project registry of the codeintel overlay (copy this directory to $CODEINTEL_PRIVATE_DIR, default
-# ../codeintel-private next to the core, and edit). Used by codeintel-graph, codeintel-docs, codeintel-serena
+# <core>/private, git-ignored, and edit). Used by codeintel-graph, codeintel-docs, codeintel-serena
 # and codeintel-rules. No secrets here. Validate: <core>/bin/projects.sh check
 version: 1
 projects:

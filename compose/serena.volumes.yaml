@@ -1,0 +1,4 @@
+# Single compose project: see docs.volumes.yaml. The mirror volumes come from ../.cache/serena-compose.roots.external.json
+# (bin/projects.sh serena-override --external, written by ../up.sh).
+volumes:
+  codeintel-serena-data: {external: true}

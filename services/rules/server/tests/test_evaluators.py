@@ -7,8 +7,10 @@ layered: domain, application, presentation, infrastructure). Every evaluator has
 place and line) and a clean one (0 findings). A rule with nothing to evaluate is ``not-applicable`` with a reason, never "passed".
 """
 import ast
+import json
 import random
 import unittest
+from collections import Counter
 from pathlib import Path
 
 import yaml
@@ -16,7 +18,8 @@ import yaml
 from discovery_support import parse_cat, propose, snapshot
 from domain.discovery.evaluators import (EVALUATED, HOST, NOT_APPLICABLE, PARTIAL, PARTIAL_NOTE, StructureInput, evaluate_all)
 from support import TESTDATA
-from domain.discovery.structure import (ImportEdge, StructureSpec, classify_all, layer_model, layer_dirs, parse_spec, spec_digest,
+from domain.discovery.structure import Allowance, low_kind_breach
+from domain.discovery.structure import (ImportEdge, StructureSpec, classify_all, layer_model, layer_dirs, classify, parse_spec, spec_digest,
                                         with_project_block)
 
 BINDINGS = Path("/discovery/bindings.yaml")
@@ -43,7 +46,7 @@ def build(paths, edges=(), *, roots, approach="hexagonal", spec=SPEC) -> Structu
     approaches = {approach} if isinstance(approach, str) else set(approach)
     model = layer_model(CATALOGUE.approaches, approaches, spec)
     classes = classify_all(paths, roots, spec, model)
-    return StructureInput(tuple(roots), classes, tuple(ImportEdge(*e) if len(e) == 3 else ImportEdge(e[0], e[1]) for e in edges),
+    return StructureInput(tuple(roots), classes, tuple(ImportEdge(*e) if len(e) >= 3 else ImportEdge(e[0], e[1]) for e in edges),
                           model)
 
 
@@ -342,7 +345,7 @@ class SemgrepBindingsAndDataTest(unittest.TestCase):
                                            "layer_aliases": {"layered": {"presentation": ["views"]}}})
         self.assertEqual(next(r for r in merged.roles if r.name == "testing").globs, ("**/specs/",))
         self.assertEqual(merged.layer_aliases["layered"], {"presentation": ("views",)})
-        self.assertEqual(SPEC.layer_aliases["layered"]["presentation"], ("routers", "handler"))  # the file itself is untouched
+        self.assertEqual(SPEC.layer_aliases["layered"]["presentation"], ("routers", "handler", "schemas"))  # the file itself is untouched
         classes = classify_all(["api/app/views/v.py", "api/app/routers/r.py"], ["api"], merged,
                                layer_model(CATALOGUE.approaches, {"layered"}, merged))
         self.assertEqual((classes["api/app/views/v.py"].layer, classes["api/app/routers/r.py"].layer), ("presentation", None))
@@ -382,7 +385,7 @@ class SemgrepScopeTest(unittest.TestCase):
     def test_the_directories_of_a_layer_are_its_name_and_the_aliases_of_the_data(self):
         self.assertEqual(layer_dirs(hexagonal().model, "domain"), ("domain",))
         self.assertEqual(layer_dirs(layered().model, "domain"), ("domain", "models"))
-        self.assertEqual(layer_dirs(layered().model, "presentation"), ("presentation", "routers", "handler"))
+        self.assertEqual(layer_dirs(layered().model, "presentation"), ("presentation", "routers", "handler", "schemas"))
 
     def test_a_layer_the_approach_does_not_have_and_no_model_at_all_have_no_directories(self):
         self.assertEqual(layer_dirs(hexagonal().model, "presentation"), ())
@@ -552,6 +555,225 @@ class RealTreesTest(unittest.TestCase):
     def test_the_demo_spec_is_the_shared_bindings_alone(self):
         self.assertNotEqual(spec_digest(self.specs["sample-6042c4c"]), spec_digest(self.specs["demo-7c1896b"]))
         self.assertEqual(spec_digest(self.specs["demo-7c1896b"]), spec_digest(SPEC))
+
+
+def classify_one(path, roots, *, spec=SPEC, approach="layered"):
+    return classify(path, roots, spec, layer_model(CATALOGUE.approaches, {approach}, spec))
+
+
+class GenericRolesTest(unittest.TestCase):
+    """The generic roles of ``bindings.yaml``: entry points, cross-cutting infrastructure, and the order in which the kinds decide."""
+
+    def test_entry_points_are_composition_roots_in_any_language(self):
+        for path in ("gateway/cmd/server/main.go", "gateway/cmd/tool/x.go", "svc/main.go", "api/app/__main__.py", "api/manage.py",
+                     "api/app/wsgi.py", "api/app/asgi.py", "api/app/main.py", "server.ts", "src/server.ts", "svc/server.ts", "svc/src/server.ts"):
+            with self.subTest(path=path):
+                c = classify_one(path, ["api", "gateway", "svc", "."])
+                self.assertEqual(c.kind, "composition-root", c)
+
+    def test_a_server_ts_deeper_than_the_entry_depth_is_not_an_entry_point(self):
+        self.assertIsNone(classify_one("a/b/server.ts", ["a"]).kind)
+        self.assertIsNone(classify_one("a/b/c/src/server.ts", ["a"]).kind)
+
+    def test_index_ts_is_a_barrel_not_a_composition_root(self):
+        for path in ("web/src/index.ts", "lib/index.ts", "svc/src/index.ts", "index.ts"):
+            with self.subTest(path=path):
+                self.assertIsNone(classify_one(path, ["web", "lib", "svc", "."]).kind)
+
+    def test_cross_cutting_directories_are_shared(self):
+        for path in ("api/app/config/settings.py", "gateway/internal/config/c.go", "gateway/internal/logx/l.go", "svc/logger/l.go",
+                     "svc/logging/l.py", "svc/metrics/m.go", "svc/metrics/metricstest/t.go", "svc/health/h.go", "svc/telemetry/t.ts",
+                     "svc/constants/k.ts"):
+            with self.subTest(path=path):
+                c = classify_one(path, ["api", "gateway", "svc"])
+                self.assertEqual((c.kind, c.role), ("shared", "cross_cutting"), c)
+
+    def test_a_file_that_is_only_named_like_a_cross_cutting_directory_is_not_shared(self):
+        self.assertIsNone(classify_one("api/app/services/x/config.py", ["api"]).kind)
+        self.assertEqual(classify_one("api/app/services/x/config.py", ["api"]).layer, "application")
+        self.assertIsNone(classify_one("web/src/contexts/a/application/settings.py", ["web"], approach="hexagonal").kind)
+        self.assertEqual(classify_one("web/src/contexts/a/application/settings.py", ["web"], approach="hexagonal").layer, "application")
+
+    def test_an_explicit_layer_member_beats_a_generic_shared_glob_and_keeps_kind_none(self):
+        spec = with_project_block(SPEC, {"roles": {"my_config": {"kind": "layer-member", "layer": "domain", "globs": ["api/app/config/"]}}})
+        mine = classify_one("api/app/config/settings.py", ["api"], spec=spec)
+        self.assertEqual((mine.layer, mine.kind, mine.role), ("domain", None, "my_config"))
+        self.assertEqual(classify_one("api/app/config/settings.py", ["api"]).kind, "shared", "without the project's statement the generic role wins")
+
+    def test_composition_root_and_testing_still_beat_a_layer_member(self):
+        spec = with_project_block(SPEC, {"roles": {"all_go": {"kind": "layer-member", "layer": "domain", "globs": ["svc/**"]}}})
+        self.assertEqual(classify_one("svc/cmd/x/main.go", ["svc"], spec=spec).kind, "composition-root")
+        self.assertEqual(classify_one("svc/pkg/a_test.go", ["svc"], spec=spec).kind, "testing")
+        self.assertEqual(classify_one("svc/pkg/a.go", ["svc"], spec=spec).layer, "domain")
+
+    def test_a_layer_member_beats_a_surface_glob_too(self):
+        spec = with_project_block(SPEC, {"roles": {"mine": {"kind": "layer-member", "layer": "domain", "globs": ["web/src/contexts/a/public.ts"]}}})
+        c = classify_one("web/src/contexts/a/public.ts", ["web"], spec=spec, approach="hexagonal")
+        self.assertEqual((c.layer, c.kind), ("domain", None))
+
+
+class MigrationsAndScriptsAreOutsideTheClosedWorldTest(unittest.TestCase):
+    ROOT_FILES = ["api/app/routers/r.py", "api/app/services/s.py", "api/app/models/m.py"]
+
+    def loose(self, extra):
+        r = run("ARCH-002", layered(paths=[*self.ROOT_FILES, *extra]))
+        return r, {f.path: f.message for f in r.findings}
+
+    def test_tool_directories_in_a_root_that_has_layers_are_not_loose(self):
+        extra = ["api/app/alembic/versions/x.py", "api/alembic/versions/y.py", "api/app/migrations/0001_init.py", "api/migrate/m.py",
+                 "api/scripts/seed.py", "api/app/scripts/clean.py"]
+        r, by = self.loose(extra)
+        self.assertEqual((r.state, by), (EVALUATED, {}))
+
+    def test_a_synthetic_alembic_file_alone_gives_no_finding(self):
+        _, by = self.loose(["api/alembic/versions/x.py"])
+        self.assertEqual(by, {})
+
+    def test_a_loose_file_elsewhere_is_still_a_finding_so_the_check_is_not_vacuous(self):
+        _, by = self.loose(["api/app/alembic/versions/x.py", "api/app/stray/z.py"])
+        self.assertRegex(by["api"], r"^1 source file\(s\)")
+
+    def test_the_ignore_list_is_data_of_the_spec(self):
+        for name in ("**/alembic/", "**/migrations/", "**/migrate/", "**/scripts/"):
+            self.assertIn(name, SPEC.closed_world_ignore)
+
+
+class RoleTablesChangeTheDigestTest(unittest.TestCase):
+    def test_a_changed_role_and_a_changed_ignore_list_change_the_digest(self):
+        base = spec_digest(SPEC)
+        self.assertNotEqual(base, spec_digest(with_project_block(SPEC, {"roles": {"extra": {"kind": "shared", "globs": ["**/extra/"]}}})))
+        self.assertNotEqual(base, spec_digest(with_project_block(SPEC, {"closed_world_ignore": ["**/__init__.py", "**/vendor/"]})))
+        self.assertNotEqual(base, spec_digest(with_project_block(SPEC, {"roles": {"cross_cutting": {"kind": "shared", "globs": ["**/config/"]}}})))
+        self.assertEqual(base, spec_digest(real_spec()))
+
+    def test_the_shared_roles_in_the_file_are_the_ones_the_tests_assume(self):
+        roles = {r.name: r for r in SPEC.roles}
+        self.assertEqual(roles["cross_cutting"].kind, "shared")
+        self.assertEqual(set(roles["cross_cutting"].globs), {f"**/{n}/" for n in ("config", "logger", "logging", "logx", "metrics", "health", "telemetry", "constants")})
+        self.assertIn("**/cmd/", roles["composition_root"].globs)
+        self.assertNotIn("**/index.ts", roles["composition_root"].globs)
+
+
+LOW_PATHS = [*LAYERED_PATHS, "api/app/config/c.py", "api/app/logx/l.py", "api/app/stray/z.py"]
+SHARED_FILE = "api/app/config/c.py"
+
+
+def low_run(*edges, paths=LOW_PATHS, spec=SPEC, allow=()):
+    """ARCH-003 on a layered tree; ``allow`` are the allowances of the project (``StructureInput.allow``)."""
+    model = layer_model(CATALOGUE.approaches, {"layered"}, spec)
+    classes = classify_all(paths, ["api"], spec, model)
+    data = StructureInput(("api",), classes, tuple(ImportEdge(*e) for e in edges), model, allow)
+    return next(r for r in evaluate_all(spec, data) if r.rule_id == "ARCH-003")
+
+
+class LowKindBreachTest(unittest.TestCase):
+    """``shared`` is the lowest level (owner 02.12.2026: an architecture error is shown as an error): a shared file that imports a layer, a
+    bounded context or the composition root is an ARCH-003 finding with the file and the line; shared -> shared, -> external and
+    -> a file no role owns are not."""
+
+    def test_a_shared_file_importing_an_application_file_is_a_finding_with_file_and_line(self):
+        r = low_run((SHARED_FILE, "api/app/services/s.py", 7))
+        self.assertEqual(places(r), [(SHARED_FILE, 7)])
+        self.assertEqual(r.findings[0].message, "the shared kernel imports layer application file api/app/services/s.py")
+        self.assertEqual(r.findings[0].target, "api/app/services/s.py")
+
+    def test_importing_a_domain_or_presentation_file_is_a_finding_too_the_domain_is_a_layer(self):
+        r = low_run((SHARED_FILE, "api/app/models/m.py", 3), (SHARED_FILE, "api/app/routers/r.py", 4))
+        self.assertEqual(places(r), [(SHARED_FILE, 3), (SHARED_FILE, 4)])
+        self.assertEqual([f.message.split(" file ")[0] for f in r.findings],
+                         ["the shared kernel imports layer domain", "the shared kernel imports layer presentation"])
+
+    def test_a_shared_file_importing_the_composition_root_is_a_finding(self):
+        r = low_run((SHARED_FILE, "api/app/main.py", 9))
+        self.assertEqual(places(r), [(SHARED_FILE, 9)])
+        self.assertIn("imports the composition root", r.findings[0].message)
+
+    def test_a_shared_file_importing_a_bounded_context_file_is_a_finding(self):
+        r = run("ARCH-003", hexagonal(("web/src/shared/s.ts", f"{CTX}/a/domain/x.ts", 5)))
+        self.assertEqual(places(r), [("web/src/shared/s.ts", 5)])
+        self.assertIn("imports bounded context file", r.findings[0].message)
+
+    def test_shared_to_shared_external_and_unclassified_are_not_findings_but_are_checked(self):
+        r = low_run((SHARED_FILE, "api/app/logx/l.py", 1), (SHARED_FILE, "api/vendor/ext.py", 2), (SHARED_FILE, "api/app/stray/z.py", 3))
+        self.assertEqual(r.findings, ())
+        self.assertGreaterEqual(r.checked, 1)
+
+    def test_an_import_of_a_shared_file_is_never_a_finding(self):
+        self.assertEqual(low_run(("api/app/services/s.py", SHARED_FILE, 1), ("api/app/models/m.py", SHARED_FILE, 2)).findings, ())
+
+    def test_an_allowance_of_the_project_waives_a_shared_finding(self):
+        allow = (Allowance("api/app/config/**", "api/app/services/**", "api/tests/test_x.py:1"),)
+        waived = low_run((SHARED_FILE, "api/app/services/s.py", 7), allow=allow)
+        self.assertEqual(waived.findings, ())
+        other = low_run((SHARED_FILE, "api/app/models/m.py", 7), allow=allow)
+        self.assertEqual(places(other), [(SHARED_FILE, 7)], "an allowance waives only the imports it names")
+
+    def test_the_decision_is_one_function_for_the_evaluator_and_the_matrix(self):
+        model = layer_model(CATALOGUE.approaches, {"layered"}, SPEC)
+        c = classify_all(LOW_PATHS, ["api"], SPEC, model)
+        self.assertIsNotNone(low_kind_breach(c[SHARED_FILE], c["api/app/services/s.py"], model))
+        self.assertIsNone(low_kind_breach(c[SHARED_FILE], c["api/app/logx/l.py"], model))
+        self.assertIsNone(low_kind_breach(c["api/app/services/s.py"], c["api/app/models/m.py"], model), "only shared and tooling are judged here")
+
+
+TOOLING_ROLE = {"roles": {"tool": {"kind": "tooling", "globs": ["api/scripts/", "api/app/alembic/"]}}}
+TOOL = "api/app/alembic/versions/021.py"
+TOOL_PATHS = [*LOW_PATHS, TOOL, "api/scripts/repair.py"]
+
+
+class ToolingKindTest(unittest.TestCase):
+    """``tooling``: opt-in by a project block. It may import the lowest layer of the approach plus shared, tooling and external."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.SPEC = with_project_block(globals()["SPEC"], TOOLING_ROLE)
+
+    def test_the_kind_parses_and_nobody_is_opted_in_by_the_shared_bindings(self):
+        self.assertEqual({r.kind for r in self.SPEC.roles if r.name == "tool"}, {"tooling"})
+        self.assertNotIn("tooling", {r.kind for r in SPEC.roles})
+
+    def test_a_tooling_file_is_classified_after_the_composition_root_and_before_layer_member_and_shared(self):
+        spec = with_project_block(self.SPEC, {"roles": {"mine": {"kind": "layer-member", "layer": "domain", "globs": ["api/scripts/"]},
+                                                        "sh": {"kind": "shared", "globs": ["api/scripts/"]}}})
+        self.assertEqual(classify_one("api/scripts/repair.py", ["api"], spec=spec).kind, "tooling")
+        self.assertEqual(classify_one("api/scripts/main.py", ["api"], spec=spec).kind, "composition-root")
+        self.assertEqual(classify_one("api/scripts/config/x.py", ["api"], spec=spec).kind, "tooling", "the generic shared directory does not take it")
+        self.assertEqual(classify_one("api/scripts/test_x.py", ["api"], spec=spec).kind, "testing")
+
+    def test_tooling_may_import_the_lowest_layer_shared_tooling_and_external(self):
+        edges = [(TOOL, "api/app/models/m.py", 1), (TOOL, SHARED_FILE, 2), (TOOL, "api/scripts/repair.py", 3), (TOOL, "api/vendor/ext.py", 4),
+                 (TOOL, "api/app/stray/z.py", 5)]
+        self.assertEqual(low_run(*edges, paths=TOOL_PATHS, spec=self.SPEC).findings, ())
+
+    def test_tooling_importing_a_higher_layer_is_a_finding_with_file_and_line(self):
+        r = low_run((TOOL, "api/app/services/s.py", 12), ("api/scripts/repair.py", "api/app/routers/r.py", 6), paths=TOOL_PATHS, spec=self.SPEC)
+        self.assertEqual(places(r), [(TOOL, 12), ("api/scripts/repair.py", 6)])
+        self.assertEqual(r.findings[0].message, "tooling imports layer application file api/app/services/s.py")
+        self.assertEqual(r.findings[1].message, "tooling imports layer presentation file api/app/routers/r.py")
+
+    def test_tooling_importing_the_composition_root_is_a_finding(self):
+        r = low_run((TOOL, "api/app/main.py", 3), paths=TOOL_PATHS, spec=self.SPEC)
+        self.assertEqual(places(r), [(TOOL, 3)])
+
+    def test_importing_a_tooling_file_is_never_a_finding(self):
+        r = low_run(("api/app/services/s.py", TOOL, 1), (SHARED_FILE, TOOL, 2), paths=TOOL_PATHS, spec=self.SPEC)
+        self.assertEqual(r.findings, ())
+
+    def test_in_a_hexagonal_tree_tooling_reaches_the_domain_of_a_context_but_not_its_public_file(self):
+        spec = with_project_block(SPEC, {"roles": {"tool": {"kind": "tooling", "globs": ["web/scripts/"]}}})
+        paths = [*HEX_PATHS, "web/scripts/gen.ts"]
+        ok = run("ARCH-003", build(paths, [("web/scripts/gen.ts", f"{CTX}/a/domain/x.ts", 1)], roots=["web"], spec=spec), spec=spec)
+        self.assertEqual(ok.findings, ())
+        bad = run("ARCH-003", build(paths, [("web/scripts/gen.ts", f"{CTX}/a/application/uc.ts", 2), ("web/scripts/gen.ts", f"{CTX}/a/public.ts", 3)],
+                                    roots=["web"], spec=spec), spec=spec)
+        self.assertEqual(places(bad), [("web/scripts/gen.ts", 2), ("web/scripts/gen.ts", 3)])
+
+    def test_a_hypothetical_optin_of_the_migration_directories_names_what_they_import_upward(self):
+        """What the owner's choice would show for a services-monorepo tree: the alembic files and scripts that import services."""
+        edges = [("api/app/alembic/versions/021.py", "api/app/services/s.py", 4), ("api/app/alembic/versions/021.py", "api/app/models/m.py", 5),
+                 ("api/scripts/repair.py", "api/app/services/s.py", 8)]
+        r = low_run(*edges, paths=TOOL_PATHS, spec=self.SPEC)
+        self.assertEqual(places(r), [("api/app/alembic/versions/021.py", 4), ("api/scripts/repair.py", 8)])
 
 
 if __name__ == "__main__":

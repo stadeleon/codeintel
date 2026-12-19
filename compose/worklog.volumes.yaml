@@ -1,0 +1,3 @@
+# Single compose project: see docs.volumes.yaml.
+volumes:
+  codeintel-worklog-data: {external: true}

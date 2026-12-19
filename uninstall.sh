@@ -2,6 +2,7 @@
 # Відкат оверлею «Код-інтелект». Ідемпотентний.
 #
 #   ./uninstall.sh            зняти все підключене: watcher, посилання в репо, MCP (local scope),
+#                             (контейнери одного compose-проєкту codeintel теж зупиняються й прибираються),
 #                             сніппет dev-proxy (+ reload без перезапуску), зупинити сервіси.
 #                             Томи з індексами й образи ЛИШАЮТЬСЯ (повторне install.sh — швидке).
 #   ./uninstall.sh --purge    те саме + видалити томи codeintel-* і образи codeintel-* (rules — з копією тому в .cache).
@@ -49,6 +50,17 @@ if [ -f "$SITE_FILE" ]; then
   fi
 fi
 
+# The single compose project `codeintel` (./up.sh): stop and remove its containers — like `docker compose down` WITHOUT
+# -v, but by label, so it needs neither compose.yaml nor the generated files. Volumes and networks stay (the volumes are
+# `external` there anyway); they go only with --purge, below, as before.
+single="$(docker ps -aq --filter label=com.docker.compose.project=codeintel)"
+if [ -n "$single" ]; then
+  # shellcheck disable=SC2086
+  docker stop $single >/dev/null && docker rm $single >/dev/null \
+    && say "один compose-проєкт codeintel: контейнери зупинено й прибрано (томи лишаються)" \
+    || say "УВАГА: контейнери проєкту codeintel не прибрано — перевір docker ps -a"
+fi
+
 if [ $purge = 1 ]; then
   "$O/services/graph/down.sh" --purge || true          # томи + три образи graph
   "$O/services/worklog/down.sh" --purge || true    # том із базою worklog і образ
@@ -60,6 +72,7 @@ else
 fi
 if [ $purge = 1 ]; then
   docker image rm codeintel-serena:2.1.0-local >/dev/null 2>&1 || true
+  docker image rm codeintel-portal:0.1.0 >/dev/null 2>&1 || true   # no volume: sessions are signed cookies
   docker image rm codeintel-guard-py:importlinter-2.15 codeintel-guard-ts:depcruise-18.7.0 >/dev/null 2>&1 || true
   docker volume rm codeintel-gomod >/dev/null 2>&1 || true
   docker network rm codeintel-net >/dev/null 2>&1 || true

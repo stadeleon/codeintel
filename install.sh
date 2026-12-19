@@ -7,7 +7,8 @@
 #
 # Кроки:
 #   images    образи сторожів (import-linter, dependency-cruiser)
-#   services  docs, serena, graph (docker compose -p codeintel-*), граф — переіндексувати кожен проєкт codeintel-projects.yaml
+#   services  усі сервіси одним compose-проєктом codeintel (./up.sh; доки працюють старі проєкти codeintel-* —
+#             кожен своїм services/<s>/up.sh), граф — переіндексувати кожен проєкт codeintel-projects.yaml
 #   proxy     сніппет dev-proxy (hostname → контейнер), validate + reload БЕЗ перезапуску
 #   mcp       MCP у ЛОКАЛЬНОМУ scope Claude Code для проєктів з MCP_PROJECTS
 #             (типово repo_path кожного проєкту реєстру); Context7 — з ключем із secrets.env заголовком.
@@ -40,13 +41,27 @@ step_services() {
   # `proxy` (the default order) on a fresh install. The up.sh scripts stay strict when run alone.
   ensure_proxy_token
   ensure_owner_token
+  ensure_portal_password
   docker network inspect codeintel-net >/dev/null 2>&1 \
     || docker network create --label codeintel=1 codeintel-net >/dev/null
   docker network inspect dev-proxy_default >/dev/null 2>&1 \
     || die "немає мережі dev-proxy_default — dev-proxy не піднятий"
-  for s in docs serena graph worklog; do say "сервіс $s"; "$O/services/$s/up.sh"; done
-  say "сервіс rules"   # необов'язковий: немає каталогу dev-rules чи .git проєкту — попередження, решта встановлення триває
-  "$O/services/rules/up.sh" || say "УВАГА: rules не піднято (причина вище); інші сервіси встановлено, повтор — services/rules/up.sh"
+  # One compose project `codeintel` (./up.sh) unless the installation still runs the old per-service projects: then the
+  # old way, until the switchover (README, "One compose project"); ./up.sh refuses to start next to them.
+  local legacy="" p
+  for p in codeintel-docs codeintel-graph codeintel-serena codeintel-worklog codeintel-rules; do
+    [ -z "$(docker ps -aq --filter "label=com.docker.compose.project=$p")" ] || legacy="$legacy $p"
+  done
+  if [ -z "$legacy" ]; then
+    say "сервіси: один compose-проєкт codeintel (./up.sh)"
+    "$O/up.sh"
+  else
+    say "сервіси: старі окремі проєкти ($legacy ) — кожен своїм up.sh до перемикання"
+    for s in docs serena graph worklog; do say "сервіс $s"; "$O/services/$s/up.sh"; done
+    say "сервіс rules"   # необов'язковий: немає каталогу dev-rules чи .git проєкту — попередження, решта встановлення триває
+    "$O/services/rules/up.sh" || say "УВАГА: rules не піднято (причина вище); інші сервіси встановлено, повтор — services/rules/up.sh"
+    say "УВАГА: portal runs only in the single compose project: until the switchover the browser pages answer 502 to a login (agents are unaffected)"
+  fi
   for p in $("$O/bin/projects.sh" names); do "$O/services/graph/reindex.sh" --project "$p"; done   # кожен проєкт реєстру, його гілка
 }
 
@@ -71,6 +86,18 @@ step_proxy() {
   for h in $HOSTS; do
     say "$h.codeintel.localhost: initialize з токеном $(mcp_probe "$h" 1), без токена $(mcp_probe "$h" 0)"
   done
+  say "$PORTAL_HOST: /healthz $(portal_probe "http://$PORTAL_HOST/healthz") (want 200); a browser on worklog without login" \
+      "$(portal_probe "http://worklog.codeintel.localhost/" "text/html") (want 302 to the login)"
+}
+
+# The common tail of every reverse_proxy block, at indentation $1 (tabs).
+# request_buffers: Caddy reads the request body (up to 64 KiB) before it dials the upstream. Without it a POST with
+# flush_interval -1 was now and then cut short ("aborting with incomplete response ... use of closed network connection"),
+# and on that error Caddy logs the upstream request headers, X-Codeintel-Token included, in the clear. Measured on Caddy
+# 2.11.4, uvicorn upstream: behind forward_auth 7 of 2000 POSTs without, 0 of 4000 with; the agents' header-only branch
+# 3 of 13000 without (each one a log line with the key), 0 of 17000 with. Responses still stream (flush_interval -1).
+proxy_tail() {
+  printf '%s\trequest_buffers 64KiB\n%s\tflush_interval -1\n' "$1" "$1"
 }
 
 # Site body of one host (tab-indented lines, no site address). Same matchers for both schemes.
@@ -84,10 +111,18 @@ render_body() {
       # checks every key itself (the ticket exchange
       # /api/owner-login included); any other path needs the agent key here, or an owner session the service confirms
       # through forward_auth below (a non-empty codeintel_owner cookie only SENDS the request to that check, it never passes by itself)
+      # /api/owner-revoke and /api/owner-sessions (owner key as Bearer) are for the portal inside codeintel-net only: the
+      # public site answers 403 for them whatever the request carries, so not even a holder of the agent key reaches them
+      # (a handle of its own and the FIRST one: a bare `respond` runs after `handle` in Caddy's directive order, so the
+      # agent-key handle below would win; measured: with both keys the request went through)
+      echo "	@portal_only path /api/owner-revoke /api/owner-revoke/* /api/owner-sessions /api/owner-sessions/*"
+      echo "	handle @portal_only {"
+      echo "		respond \"codeintel: forbidden\" 403"
+      echo "	}"
       echo "	@open path /login /static/* /api/owner-ticket /api/owner-login"
       echo "	handle @open {"
       echo "		reverse_proxy $(upstream "$h") {"
-      echo "			flush_interval -1"
+      proxy_tail "		"
       echo "		}"
       echo "	}"
       echo "	@allowed expression \`{header.X-Codeintel-Token} == \"$CODEINTEL_PROXY_TOKEN\" || {cookie.codeintel_token} == \"$CODEINTEL_PROXY_TOKEN\"\`"
@@ -96,7 +131,7 @@ render_body() {
     fi
     echo "	handle @allowed {"
     echo "		reverse_proxy $(upstream "$h") {"
-    echo "			flush_interval -1"
+    proxy_tail "		"
     echo "		}"
     echo "	}"
     if [ "$h" = rules ]; then
@@ -104,17 +139,37 @@ render_body() {
       # the service answers 204 or 403 for GET /_auth/owner, and any non-2xx answer goes to the client as is
       echo "	@owner {"
       echo "		not path /mcp /mcp/*"
-      echo "		expression \`{cookie.codeintel_owner} != \"\"\`"
+      # a NON-EMPTY codeintel_owner cookie. Not `{cookie.codeintel_owner} != ""`: in a Caddy CEL expression an absent
+      # cookie is not "" (measured on 2.11.4: that form matched requests without the cookie), so every request without
+      # credentials went to /_auth/owner. The rules service refused them, so nothing leaked, but no later branch was reachable.
+      echo "		expression \`$(cookie_present codeintel_owner)\`"
       echo "	}"
       echo "	handle @owner {"
       echo "		forward_auth $(upstream "$h") {"
       echo "			uri /_auth/owner"
       echo "		}"
       echo "		reverse_proxy $(upstream "$h") {"
-      echo "			flush_interval -1"
+      proxy_tail "		"
       echo "		}"
       echo "	}"
     fi
+    # Single sign-in (services/portal): a browser (Accept: text/html) or a request with a portal session cookie is ASKED
+    # of the portal (forward_auth /auth): 2xx passes; the portal's 302 to its login page or its 403 go to the client as
+    # they are. A non-empty cookie only SENDS the request to that check, it never passes by itself. Behind the check the
+    # upstream gets the agent key as a header (the service checks the key a second time); the browser never sees it.
+    # Agents (the header, @allowed above) never reach this branch and do not depend on the portal.
+    # The rules owner session is decided by rules itself (@owner above, BEFORE this branch). The portal only hands a browser
+    # to the rules login page with a ticket (its owner step); a portal session alone is never the owner.
+    echo "	@sso expression \`$(cookie_present "$PORTAL_COOKIE") || header({'Accept': '*text/html*'})\`"
+    echo "	handle @sso {"
+    echo "		forward_auth $PORTAL_UPSTREAM {"
+    echo "			uri /auth"
+    echo "		}"
+    echo "		reverse_proxy $(upstream "$h") {"
+    echo "			header_up X-Codeintel-Token \"$CODEINTEL_PROXY_TOKEN\""
+    proxy_tail "		"
+    echo "		}"
+    echo "	}"
     echo "	handle {"
     echo "		respond \"codeintel: forbidden\" 403"
     echo "	}"
@@ -123,7 +178,22 @@ render_body() {
   echo "	@denied not header X-Codeintel-Token \"$CODEINTEL_PROXY_TOKEN\""
   echo "	respond @denied \"codeintel: forbidden\" 403"
   echo "	reverse_proxy $(upstream "$h") {"
-  echo "		flush_interval -1"
+  proxy_tail "	"
+  echo "	}"
+}
+
+PORTAL_HOST="codeintel.localhost"
+PORTAL_UPSTREAM="codeintel-portal:8815"
+PORTAL_COOKIE="codeintel_session"
+
+# CEL condition "the request carries a non-empty cookie <name>" for a Caddy `expression` matcher.
+cookie_present() { printf "header_regexp('Cookie', '(^|;\\\\\\\\s*)%s=[^;]')" "$1"; }
+
+render_portal_body() {
+  echo "	@internal path /auth /auth/*"
+  echo "	respond @internal \"not found\" 404"
+  echo "	reverse_proxy $PORTAL_UPSTREAM {"
+  proxy_tail "	"
   echo "	}"
 }
 
@@ -146,6 +216,14 @@ render_site() {
       render_body "$h"
       echo "}"
     done
+    echo "# Portal (home page and login): it checks access itself; /auth is answered only to forward_auth (inside the network)."
+    echo "http://$PORTAL_HOST {"
+    render_portal_body
+    echo "}"
+    echo "https://$PORTAL_HOST {"
+    echo "	tls internal"
+    render_portal_body
+    echo "}"
   }
 }
 

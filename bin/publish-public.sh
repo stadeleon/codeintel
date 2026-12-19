@@ -20,7 +20,7 @@
 # never a secret value. Exit 0 = clean, 1 = hits, 2 = usage or setup error.
 set -euo pipefail
 O="${CODEINTEL_DIR:-$(cd "$(dirname "$0")/.." && pwd)}"
-PRIV="${CODEINTEL_PRIVATE_DIR:-$(cd "$O/.." && pwd)/codeintel-private}"
+PRIV="${CODEINTEL_PRIVATE_DIR:-$([ -d "$O/private" ] && echo "$O/private" || echo "$(cd "$O/.." && pwd)/codeintel-private")}"
 DENY="${PUBLISH_DENYLIST:-$PRIV/publish-denylist.txt}"
 AUTHOR="${PUBLISH_AUTHOR:-stadeleon <stadeleon@users.noreply.github.com>}"
 GIT_IMAGE="alpine/git:v2.47.2"

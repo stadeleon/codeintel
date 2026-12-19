@@ -7,6 +7,9 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 export CODEINTEL_DIR="${CODEINTEL_DIR:-$(cd "$HERE/../.." && pwd)}"
 . "$CODEINTEL_DIR/bin/lib.sh"
+if [ -z "${CODEINTEL_GENERATE_ONLY:-}" ] && [ -n "$(docker ps -aq --filter label=com.docker.compose.project=codeintel)" ]; then
+  echo "[codeintel] the single compose project codeintel is active: use <core>/up.sh <service> (this script would start a second project with the same container names)" >&2; exit 1
+fi
 load_secrets
 [ -n "${CODEINTEL_PROXY_TOKEN:-}" ] || die "немає CODEINTEL_PROXY_TOKEN — спершу ./install.sh proxy"
 export CODEINTEL_PROXY_TOKEN
@@ -29,6 +32,7 @@ OVR="$HERE/compose.override.yaml"
     echo "      - $repo/.git:/repos/$name/git:ro"
   done
 } > "$OVR"
+[ -z "${CODEINTEL_GENERATE_ONLY:-}" ] || exit 0   # <core>/up.sh: override written (it creates the volume itself)
 docker volume create "$RULES_VOLUME" >/dev/null
 docker compose -p "$PROJ" -f "$HERE/compose.yaml" -f "$OVR" up -d --build --force-recreate
 say "rules піднято (журнал: docker logs ${RULES_CONTAINER:-codeintel-rules})"

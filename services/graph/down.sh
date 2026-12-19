@@ -5,7 +5,7 @@ set -eu
 HERE="$(cd "$(dirname "$0")" && pwd)"
 O="${CODEINTEL_DIR:-$(cd "$HERE/../.." && pwd)}"
 OV="$O/.cache/graph-compose.projects.json"
-export CODEINTEL_PRIVATE_DIR="${CODEINTEL_PRIVATE_DIR:-$(cd "$O/.." && pwd)/codeintel-private}"   # compose interpolation only
+export CODEINTEL_PRIVATE_DIR="${CODEINTEL_PRIVATE_DIR:-$([ -d "$O/private" ] && echo "$O/private" || echo "$(cd "$O/.." && pwd)/codeintel-private")}"   # compose interpolation only
 if [ -f "$OV" ]; then docker compose -p codeintel-graph -f "$HERE/compose.yaml" -f "$OV" down
 else docker compose -p codeintel-graph -f "$HERE/compose.yaml" down; fi
 if [ "${1:-}" = "--purge" ]; then

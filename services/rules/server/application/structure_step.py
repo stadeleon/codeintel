@@ -30,7 +30,7 @@ from ports.discovery import (CommitTree, DiscoveryRecord, GraphPort, ImportGraph
 from ports.projects import ProjectRef
 
 log = logging.getLogger("rules")
-STRUCTURE_ENGINE = "3"  # part of the key of an assessment: a change of the algorithm recounts every structure
+STRUCTURE_ENGINE = "5"  # part of the key of an assessment: a change of the algorithm recounts every structure
 SUITE = "discovery-structure"
 FINDING_PATH_LIMIT = 300  # findings per rule that go into the run (a rule with more is cut and says so)
 

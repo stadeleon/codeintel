@@ -1,0 +1,6 @@
+# Single compose project (../compose.yaml): the docs volumes already exist (created by the per-service project or by
+# ../up.sh) and are reused as they are. `external: true` means compose never re-checks, re-creates or removes them.
+volumes:
+  codeintel-docs-data: {external: true}
+  codeintel-docs-config: {external: true}
+  codeintel-docs-src: {external: true}

@@ -1,0 +1,3 @@
+# Single compose project: see docs.volumes.yaml. The other graph volumes (scip, src, cache, gomod) belong to reindex.sh.
+volumes:
+  codeintel-graph-db: {external: true}

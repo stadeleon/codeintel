@@ -41,7 +41,8 @@ answers that can be checked:
    ├── codeintel-serena  :9121  Serena + pyright/gopls/tsserver on a mirror   (read-only)
    ├── codeintel-docs    :6280  Grounded Docs, full-text, --read-only MCP
    ├── codeintel-rules   :8814  rules catalogue, settings, check results (+ browser page)
-   └── codeintel-worklog :8813  work intervals, Jira sync (+ browser page)
+   ├── codeintel-worklog :8813  work intervals, Jira sync (+ browser page)
+   └── codeintel-portal  :8815  home page https://codeintel.localhost, single sign-in for the browser pages
 
  launchd/cron watcher ── bin/reindex-if-changed.sh every 5 min: reindex a project when its branch moves
  guards (make codeintel-guards) ── temporary containers on a sanitised copy of the tree
@@ -54,6 +55,7 @@ answers that can be checked:
 | docs | library docs from pinned upstream tags; project docs from `git archive` of named paths | its own volumes |
 | rules | `.git` of projects (`:ro`), the rules catalogue directory (`:ro`), reports agents send | its own volume |
 | worklog | Jira (only with credentials), `.git` of projects with day closing (`:ro`) | its own volume; Jira only when `writes_enabled: true` |
+| portal | the registry (`:ro`); the other services over MCP with the agent key, reading tools only | nothing (sessions are signed cookies) |
 
 No service publishes a host port. Containers join `codeintel-net` (internal) and `dev-proxy_default`
 (the proxy). `*.localhost` resolves to 127.0.0.1 on macOS and on most Linux resolvers.
@@ -64,7 +66,7 @@ The **core** (this repository) contains no project names, paths or data. Everyth
 projects lives in a **private overlay** directory that is never published:
 
 ```
-$CODEINTEL_PRIVATE_DIR            default: <core>/../codeintel-private
+$CODEINTEL_PRIVATE_DIR            default: <core>/private (git-ignored), else <core>/../codeintel-private
 ├── codeintel-projects.yaml       project registry (graph, docs, serena, rules)
 ├── codeintel.mk                  which directories the guards check
 ├── AGENTS.local.md               (optional) common agent layer of this installation
@@ -89,7 +91,9 @@ tracked files: `secrets.env` and `services/worklog/secrets/` are git-ignored in 
   runs in containers — the host needs only `bash`, `curl`, `openssl`, `rsync`, `make` (for guards) and
   `jq` (for the rules runners).
 - A Caddy reverse proxy container named `dev-proxy` on the network `dev-proxy_default`, importing
-  `sites/*.caddy`. If you have none, start the one in `examples/dev-proxy/`.
+  `sites/*.caddy`. If you have none, start the one in `examples/dev-proxy/`. Its global options carry a log filter
+  that drops the `X-Codeintel-Token` request header from every log entry; add the same `log default` block to a proxy
+  you already run (step 5).
 - Claude Code CLI (`claude`) if you want `install.sh mcp` to register the servers; other clients are
   configured by hand (same URL and header).
 
@@ -107,6 +111,32 @@ The Serena mirror is roughly the size of your checkouts and work trees without `
 graph cache grows with dependency sets. These figures are for that installation — treat them as an
 order of magnitude for yours, not a guarantee.
 
+## Quick start: one command
+
+```sh
+git clone <this repository> ~/codeintel && cd ~/codeintel
+./setup.sh --dry-run                                   # what it would do; changes nothing
+./setup.sh --private-repo <your overlay repository>    # or put/copy an overlay into ./private first
+./setup.sh --links --watcher --git-hook                # later, opt-in: touches other repositories / launchd / .git/hooks
+MCP_PROJECTS="$HOME/src/app" ./setup.sh --mcp          # Claude Code MCP registration for the named repositories only
+```
+
+`setup.sh` is idempotent and prints a summary of what it did, skipped or could not do. It never stops a service,
+removes a container or a volume, or prints a token. Without a private overlay it runs in public-only mode (checks,
+secrets, network, proxy) and tells you how to create one. The manual steps below are what it automates:
+
+| manual step (Deployment below) | `setup.sh` |
+|---|---|
+| 1. export `CODEINTEL_DIR` | checks the shell; prints the line, appends it only with `--write-shell-env` (once) |
+| 2. create the private overlay | present: used; `--private-repo <git URL or path>`: cloned into `./private` (git in a container); absent: public-only mode with the `cp -R examples/private private` hint; registry validated (`bin/projects.sh check`) |
+| 3. secrets | `secrets.env` (600) with generated proxy token and owner key, and the portal password `CODEINTEL_PORTAL_PASSWORD` (generated when absent; setup names the file, never the value); names the optional `CONTEXT7_API_KEY` and missing Jira files of the work log — never asks for or prints values |
+| 4. register a project | yours to write (the registry is your data); validated |
+| 5. proxy | network `codeintel-net`; dev-proxy running → kept; its directory exists → started; `--create-dev-proxy` → copied from `examples/dev-proxy` and started |
+| 6. `./install.sh` images, services, proxy | `install.sh images`, `./up.sh` (one compose project; refused next to the old per-service projects), health wait, `install.sh proxy` (validate + reload, no restart) |
+| 6. graph reindex, `services/docs/index.sh`, rules catalogue import, Serena seed | only where the data is absent, judged from each service's own answer through the proxy; a service that does not answer is not seeded |
+| 6. `install.sh links`, `watcher`, `mcp`; pre-push hook | opt-in: `--links`, `--watcher` (macOS), `--mcp` (requires `MCP_PROJECTS`), `--git-hook` |
+| 8. verify | every MCP endpoint: 200 with the token, 403 without; the portal: `/healthz` 200 and a browser without login sent to the login (302) |
+
 ## Deployment
 
 1. **Clone the core** anywhere, e.g. `~/codeintel`, and export its location (scripts also find it from
@@ -121,7 +151,7 @@ order of magnitude for yours, not a guarantee.
    git repository is a good idea):
 
    ```sh
-   cp -R ~/codeintel/examples/private ~/codeintel-private        # the default location: next to the core
+   cp -R ~/codeintel/examples/private ~/codeintel/private        # the default location: inside the core (git-ignored)
    # elsewhere: export CODEINTEL_PRIVATE_DIR=/path/to/it
    ```
 
@@ -132,13 +162,14 @@ order of magnitude for yours, not a guarantee.
    CONTEXT7_API_KEY=            # optional: cloud documentation fallback
    CODEINTEL_PROXY_TOKEN=       # agent key: generated by ./install.sh proxy
    CODEINTEL_OWNER_TOKEN=       # owner key of the rules page: generated by services/rules/up.sh
+   CODEINTEL_PORTAL_PASSWORD=   # password of the portal login (https://codeintel.localhost): generated by ./up.sh or ./setup.sh
    ```
 
    Jira credentials for the work log, if you use it: `services/worklog/secrets/<file>` with
    `JIRA_BASE_URL`, `JIRA_EMAIL`, `JIRA_API_TOKEN` (or `jira.repo_env` pointing at such a file inside the
    project's repository).
 
-4. **Register a project** in `codeintel-private/codeintel-projects.yaml` (see the reference below) and
+4. **Register a project** in `private/codeintel-projects.yaml` (see the reference below) and
    check it:
 
    ```sh
@@ -150,7 +181,12 @@ order of magnitude for yours, not a guarantee.
 
 5. **Proxy**: make sure `dev-proxy` runs (`docker ps`), or `cp -R examples/dev-proxy ~/Projects/dev-proxy`
    and `docker compose up -d` there. Set `CODEINTEL_DEV_PROXY_DIR` if its directory is not
-   `~/Projects/dev-proxy`.
+   `~/Projects/dev-proxy`. On a proxy you already run, copy the global `log default { … }` block of
+   `examples/dev-proxy/Caddyfile` into its Caddyfile (global options come first), then `caddy validate` and
+   `caddy reload` inside the container. Without it Caddy writes the request headers, the agent key included, into
+   its error entries whenever an upstream is down or an answer is cut short. If the Caddyfile is bind-mounted as a
+   single file, write it in place (`cat new > Caddyfile`): an editor that replaces the file leaves the container on
+   the old one.
 
 6. **Install** (idempotent; every step can be run alone):
 
@@ -198,17 +234,23 @@ order of magnitude for yours, not a guarantee.
    bin/mcp-call.sh docs tools/call '{"name":"list_libraries","arguments":{}}'
    ```
 
-   `bin/mcp-call.sh` keeps the token in a mode-600 header file, never in argv or output.
+   `bin/mcp-call.sh` keeps the token in a mode-600 header file, never in argv or output. Several
+   `<method> <params>` pairs run in one MCP session (e.g. Serena's `activate_project`, then `find_symbol`). For a
+   Serena tool whose schema has `session` (2.x: `activate_project`) and a call that does not pass one, the script
+   asks Serena for its session id (`initial_instructions`, same MCP session) and adds it to `arguments`; an empty
+   answer to that lookup fails the run with a message instead of sending the call.
 
 ### Using it from a project
 
 - Agents: pass `project="<key>"` to every graph, rules and worklog call (there is no default project;
   one server serves all agents at once). Serena: `activate_project(<checkout or work tree path>)`.
 - Guards: add `-include $(CODEINTEL_DIR)/codeintel.mk` to the project's Makefile, set the checked
-  directories in `codeintel-private/codeintel.mk`, then `make codeintel-guards` (`codeintel-semgrep`,
+  directories in `private/codeintel.mk`, then `make codeintel-guards` (`codeintel-semgrep`,
   `codeintel-semgrep-all`, `codeintel-arch-py|go|ts`, `codeintel-reindex`, `codeintel-status`).
   `codeintel.mk` also appends `codeintel-guards` to `SHIP_EXTRA_GATES`, which a delivery pipeline may run.
-- Browser pages (worklog, rules): `bin/open-page.sh worklog|rules [--owner] [--profile <Chrome profile>]`.
+- Browser: open https://codeintel.localhost and sign in with `CODEINTEL_PORTAL_PASSWORD` (secrets.env); the session
+  (7 days) opens the worklog and rules pages too. The home page shows the state of every service per project
+  (services/portal/README.md). The older ways still work: - Browser pages (worklog, rules): `bin/open-page.sh worklog|rules [--owner] [--profile <Chrome profile>]`.
 
 ## Configuration reference
 
@@ -253,7 +295,7 @@ submits runs only.
 | variable | default | meaning |
 |---|---|---|
 | `CODEINTEL_DIR` | the core (from script location) | the core directory |
-| `CODEINTEL_PRIVATE_DIR` | `$CODEINTEL_DIR/../codeintel-private` | the private overlay |
+| `CODEINTEL_PRIVATE_DIR` | `$CODEINTEL_DIR/private` if it exists, else `$CODEINTEL_DIR/../codeintel-private` | the private overlay |
 | `CODEINTEL_PROJECTS` | `$CODEINTEL_PRIVATE_DIR/codeintel-projects.yaml` | registry file |
 | `CODEINTEL_DEV_PROXY_DIR` | `~/Projects/dev-proxy` | where `sites/codeintel.caddy` is written |
 | `MCP_PROJECTS`, `MCP_HOSTS`, `MCP_CONTEXT7` | all registry repos / all services / 1 | `install.sh mcp` scope |
@@ -307,6 +349,23 @@ shapes and secret values as `bin/publish-public.sh` (`bin/scan-lib.sh`), plus th
 project's `.env*` files; any hit refuses the export, and only counts are printed. Neither script stops or restarts a
 service. Tests: `services/rules/server/tests/scripts/test_project_transfer.py` (run by `services/rules/run-tests.sh`).
 
+## One compose project
+
+All services form one compose project, `codeintel` (`compose.yaml` in the root): `./up.sh` (or, once it has run,
+`docker compose up -d`) starts everything; `./up.sh rules worklog` recreates only those. Each service keeps its own
+`services/<s>/compose.yaml`; the root file `include`s it with the override generated from the private overlay and with
+`compose/<s>.volumes.yaml`, which declares the service's named volumes `external: true`. Compose therefore reuses the
+volumes as they are — whichever project created them — and never re-creates or removes them, `down -v` included.
+`./up.sh` creates the missing volumes and networks itself; `./up.sh --generate-only` writes the generated files
+(`.cache/compose.env` with overlay paths, the overrides) and starts nothing, so `docker compose config` can be checked.
+
+Installations from before this layout run one compose project per service (`codeintel-docs`, `codeintel-graph`, …).
+Both cannot run at once — the container names are the same — so the scripts refuse to mix them: `./up.sh` refuses while
+containers of the old projects exist, a `services/<s>/up.sh` refuses while the single project has containers, and
+`./install.sh services` picks the layout that is running. To switch over: back up every volume, remove the old
+projects' **containers only** (`docker compose -p codeintel-<s> stop` and `rm -f`, or `down` without `-v`; named volumes
+stay), then `./up.sh`.
+
 ## Uninstall
 
 ```sh
@@ -319,15 +378,23 @@ are git-ignored symlinks.
 
 ## Security notes
 
-- **Token on every request.** The proxy answers 403 without `X-Codeintel-Token` (worklog and rules also
-  accept a cookie set by `/login`). The proxy may listen on all interfaces, and Serena reads whole
+- **Token on every request.** The proxy answers 403 without `X-Codeintel-Token`. Worklog and rules also accept a
+  cookie set by their own `/login`, and a portal session: a browser request or one with the `codeintel_session` cookie
+  is checked by the portal (Caddy `forward_auth`), which redirects a browser without a session to its login. The session
+  cookie is signed (HMAC with a key derived from the agent key and the portal password) and never holds either; graph,
+  docs and serena accept the header only. The proxy may listen on all interfaces, and Serena reads whole
   projects — the token is what keeps the LAN out. Tokens live only in `secrets.env` (600) and in the
-  generated proxy snippet; scripts pass them through mode-600 header files, never argv.
+  generated proxy snippet; scripts pass them through mode-600 header files, never argv. The proxy's log filter
+  (`examples/dev-proxy/Caddyfile`) keeps the header out of Caddy's error, proxy and access entries, and every
+  `reverse_proxy` buffers request bodies (`request_buffers`), so a POST is not cut short mid-flight.
 - **Read-only by construction.** Repositories are mounted `:ro`; Serena runs in planning mode with
   read-only projects over a sanitised mirror (no `.git`, `.env*`, keys, `deploy/`, dumps); guards run on
   a sanitised copy; docs index only `git archive` of named paths with secret patterns excluded and checked.
 - **Owner key.** Rules settings, exceptions and deletions need the owner key, exchanged for a one-time
-  60-second ticket by `bin/open-page.sh rules --owner`; the session cookie holds a random id, not the key.
+  60-second ticket by `bin/open-page.sh rules --owner` or by the portal's owner step (login checkbox «also sign in as
+  rules owner», or «Become rules owner» on the home page; both need the portal password, never the agent key); the
+  session cookie holds a random id, not the key, and lives 7 days. The portal holds the owner key too (it asks for the
+  ticket inside `codeintel-net`); logging out of the portal ends every owner session.
   An agent that deliberately reads `secrets.env` is not stopped by the service — use your agent's deny
   rules for that file.
 - **Jira writes** are disabled per project until explicitly enabled; logging to Jira (`log_commit`) is a

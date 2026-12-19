@@ -8,8 +8,9 @@ import unittest
 
 from discovery_support import propose, snapshot
 from domain.discovery.matrix import build_matrix, fold_dir, graph_fold_depth
-from domain.discovery.structure import ImportEdge, classify_all, layer_model
-from test_evaluators import CATALOGUE, CTX, HEX_PATHS, SPEC
+from domain.discovery.evaluators import StructureInput, evaluate_all
+from domain.discovery.structure import ImportEdge, classify_all, layer_model, with_project_block
+from test_evaluators import CATALOGUE, CTX, HEX_PATHS, LAYERED_PATHS as LAYERED_PATHS_FOR_MATRIX, SPEC
 
 SCTX = "server/contexts"
 SERVER_PATHS = [f"{SCTX}/a/domain/x.py", f"{SCTX}/a/application/uc.py", f"{SCTX}/a/public.py", f"{SCTX}/a/adapters/driven/d.py",
@@ -144,6 +145,33 @@ class AgainstTest(unittest.TestCase):
         marked = {(c["from"], c["to"]) for c in m["against"]}
         self.assertEqual(len(found), 3)
         self.assertEqual(len(marked), 3)
+
+
+class LowKindAgreementTest(unittest.TestCase):
+    """The matrix marks a cell against exactly when the evaluator reports a finding, for the lowest kinds too (one decision, ``low_kind_breach``)."""
+
+    PATHS = [*LAYERED_PATHS_FOR_MATRIX, "api/app/config/c.py", "api/app/logx/l.py", "api/app/alembic/v/021.py"]
+    @classmethod
+    def setUpClass(cls):
+        cls.TOOL_SPEC = with_project_block(SPEC, {"roles": {"tool": {"kind": "tooling", "globs": ["api/app/alembic/"]}}})
+
+    def both(self, edge, spec):
+        model = layer_model(CATALOGUE.approaches, {"layered"}, spec)
+        classes = classify_all(self.PATHS, ("api",), spec, model)
+        m = build_matrix(spec, ("api",), classes, [ImportEdge(*edge)], model, None, None, None)
+        res = next(r for r in evaluate_all(spec, StructureInput(("api",), classes, (ImportEdge(*edge),), model)) if r.rule_id == "ARCH-003")
+        return len(m["against"]), len(res.findings)
+
+    def test_every_case_gives_the_same_answer_in_the_matrix_and_in_the_evaluator(self):
+        cases = [(("api/app/config/c.py", "api/app/services/s.py", 1), SPEC, 1), (("api/app/config/c.py", "api/app/models/m.py", 1), SPEC, 1),
+                 (("api/app/config/c.py", "api/app/main.py", 1), SPEC, 1), (("api/app/config/c.py", "api/app/logx/l.py", 1), SPEC, 0),
+                 (("api/app/services/s.py", "api/app/config/c.py", 1), SPEC, 0),
+                 (("api/app/alembic/v/021.py", "api/app/services/s.py", 1), self.TOOL_SPEC, 1),
+                 (("api/app/alembic/v/021.py", "api/app/models/m.py", 1), self.TOOL_SPEC, 0),
+                 (("api/app/alembic/v/021.py", "api/app/config/c.py", 1), self.TOOL_SPEC, 0)]
+        for edge, spec, expected in cases:
+            with self.subTest(edge=edge[:2]):
+                self.assertEqual(self.both(edge, spec), (expected, expected))
 
 
 class ExceptedAndPublicTest(unittest.TestCase):

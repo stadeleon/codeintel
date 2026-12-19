@@ -215,12 +215,69 @@ else ok "8. @allowed compares the agent key only (no owner cookie in it)"; fi
 if grep -q 'forward_auth' "$TMP/body-http.txt" && grep -q 'uri /_auth/owner' "$TMP/body-http.txt"; then ok "8. the owner branch asks the service (forward_auth uri /_auth/owner)"
 else no "8. no forward_auth to /_auth/owner in the snippet"; fi
 # every handle that reverse-proxies without the agent comparison must come after forward_auth: the only proxying handles are
-# @open, @allowed and @owner (which holds forward_auth); the last handle answers 403
-if awk '/^\thandle/ {n++; name=$2} /reverse_proxy/ {print name}' "$TMP/body-http.txt" | sort -u | tr '\n' ' ' | grep -qx '@allowed @open @owner '; then ok "8. only @open, @allowed and @owner reach the service"
+# @open, @allowed, @owner (forward_auth to the service) and @sso (forward_auth to the portal, services/portal); the last
+# handle answers 403
+if awk '/^\thandle/ {n++; name=$2} /reverse_proxy/ {print name}' "$TMP/body-http.txt" | sort -u | tr '\n' ' ' | grep -qx '@allowed @open @owner @sso '; then ok "8. only @open, @allowed, @owner and @sso reach the service"
 else no "8. an unexpected handle proxies to the service"; fi
+if awk '/^\thandle @sso/ {on=1} on && /forward_auth codeintel-portal:8815/ {fa=NR} on && /uri \/auth$/ {u=NR} on && /reverse_proxy/ {rp=NR; exit} END {exit !(fa && u && rp && fa < rp)}' "$TMP/body-http.txt"; then
+  ok "8. @sso asks the portal (forward_auth uri /auth) before it proxies"
+else no "8. @sso proxies without the portal's forward_auth"; fi
+# the owner and session matchers test the Cookie HEADER: in a Caddy CEL expression `{cookie.x} != ""` is true when the
+# cookie is absent (measured on 2.11.4), which used to send every request without credentials to /_auth/owner
+if grep -q '{cookie\.[a-z_]*} != ""' "$TMP/body-http.txt"; then no "8. a matcher compares {cookie.x} with \"\" (true for an absent cookie)"
+else ok "8. no matcher relies on {cookie.x} != \"\""; fi
+# a request without any owner cookie no longer reaches the service's owner check (its access log shows the probe path)
+NPROBE="noowner-$(rand)"
+req "$CADDY" GET "/api/projects?probe=$NPROBE" >/dev/null
+docker logs "$SVC" > "$TMP/svc3.log" 2>&1 || true
+if grep -q "_auth/owner.*$NPROBE\|$NPROBE" "$TMP/svc3.log"; then no "8. a request without credentials reached the service (owner check or route)"
+else ok "8. a request without credentials stops at Caddy (403), not at the service's owner check"; fi
 if grep -q 'not path /mcp /mcp/\*' "$TMP/body-http.txt"; then ok "8. @owner excludes /mcp"; else no "8. @owner does not exclude /mcp"; fi
 if cmp -s "$TMP/body-http.txt" "$TMP/body-https.txt"; then ok "8. the http and https sites have the same body"; else no "8. the http and https bodies differ"; fi
 if grep -F -e "$AGENT" -e "$OWNER" "$TMP/site.txt" | grep -q 'codeintel_owner'; then no "8. a key is compared with the owner cookie"; else ok "8. no key is compared with the owner cookie"; fi
+
+# 10. the portal's owner endpoints (services/portal: logout revokes every owner session, the home page counts them):
+#     on the public site Caddy answers 403 whatever the request carries; inside codeintel-net the owner key works and the
+#     agent key does not; a revoke kills the owner session of a browser; owner sessions live 7 days
+APROBE="portal-only-$(rand)"
+for p in /api/owner-revoke /api/owner-sessions; do
+  for how in "agent" "owner" "both" "none"; do
+    case "$how" in
+      agent) set -- -H "X-Codeintel-Token: $AGENT" ;;
+      owner) set -- -H "Authorization: Bearer $OWNER" ;;
+      both)  set -- -H "X-Codeintel-Token: $AGENT" -H "Authorization: Bearer $OWNER" ;;
+      none)  set -- ;;
+    esac
+    m=GET; [ "$p" = /api/owner-revoke ] && m=POST
+    c="$(cx sh -c 'curl -s -o /tmp/b.txt -w "%{http_code}" --max-time 10 -X '"$m"' -H "Host: rules.codeintel.localhost" "$@" "http://'"$CADDY"':8080'"$p"'?probe='"$APROBE"'"' _ "$@")"
+    [ "$c" = 403 ] && ok "10. $m $p through Caddy with $how -> 403" || no "10. $m $p through Caddy with $how -> $c"
+  done
+done
+docker logs "$SVC" > "$TMP/svc4.log" 2>&1 || true
+if grep -q "$APROBE" "$TMP/svc4.log"; then no "10. a public request to the portal-only paths reached the service"
+else ok "10. no public request to the portal-only paths reached the service"; fi
+inside() {  # <method> <path> [curl args]: straight to the service inside the network, as the portal calls it
+  _m="$1"; _p="$2"; shift 2
+  cx curl -s -o /tmp/b.txt -w '%{http_code}' --max-time 10 -X "$_m" -H "Host: rules.codeintel.localhost" "$@" "http://codeintel-rules:8814$_p" 2>/dev/null || true
+}
+c="$(inside GET /api/owner-sessions -H "Authorization: Bearer $OWNER")"
+n="$(body | jq -r '.sessions // empty')"
+[ "$c" = 200 ] && [ -n "$n" ] && [ "$n" -ge 1 ] && ok "10. inside the network the owner key counts the owner sessions ($n)" || no "10. owner-sessions with the owner key -> $c ($n)"
+if body | grep -q "$SID"; then no "10. the session count leaks a session id"; else ok "10. the count carries no session id"; fi
+for hdr in "X-Codeintel-Token: $AGENT" "Authorization: Bearer $AGENT"; do
+  c="$(inside POST /api/owner-revoke -H "$hdr")"
+  [ "$c" = 403 ] && ok "10. inside the network the agent key cannot revoke (403)" || no "10. revoke with the agent key -> $c"
+done
+c="$(inside POST /api/owner-revoke)"; [ "$c" = 403 ] && ok "10. inside the network no credential cannot revoke (403)" || no "10. revoke with nothing -> $c"
+[ "$(req "$CADDY" GET /api/session -H "$OWNERH")" = 200 ] && ok "10. the owner session from 3 is alive before the revoke" || no "10. the owner session from 3 died before the revoke"
+c="$(inside POST /api/owner-revoke -H "Authorization: Bearer $OWNER")"
+[ "$c" = 200 ] && body | jq -e '.revoked_sessions >= 1' >/dev/null && ok "10. the owner key revokes every owner session" || no "10. revoke with the owner key -> $c"
+c="$(req "$CADDY" GET /api/projects -H "$OWNERH")"
+[ "$c" = 403 ] && ok "10. after the revoke the browser's owner cookie opens nothing (403)" || no "10. the owner cookie survived the revoke -> $c"
+T="$(cx sh -c 'curl -s --max-time 10 -X POST -H "Host: rules.codeintel.localhost" -H "Authorization: Bearer $OWNER" http://'"$CADDY"':8080/api/owner-ticket' | jq -r .ticket)"
+req "$CADDY" POST /api/owner-login -H 'Content-Type: application/json' --data "{\"ticket\":\"$T\"}" >/dev/null
+if hdrs | tr -d '\r' | grep -i '^set-cookie: codeintel_owner=' | grep -qi 'max-age=604800'; then ok "10. a new owner session lives 7 days (Max-Age=604800)"
+else no "10. the owner cookie is not 7 days: $(hdrs | tr -d '\r' | grep -io 'max-age=[0-9]*' | head -1)"; fi
 
 # C. red control: without forward_auth the forged cookie is proxied to the service (its own guard still says 403, so the
 #    status is the same; what differs is that the request REACHES the service, which its access log shows)

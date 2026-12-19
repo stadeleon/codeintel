@@ -7,6 +7,16 @@ docker ps -a --filter name=codeintel- --format '{{.Names}}\t{{.Status}}'
 for h in $HOSTS; do
   printf '%-28s initialize: %s\n' "$h.codeintel.localhost" "$(mcp_probe "$h" 1)"
 done
+printf '%-28s portal /healthz: %s, a browser on worklog without login: %s (want 302)\n' "codeintel.localhost" \
+  "$(portal_probe http://codeintel.localhost/healthz)" "$(portal_probe http://worklog.codeintel.localhost/ text/html)"
+# the proxy's logs keep the agent key out only with the log filter of examples/dev-proxy (read-only check)
+pst=0; proxy_log_filter_state || pst=$?
+case $pst in
+  0) echo "dev-proxy log filter: present" ;;
+  1) echo "WARNING: dev-proxy ($DEV_PROXY_DIR/Caddyfile) has no log filter for X-Codeintel-Token: Caddy writes the agent key into its error entries"
+     proxy_log_filter_advice ;;
+  *) echo "dev-proxy log filter: not checked (no $DEV_PROXY_DIR/Caddyfile)" ;;
+esac
 # свіжість (пише bin/reindex-if-changed.sh після кожного запуску; її ж читає graph_info(project=…))
 found=0
 for f in "$O"/.cache/graph-status/*/status.json; do

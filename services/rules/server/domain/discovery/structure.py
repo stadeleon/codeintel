@@ -23,7 +23,8 @@ SHARED = "shared"  # the minimal kernel: imports no context
 COMPOSITION_ROOT = "composition-root"  # wires everything: may import all, nobody imports it
 TESTING = "testing"  # tests: may import everything
 LAYER_MEMBER = "layer-member"  # files that stand in a layer of the approach by a glob (a directory the layer names do not reach)
-ROLE_KINDS = (CONTEXT_CONTAINER, SURFACE, SHARED, COMPOSITION_ROOT, TESTING, LAYER_MEMBER)
+TOOLING = "tooling"  # opt-in (a project block): schema migrations and one-off scripts; they may import only the lowest layer and shared
+ROLE_KINDS = (CONTEXT_CONTAINER, SURFACE, SHARED, COMPOSITION_ROOT, TESTING, LAYER_MEMBER, TOOLING)
 EVALUATORS = ("layer-direction", "closed-world", "public-only", "context-acyclic", "cross-root", "semgrep")
 EDGE_SOURCES = ("imports",)
 
@@ -300,13 +301,14 @@ def root_of(path: str, roots: Iterable[str]) -> str | None:
 def classify(path: str, roots: Iterable[str], spec: StructureSpec, model: LayerModel | None) -> FileClass:
     root = root_of(path, roots)
     context = _context_of(path, spec)
-    for kind in (TESTING, COMPOSITION_ROOT, SHARED, SURFACE):  # the first kind that has a hit decides; file order in a kind
+    # The first kind that has a hit decides; file order in a kind. A layer-member role comes BEFORE shared and surface: it is an
+    # explicit statement of the project ("this directory stands in that layer"), while a shared or surface glob may be a generic
+    # name of ``bindings.yaml`` (config, logger, metrics) that fits the directory only by its name.
+    for kind in (TESTING, COMPOSITION_ROOT, TOOLING, LAYER_MEMBER, SHARED, SURFACE):
         for role in spec.roles:
             if role.kind == kind and _role_hit(role, path):
-                return FileClass(root=root, context=context, layer=role.layer, role=role.name, kind=kind)
-    for role in spec.roles:
-        if role.kind == LAYER_MEMBER and _role_hit(role, path):
-            return FileClass(root=root, context=context, layer=role.layer, role=role.name, kind=None)
+                return FileClass(root=root, context=context, layer=role.layer, role=role.name,
+                                 kind=None if kind == LAYER_MEMBER else kind)
     base = context if context is not None else (root if root not in (None, ".") else "")
     rel = path[len(base) + 1:] if base else path
     return FileClass(root=root, context=context, layer=_layer_in(rel.split("/")[:-1], model), role=None, kind=None)
@@ -323,3 +325,34 @@ def test_files_regex(spec: StructureSpec) -> str:
     leave them out, as the imports do (DESIGN 15.2, ``content_ignore``): a test beside the code is not a use of the code."""
     parts = [glob_regex(g) for role in spec.roles if role.kind == TESTING for g in role.globs]
     return "|".join(f"(?:{p})" for p in parts)
+
+
+# ------------------------------------------------------------------------------------------------- the lowest kinds
+
+def lowest_layers(model: LayerModel | None) -> frozenset[str]:
+    """The layers of the approach that import no other layer (the bottom of the table): what a shared file or a tool may reach."""
+    if model is None:
+        return frozenset()
+    return frozenset(layer for layer, allowed in model.allowed.items() if all(x == layer for x in allowed))
+
+
+def low_kind_breach(a: FileClass, b: FileClass, model: LayerModel | None) -> str | None:
+    """THE decision for an import out of a ``shared`` or ``tooling`` file (the evaluator and the matrix both ask it), or None when
+    the import is fine or the kinds do not apply.
+
+    * ``shared`` is the lowest level: it imports no layer, no bounded context and no composition root; shared -> shared and
+      shared -> external are fine. A target that has neither layer nor kind (a file no role owns) is not judged here.
+    * ``tooling`` (opt-in) may also import the lowest layer of the approach, nothing above it.
+
+    The composition root is judged by the caller (nobody but the root imports it). Returns the text of the finding.
+    """
+    if a.kind not in (SHARED, TOOLING) or b.kind in (SHARED, TOOLING, TESTING, COMPOSITION_ROOT):
+        return None
+    what = a.kind if a.kind == TOOLING else "the shared kernel"
+    if b.context is not None:
+        if a.kind == TOOLING and b.layer in lowest_layers(model) and b.kind is None:
+            return None
+        return f"{what} imports bounded context file"
+    if b.layer is not None and not (a.kind == TOOLING and b.layer in lowest_layers(model)):
+        return f"{what} imports layer {b.layer} file"
+    return None

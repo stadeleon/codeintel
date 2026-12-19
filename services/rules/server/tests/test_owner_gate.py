@@ -55,7 +55,7 @@ class OwnerGateEndpointTest(GateCase):
     def test_an_expired_session_is_403(self):
         sid = self.session()
         self.now.advance(SESSION_TTL_S - 1)
-        self.assertEqual(self.gate(sid).status_code, 204, "still alive just before the end of its 30 days")
+        self.assertEqual(self.gate(sid).status_code, 204, "still alive just before the end of its 7 days")
         self.now.advance(2)
         self.assertEqual(self.gate(sid).status_code, 403)
 

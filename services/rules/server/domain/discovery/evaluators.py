@@ -12,7 +12,7 @@ from collections import deque
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 
-from domain.discovery.structure import (COMPOSITION_ROOT, SHARED, SURFACE, TESTING, Binding, FileClass,
+from domain.discovery.structure import (COMPOSITION_ROOT, SHARED, SURFACE, TESTING, TOOLING, low_kind_breach, Binding, FileClass,
                                         ImportEdge, LayerModel, StructureSpec, Allowance, edge_allowed, glob_hit, layer_dirs)
 
 EVALUATED = "evaluated"
@@ -80,12 +80,12 @@ def layer_direction(binding: Binding, data: StructureInput) -> RuleResult:
                 findings.append(StructureFinding(e.from_path, e.line, f"imports the composition root {e.to_path}", e.to_path))
             checked += 1
             continue
-        if a.kind == COMPOSITION_ROOT or b.kind == SHARED:
+        if a.kind == COMPOSITION_ROOT or b.kind in (SHARED, TOOLING):
             continue
-        if a.kind == SHARED:
-            if b.context is not None:
-                findings.append(StructureFinding(e.from_path, e.line,
-                                                 f"the shared kernel imports bounded context file {e.to_path}", e.to_path))
+        if a.kind in (SHARED, TOOLING):  # the lowest kinds: one decision, shared with the matrix (structure.low_kind_breach)
+            breach = low_kind_breach(a, b, model)
+            if breach is not None and not edge_allowed(data.allow, e.from_path, e.to_path, e.type_only):
+                findings.append(StructureFinding(e.from_path, e.line, f"{breach} {e.to_path}", e.to_path))
             checked += 1
             continue
         if a.layer is None or b.layer is None or a.root != b.root or a.context != b.context:

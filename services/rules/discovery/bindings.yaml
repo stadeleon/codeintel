@@ -21,13 +21,13 @@ evaluators:   # id правила каталогу -> оцінювач; прав
 # `app` у api/app/ зробив би «presentation» з усього пакета.
 layer_aliases:
   layered:
-    presentation: [routers, handler]
+    presentation: [routers, handler, schemas]   # schemas: модельки відповідей/запитів API (Pydantic та ін.), які віддають роутери — поверхня API, тобто презентація
     application: [services, storage]   # storage (Go): репозиторій, який handler використовує, а він handler — ні (depguard storage-no-handler)
     domain: [models]
 
 # Ролі тек поза шарами. `kind` — що розуміє код (context-container, surface, shared, composition-root, testing);
 # `layer` прив'язує файли ролі до шару підходу (файл, що контекст показує іншим, стоїть у шарі public). Глоб із `/` на
-# кінці — тека; без нього — файл. Перший збіг у порядку kind: testing, composition-root, shared, surface.
+# кінці — тека; без нього — файл. Перший збіг у порядку kind: testing, composition-root, layer-member (явна заява проєкту — вона сильніша за загальну назву тут), shared, surface.
 roles:
   contexts:
     kind: context-container
@@ -39,9 +39,16 @@ roles:
   shared:
     kind: shared
     globs: ["**/shared/"]
+  # Наскрізна інфраструктура: конфігурація, журнал, метрики, здоров'я, телеметрія, константи — листові пакети, які бере кожен шар
+  # і які не знають про шари (імена тек, поширені в будь-якій мові; файли на кшталт config.py — лише блок `structure:` проєкту)
+  cross_cutting:
+    kind: shared
+    globs: ["**/config/", "**/logger/", "**/logging/", "**/logx/", "**/metrics/", "**/health/", "**/telemetry/", "**/constants/"]
   composition_root:
     kind: composition-root
-    globs: ["**/main/", "**/main.py", "**/main.ts", "**/bootstrap/"]
+    globs: ["**/main/", "**/main.py", "**/main.ts", "**/main.go", "**/bootstrap/",
+            "**/cmd/", "**/__main__.py", "**/manage.py", "**/wsgi.py", "**/asgi.py",   # точки входу: Go cmd/<бінарник>, Python-запуск
+            "server.ts", "src/server.ts", "*/server.ts", "*/src/server.ts"]    # Node-сервіс: server.ts біля кореня; index.ts — не точка входу (це й баррель бібліотеки)
   testing:
     kind: testing
     layer: testing
@@ -49,7 +56,9 @@ roles:
             "**/test_*.py", "**/*_test.go", "**/conftest.py"]
 
 # Порожній `__init__.py` — пакетний файл, а не вихідний код, якому потрібен шар: це правило мови, а не проєкту.
+# Міграції схеми й одноразові скрипти — інструментарій, а не шар: їх виконує утиліта (alembic, rails, flyway), а не застосунок;
+# закритому світу вони не підлягають (імпорти з них у шари не перевіряються).
 structure:
   matrix_depth: 2
   closed_world_examples: 20
-  closed_world_ignore: ["**/__init__.py"]
+  closed_world_ignore: ["**/__init__.py", "**/alembic/", "**/migrations/", "**/migrate/", "**/scripts/"]

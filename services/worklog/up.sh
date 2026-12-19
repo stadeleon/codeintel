@@ -8,6 +8,9 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 export CODEINTEL_DIR="${CODEINTEL_DIR:-$(cd "$HERE/../.." && pwd)}"
 . "$CODEINTEL_DIR/bin/lib.sh"
+if [ -z "${CODEINTEL_GENERATE_ONLY:-}" ] && [ -n "$(docker ps -aq --filter label=com.docker.compose.project=codeintel)" ]; then
+  echo "[codeintel] the single compose project codeintel is active: use <core>/up.sh <service> (this script would start a second project with the same container names)" >&2; exit 1
+fi
 load_secrets
 [ -n "${CODEINTEL_PROXY_TOKEN:-}" ] || die "немає CODEINTEL_PROXY_TOKEN — спершу ./install.sh proxy"
 export CODEINTEL_PROXY_TOKEN
@@ -39,5 +42,6 @@ OV="$CODEINTEL_DIR/.cache/worklog-compose.git.yaml"; mkdir -p "$CODEINTEL_DIR/.c
   done <<< "$REPO_ENVS"
   [ $n -gt 0 ] || echo "      []"
   echo "    environment:"; echo "      WORKLOG_GIT_BRANCHES: \"$BR\""; } > "$OV.tmp" && mv "$OV.tmp" "$OV"
+[ -z "${CODEINTEL_GENERATE_ONLY:-}" ] || exit 0   # <core>/up.sh: override written, image built
 docker compose -p codeintel-worklog -f "$HERE/compose.yaml" -f "$OV" up -d --build --force-recreate
 say "worklog піднято; проєкти й writes_enabled — $WORKLOG_PROJECTS_FILE (журнал: docker logs codeintel-worklog)"

@@ -14,7 +14,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable, Mapping
 from typing import Any
 
-from domain.discovery.structure import (COMPOSITION_ROOT, SHARED, SURFACE, TESTING, FileClass, ImportEdge, LayerModel, StructureSpec,
+from domain.discovery.structure import (COMPOSITION_ROOT, SHARED, SURFACE, TESTING, TOOLING, low_kind_breach, FileClass, ImportEdge, LayerModel, StructureSpec,
                                         classify, edge_allowed)
 
 
@@ -36,10 +36,10 @@ def _against(a: FileClass, b: FileClass, model: LayerModel | None) -> bool:
         return False
     if b.kind == COMPOSITION_ROOT:
         return a.kind != COMPOSITION_ROOT
-    if a.kind == COMPOSITION_ROOT or b.kind == SHARED:
+    if a.kind == COMPOSITION_ROOT or b.kind in (SHARED, TOOLING):
         return False
-    if a.kind == SHARED:
-        return b.context is not None  # the shared kernel imports no context
+    if a.kind in (SHARED, TOOLING):
+        return low_kind_breach(a, b, model) is not None  # the lowest kinds: the evaluator asks the same function
     if a.layer is None or b.layer is None or a.root != b.root or a.context != b.context or a.layer == b.layer:
         return False
     allowed = model.allowed.get(a.layer, ())
