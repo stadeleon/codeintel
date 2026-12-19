@@ -76,23 +76,26 @@ Do not be agreeable. Challenge the owner's ideas and assumptions, name weak reas
 say what it costs. The truth, not comfort.
 
 ### Git: forward only, nothing leaves the machine without the owner's word
-- **Never push** without the owner's explicit word for that push. `origin` is public, and the only push is
-  `public` → `main`; the pre-push hook (`bin/git-hooks/pre-push`) refuses anything else and scans every commit
-  the remote does not have yet (tree, author, committer, message) with `bin/publish-public.sh --check`.
-  `main` itself is never pushed: its commits carry working identities (author e-mails hit the denylist), and a
-  hook refusal there could only be cured by rewriting history, which is forbidden.
-- **A publication is a release snapshot**, one commit per release, on top of `public` (= GitHub `main`):
+- **Never push** without the owner's explicit word for that push. `origin` is public; `main` is the public line
+  and is developed normally (branches, commits, merges into `main`). The only push is `public` → `main`; the
+  pre-push hook (`bin/git-hooks/pre-push`) refuses anything else and scans every commit the remote does not have yet
+  (tree, author, committer, message) with `bin/publish-public.sh --check`.
+- **Commit identity: the repository's local one, always.** `.git/config` of the core sets the public identity
+  (`PUBLISH_AUTHOR` of `bin/publish-public.sh`: a noreply address); every commit and merge, in the main checkout and
+  in every work tree, uses it. Never `-c user.name=…`/`-c user.email=…` and never a work or personal address here:
+  such a commit on `main` fails the hook's scan, and since history is never rewritten it would block publishing
+  until the fallback below. A new clone sets it once: `git config user.name … && git config user.email …`.
+- **Publishing** (on the owner's word), three steps:
   ```
-  git fetch origin && git merge-base --is-ancestor origin/main public     # public is what GitHub has
-  git -c user.name=<public name> -c user.email=<public noreply e-mail> \
-      commit-tree 'main^{tree}' -p public -F <release notes file>           # prints the new commit
-  git fetch . <new commit>:public                                           # fast-forward only, never -f
-  bin/publish-public.sh --check public --since origin/main                  # the hook runs the same scan
-  git push origin public:main                                               # the owner's word; no --force, no tags
+  git fetch . main:public            # fast-forward only (never -f); `git push .` would be refused by the hook
+  bin/publish-public.sh --check public --since origin/main     # the scan the hook runs; prints counts only
+  git push origin public:main        # no --force, no tags; the hook scans again
   ```
-  The public identity is `PUBLISH_AUTHOR` (see `bin/publish-public.sh`). The hook needs bash and docker: when git
-  runs in a container, that container needs both and the docker socket (`-v /var/run/docker.sock:…`). The orphan
-  mode `publish-public.sh <dir> --branch` is not used any more; the GitHub history is the line of release snapshots.
+  The hook needs bash and docker: when git runs in a container, that container needs both and the docker socket
+  (`-v /var/run/docker.sock:/var/run/docker.sock`); `alpine/git` alone has neither.
+- **Fallback, only if a commit with a work identity ever lands on `main`:** publish a snapshot of the tree instead
+  of the history — `git commit-tree 'main^{tree}' -p public -F <notes>` (local identity), `git fetch . <commit>:public`,
+  then the two last steps above. Fix the cause first (the commit's identity), and say in the notes why.
 - **Never** `commit --amend`, `rebase`, `reset --hard`, `revert`, `push --force`, branch switching in a shared
   checkout, or `git worktree prune` — not even on your own unpushed commits. A refused gate means a new
   commit. Remove only your own work trees, by path (`git worktree remove <path>`); "prunable" depends on the

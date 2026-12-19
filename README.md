@@ -401,12 +401,15 @@ are git-ignored symlinks.
   separate, explicit call.
 - **Publishing.** `bin/publish-public.sh <dir>` builds a publishable tree from tracked core files and
   fails on any denylist hit (names you configure, secret values from `secrets.env` and
-  `services/*/secrets/*`, private keys, token prefixes); hit counts only, never values. A release is one snapshot
-  commit of the working tree on top of the local branch `public` (`git commit-tree 'main^{tree}' -p public` under
-  the public identity, then a fast-forward of `public`), pushed as `git push origin public:main`; the pre-push hook
-  (`bin/git-hooks/pre-push`, install with `ln -sf ../../bin/git-hooks/pre-push .git/hooks/pre-push`) allows only
-  that push and runs `publish-public.sh --check` on every commit the remote does not have. Development history with
-  personal identities never leaves the machine.
+  `services/*/secrets/*`, private keys, token prefixes); hit counts only, never values. `main` is developed normally
+  and published as it is: commit or merge into `main`, `git fetch . main:public` (fast-forward), `git push origin
+  public:main`. The pre-push hook (`bin/git-hooks/pre-push`, install with
+  `ln -sf ../../bin/git-hooks/pre-push .git/hooks/pre-push`) allows only that push and runs `publish-public.sh
+  --check` on every commit the remote does not have — tree, author, committer and message. So every commit uses the
+  repository's local identity, a public noreply address (`git config user.name/user.email`, once per clone); a
+  commit made with a work or personal address would fail the scan, and history is never rewritten. If that ever
+  happens, the fallback is one snapshot commit of the tree on top of `public` (`git commit-tree 'main^{tree}' -p
+  public`) — see CLAUDE.md, «Git».
 
 ## Limitations
 
