@@ -401,7 +401,12 @@ are git-ignored symlinks.
   separate, explicit call.
 - **Publishing.** `bin/publish-public.sh <dir>` builds a publishable tree from tracked core files and
   fails on any denylist hit (names you configure, secret values from `secrets.env` and
-  `services/*/secrets/*`, private keys, token prefixes); hit counts only, never values.
+  `services/*/secrets/*`, private keys, token prefixes); hit counts only, never values. A release is one snapshot
+  commit of the working tree on top of the local branch `public` (`git commit-tree 'main^{tree}' -p public` under
+  the public identity, then a fast-forward of `public`), pushed as `git push origin public:main`; the pre-push hook
+  (`bin/git-hooks/pre-push`, install with `ln -sf ../../bin/git-hooks/pre-push .git/hooks/pre-push`) allows only
+  that push and runs `publish-public.sh --check` on every commit the remote does not have. Development history with
+  personal identities never leaves the machine.
 
 ## Limitations
 
