@@ -24,6 +24,12 @@
 #     SYNC_MAX_WAIT seconds for edits that never pause), only the marked trees are rsynced — in-place writes included.
 #     A watcher that dies drops the mode back to the detector until events are confirmed again.
 # The active mode is logged once at start («sync: mode …») and again whenever it changes.
+#   * the sync gate (SYNC_GATE_SOCKET, a unix socket in a volume shared with codeintel-serena-caddy): Caddy asks it
+#     before every POST to Serena (forward_auth) whether the mirror is fresh. The gate runs the detector (and
+#     flushes trees marked by confirmed events) and answers when done — at most SYNC_GATE_TIMEOUT seconds (3), then
+#     the call proceeds and the check finishes behind it. A check younger than SYNC_GATE_CACHE seconds (3) is reused.
+#     The answer is always 200 with «X-Codeintel-Sync: fresh|cached|timeout»; a gate that is down or silent never
+#     blocks Serena (Caddyfile: fail-open). Passes it caused are logged «sync: changed … (gate)». No network needed.
 # SYNC_STAMP (default /tmp/last-sync) is written after every pass; up.sh waits for it after the first one.
 set -u
 SRC="${SYNC_SRC:-/src}"
@@ -37,8 +43,13 @@ POLL="${SYNC_POLL:-1}"
 EVENTS="${SYNC_EVENTS:-1}"
 STAMP="${SYNC_STAMP:-/tmp/last-sync}"
 TRIGGER="${SYNC_TRIGGER:-/tmp/sync-now}"
+GATE_SOCK="${SYNC_GATE_SOCKET:-}"
+GATE_CACHE="${SYNC_GATE_CACHE:-3}"
+GATE_TIMEOUT="${SYNC_GATE_TIMEOUT:-3}"
 TMP="${TMPDIR:-/tmp}"
-FIFO="$TMP/codeintel-sync-events.$$"
+# the gate handler (a separate process per request) finds the loop's FIFO and its directory by these two
+FIFO="${SYNC_FIFO_PATH:-$TMP/codeintel-sync-events.$$}"
+GATE_DIR="${SYNC_GATE_DIR:-$TMP/codeintel-sync-gate.$$}"
 RSOUT="$TMP/codeintel-sync-rsync.$$"
 STAMPS="$TMP/codeintel-sync-stamps.$$"
 # directories whose changes never matter: the ones rsync excludes; the detector prunes them, the watcher skips them
@@ -176,7 +187,7 @@ full_pass() {   # full_pass <reason>: every kept tree of every root; the mirror 
   echo "sync: full ($1) trees=$_trees files=$FILES in $((LAST_FULL - _t0))s at $(cat "$STAMP")"
 }
 
-detect_pass() {   # the trees whose directories or git index changed, the new ones, and the removed ones
+detect_pass() {   # detect_pass [reason]: the trees whose directories or git index changed, the new ones, the removed ones
   _t0=$(date +%s); FILES=0; _list=""; _keys=$(all_keys)
   for _k in $_keys; do
     if has_key "$KEYS" "$_k"; then tree_changed "$_k" || continue; fi
@@ -190,7 +201,47 @@ detect_pass() {   # the trees whose directories or git index changed, the new on
   KEYS=$_keys; LAST_SCAN=$(date +%s)
   [ -n "$_list" ] || return 0
   write_stamp
-  echo "sync: changed trees=$_list files=$FILES in $((LAST_SCAN - _t0))s (detector)"
+  echo "sync: changed trees=$_list files=$FILES in $((LAST_SCAN - _t0))s (${1:-detector})"
+}
+
+gate_pass() {   # gate_pass <request id>: a fresh mirror for a Serena call, unless a check just finished
+  _now=$(date +%s)
+  if [ "$GATE_CACHE" = 0 ] || [ $((_now - GATE_LAST)) -ge "$GATE_CACHE" ]; then
+    detect_pass gate
+    [ -z "$PENDING" ] || events_pass   # confirmed events: in-place edits wait for no debounce here
+    GATE_LAST=$(date +%s); touch "$GATE_DIR/last"
+  fi
+  [ ! -e "$GATE_DIR/req.$1" ] || touch "$GATE_DIR/done.$1"   # gone: the caller timed out and left
+}
+
+gate_start() {   # the listener: one handler process per connection (this script with --gate)
+  rm -f "$GATE_SOCK"
+  socat "UNIX-LISTEN:$GATE_SOCK,fork,mode=666,unlink-early" "EXEC:sh $SELF --gate" 2>/dev/null &
+  GPID=$!
+}
+
+gate_handler() {   # one request on stdin/stdout: read its head, ask the loop, answer 200 with the outcome
+  _cr=$(printf '\r'); _l=0
+  # shellcheck disable=SC3045  # busybox ash has read -t
+  while IFS= read -r -t 2 _h; do
+    _h=${_h%"$_cr"}
+    if [ -z "$_h" ] || [ $_l -ge 100 ]; then break; fi
+    _l=$((_l + 1))
+  done
+  _out=timeout
+  _last=$(stat -c %Y "$GATE_DIR/last" 2>/dev/null || echo 0)
+  if [ "$GATE_CACHE" != 0 ] && [ $(($(date +%s) - _last)) -lt "$GATE_CACHE" ]; then _out=cached
+  else
+    _id=$$; : > "$GATE_DIR/req.$_id"
+    echo "GATE|$_id" > "$FIFO"
+    _w=0
+    while [ "$_w" -lt $((GATE_TIMEOUT * 20)) ]; do
+      if [ -e "$GATE_DIR/done.$_id" ]; then _out=fresh; break; fi
+      sleep 0.05; _w=$((_w + 1))
+    done
+    rm -f "$GATE_DIR/req.$_id" "$GATE_DIR/done.$_id"
+  fi
+  printf 'HTTP/1.1 200 OK\r\nX-Codeintel-Sync: %s\r\nContent-Length: 0\r\nConnection: close\r\n\r\n' "$_out"
 }
 
 events_pass() {   # the trees marked by confirmed events
@@ -244,8 +295,9 @@ watch_start() {   # the roots (new or removed trees) and, recursively, every kep
 
 watch_alive() { for _p in $WPIDS; do kill -0 "$_p" 2>/dev/null || return 1; done; return 0; }
 
-on_event() {   # on_event "<events>|<path>"
+on_event() {   # on_event "<events>|<path>" from inotifywait, or "GATE|<request id>" from the gate handler
   _ev=${1%%|*}; _path=${1#*|}
+  if [ "$_ev" = GATE ]; then gate_pass "$_path"; return 0; fi
   case "$_ev" in *Q_OVERFLOW*) [ "$CONFIRMED" = 0 ] || NEED_FULL=overflow; return 0 ;; esac
   _rest=${_path#"$SRC"/}; [ "$_rest" != "$_path" ] || return 0
   _i=${_rest%%/*}; _r2=${_rest#*/}; [ "$_r2" != "$_rest" ] || return 0
@@ -275,6 +327,9 @@ tick() {   # time-based decisions, between events
       events_pass
     fi
   fi
+  if [ -n "$GATE_SOCK" ] && ! kill -0 "$GPID" 2>/dev/null; then
+    gate_start; echo "sync: gate: listener stopped; restarted"
+  fi
   [ "$EVENTS" = 1 ] || return 0
   if ! watch_alive; then
     if [ "$CONFIRMED" = 1 ]; then echo "sync: mode detector (events lost: watcher stopped)"
@@ -287,18 +342,30 @@ tick() {   # time-based decisions, between events
   fi
 }
 
-cleanup() { watch_stop; rm -rf "$FIFO" "$RSOUT" "$STAMPS"; exit 0; }
+SELF=$0
+if [ "${1:-}" = --gate ]; then gate_handler; exit 0; fi
+
+cleanup() {
+  watch_stop
+  if [ -n "$GATE_SOCK" ]; then kill "$GPID" 2>/dev/null; wait "$GPID" 2>/dev/null; rm -f "$GATE_SOCK"; fi
+  rm -rf "$FIFO" "$RSOUT" "$STAMPS" "$GATE_DIR"; exit 0
+}
 trap cleanup TERM INT HUP
 
 PENDING=""; GOT=0; FIRST_EV=0; LAST_EV=0; NEED_FULL=""; NEED_RESTART=0; LAST_FULL=0; LAST_SCAN=0; SEEN=0
-CONFIRMED=0; EV_SEEN=""; DET_SEEN=""; KEYS=""; WATCHED=0
-mkdir -p "$STAMPS"
+CONFIRMED=0; EV_SEEN=""; DET_SEEN=""; KEYS=""; WATCHED=0; GPID=0; GATE_LAST=0
+mkdir -p "$STAMPS" "$GATE_DIR"
 rm -f "$FIFO"; mkfifo "$FIFO"; exec 3<>"$FIFO"
+if [ -n "$GATE_SOCK" ]; then
+  export SYNC_FIFO_PATH="$FIFO" SYNC_GATE_DIR="$GATE_DIR"   # for the handler processes socat starts
+  gate_start; _gmode="gate on $GATE_SOCK (cache ${GATE_CACHE}s, timeout ${GATE_TIMEOUT}s)"
+else _gmode="gate off"
+fi
 if [ "$EVENTS" != 1 ]; then _evmode="events off (SYNC_EVENTS=$EVENTS)"
 elif ! command -v inotifywait >/dev/null 2>&1; then EVENTS=0; _evmode="events unavailable (no inotifywait)"
 else watch_start; _evmode="events: watching $WATCHED trees, used once confirmed"   # before the first pass: no gap
 fi
-echo "sync: mode detector (scan every ${SCAN}s); full pass every ${INTERVAL}s and on $TRIGGER; $_evmode"
+echo "sync: mode detector (scan every ${SCAN}s); full pass every ${INTERVAL}s and on $TRIGGER; $_evmode; $_gmode"
 full_pass start
 
 while :; do

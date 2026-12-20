@@ -2,3 +2,5 @@
 # (bin/projects.sh serena-override --external, written by ../up.sh).
 volumes:
   codeintel-serena-data: {external: true}
+  # the sync gate's unix socket only (codeintel-serena-sync listens, codeintel-serena-caddy asks): no data
+  codeintel-serena-gate: {external: true}

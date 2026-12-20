@@ -15,7 +15,7 @@ from pathlib import Path
 
 OVERLAY = Path("/overlay")
 FIXED = ("codeintel-docs-data", "codeintel-docs-config", "codeintel-docs-src", "codeintel-graph-db",
-         "codeintel-serena-data", "codeintel-worklog-data", "codeintel-rules-data")
+         "codeintel-serena-data", "codeintel-serena-gate", "codeintel-worklog-data", "codeintel-rules-data")
 
 
 class RootUp(unittest.TestCase):
@@ -112,6 +112,16 @@ class RootUp(unittest.TestCase):
         self.assertIn(f"docker compose -f {self.core}/compose.yaml up -d --build", d)
         self.assertIn(f"docker compose -f {self.core}/compose.yaml up -d --no-deps --force-recreate codeintel-rules codeintel-worklog", d)
         self.assertEqual(self.ran()[-1], "seed --force")
+        self.assert_never_destructive()
+
+    def test_upgrade_creates_the_sync_gate_volume(self):
+        # an install from before the sync gate: only the gate's socket volume (and the mirrors) are created
+        self.volumes.write_text("\n".join(v for v in FIXED if v != "codeintel-serena-gate") + "\n")
+        r = self.up("serena")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        created = sorted(re.sub(r".* ", "", l) for l in self.docker() if "volume create" in l)
+        mirror = re.findall(r'"name": "([^"]+)"', (self.core / ".cache/serena-compose.roots.external.json").read_text())
+        self.assertEqual(created, sorted(["codeintel-serena-gate", *mirror]))
         self.assert_never_destructive()
 
     def test_named_service_starts_only_that_service(self):

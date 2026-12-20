@@ -1,10 +1,24 @@
 # Фільтр перед Serena (Serena слухає лише 127.0.0.1:9122 у спільному мережевому просторі).
 # Пускає лише Host serena.codeintel.localhost і codeintel-serena (порт ігнорується), решта — 403.
 # Origin, якщо є, має бути від serena.codeintel.localhost — інакше 403 (захист від CSRF з браузера).
+# Sync gate: перед кожним POST (виклики MCP; GET — потік SSE, його не чіпаємо) Caddy питає codeintel-serena-sync
+# через unix-сокет у спільному томі, чи свіже дзеркало (sync/sync.sh, SYNC_GATE_SOCKET); шлюз відповідає 200, коли
+# перевірив, або за SYNC_GATE_TIMEOUT. Fail-open: якщо шлюзу немає або він мовчить довше 4 с, запит усе одно йде до
+# Serena (handle_errors) — свіжість дзеркала не може зупинити Serena.
 {
 	admin off
 	auto_https off
 	persist_config off
+}
+
+(serena) {
+	reverse_proxy 127.0.0.1:9122 {
+		# MCP SDK при bind на 127.0.0.1 сам вмикає захист від DNS rebinding — даємо йому
+		# Host, який він приймає, і не передаємо Origin (вже перевірений вище).
+		header_up Host 127.0.0.1:9122
+		header_up -Origin
+		flush_interval -1
+	}
 }
 
 :9121 {
@@ -16,15 +30,26 @@
 			header Origin https://serena.codeintel.localhost
 		}
 	}
+	@call method POST
 	route {
 		respond @badhost "forbidden host" 403
 		respond @badorigin "forbidden origin" 403
-		reverse_proxy 127.0.0.1:9122 {
-			# MCP SDK при bind на 127.0.0.1 сам вмикає захист від DNS rebinding — даємо йому
-			# Host, який він приймає, і не передаємо Origin (вже перевірений вище).
-			header_up Host 127.0.0.1:9122
-			header_up -Origin
-			flush_interval -1
+		forward_auth @call unix//run/gate/gate.sock {
+			uri /sync
+			transport http {
+				dial_timeout 1s
+				response_header_timeout 4s
+			}
+		}
+		# позначка: шлюз пройдено (або не питали) — помилка далі вже не від шлюзу
+		vars gate_done 1
+		import serena
+	}
+	handle_errors {
+		# лише помилка шлюзу (до позначки): запит іде до Serena без перевірки; помилка самої Serena — як є
+		@gatefail not vars gate_done 1
+		route @gatefail {
+			import serena
 		}
 	}
 }

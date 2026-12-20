@@ -55,6 +55,8 @@ services:
     depends_on: [codeintel-serena]
     volumes:
       - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      # the sync gate's socket (read-only is enough to connect): forward_auth before every POST, fail-open
+      - codeintel-serena-gate:/run/gate:ro
     user: "65534:65534"
     read_only: true
     tmpfs: ["/data:uid=65534,gid=65534,size=16m", "/config:uid=65534,gid=65534,size=4m"]
@@ -70,21 +72,27 @@ services:
   codeintel-serena-sync:
     build:
       context: ./sync
-    image: codeintel-serena-sync:3.5.2-inotify-1
+    image: codeintel-serena-sync:3.5.2-gate-1
     container_name: codeintel-serena-sync
     environment:
-      # Works on any container runtime (sync/sync.sh, README «When the mirror is refreshed»): every SYNC_SCAN_INTERVAL
-      # seconds a change detector (directory mtimes + git index, per tree) rsyncs only the trees that changed; a full
-      # pass at start, every SYNC_INTERVAL seconds and on demand (make codeintel-serena-sync). File events, when the
-      # runtime delivers them into bind mounts, are an accelerator used only after they were seen working: a changed
-      # tree then follows SYNC_DEBOUNCE quiet seconds after an edit (at most SYNC_MAX_WAIT).
-      SYNC_SCAN_INTERVAL: "30"
+      # Works on any container runtime (sync/sync.sh, README «When the mirror is refreshed»). On demand first: before
+      # every Serena call Caddy asks the gate (SYNC_GATE_SOCKET), which runs the change detector (directory mtimes +
+      # git index, per tree) and rsyncs only changed trees — answered within SYNC_GATE_TIMEOUT s, reused for
+      # SYNC_GATE_CACHE s. With no calls nothing is scanned between full passes (start, every SYNC_INTERVAL s, and
+      # make codeintel-serena-sync): the periodic detector runs at SYNC_SCAN_INTERVAL = the full pass, i.e. not on its
+      # own. File events, when the runtime delivers them into bind mounts, are an accelerator used only once confirmed:
+      # a changed tree then follows SYNC_DEBOUNCE quiet seconds after an edit (at most SYNC_MAX_WAIT).
+      SYNC_GATE_SOCKET: /run/gate/gate.sock
+      SYNC_GATE_TIMEOUT: "3"
+      SYNC_GATE_CACHE: "3"
+      SYNC_SCAN_INTERVAL: "600"
       SYNC_INTERVAL: "600"
       SYNC_DEBOUNCE: "10"
       SYNC_MAX_WAIT: "60"
     # Sources (host roots :ro -> /src/<i>) and mirror volumes (/mirror/<i>): added by the override, with
     # SYNC_ROOTS and SYNC_ROOT_<i>_KEEP / _EXCLUDES (projects.py serena-override).
-    volumes: []
+    volumes:
+      - codeintel-serena-gate:/run/gate   # the gate listens here (a unix socket: no network for this container)
     network_mode: none
     cpus: 0.5
     mem_limit: 256m
@@ -97,6 +105,8 @@ services:
 volumes:
   codeintel-serena-data:
     name: codeintel-serena-data
+  codeintel-serena-gate:
+    name: codeintel-serena-gate
 
 networks:
   codeintel-net:

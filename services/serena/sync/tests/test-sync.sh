@@ -58,7 +58,8 @@ start() {   # start [env...]: sync.sh in the background with short timings, its 
   PID=$!
   wait_for 30 test -f "$W/case/stamp" || bad "first pass never finished (log: $(tail -3 "$LOG"))"
 }
-stop() { kill "$PID" 2>/dev/null; pkill -P "$PID" 2>/dev/null; pkill inotifywait 2>/dev/null; wait "$PID" 2>/dev/null; true; }
+stop() { kill "$PID" 2>/dev/null; pkill -P "$PID" 2>/dev/null; pkill inotifywait 2>/dev/null; wait "$PID" 2>/dev/null
+  pkill socat 2>/dev/null; true; }
 
 echo "== 1. start: one full pass, the mode said once, kept trees only, every exclusion"
 setup; start SYNC_EVENTS=0
@@ -164,6 +165,58 @@ stop
 echo "== 8. the stamp: up.sh waits for it after the first pass"
 setup; start SYNC_EVENTS=0
 check "the stamp holds an ISO time" grep -Eq '^20[0-9]{2}-[0-9]{2}-[0-9]{2}T[0-9:]{8}Z$' "$W/case/stamp"
+stop
+
+echo "== 9. the sync gate: «is the mirror fresh?» before a Serena call (Caddy forward_auth over a unix socket)"
+# gate: one HTTP request to the gate socket, as Caddy's forward_auth sends it; prints the response
+gate() { printf 'GET /sync HTTP/1.1\r\nHost: gate\r\n\r\n' | socat -t 10 - "UNIX-CONNECT:$GS" 2>/dev/null; }
+gate_says() { gate | tr -d '\r' | grep -qi "^X-Codeintel-Sync: $1"; }
+setup; GS="$W/case/gate.sock"
+start SYNC_EVENTS=0 SYNC_SCAN_INTERVAL=600 SYNC_GATE_SOCKET="$GS" SYNC_GATE_CACHE=2 SYNC_GATE_TIMEOUT=3
+check "the mode line names the gate, its cache and timeout" has "gate on $GS (cache 2s, timeout 3s)"
+check "the socket is there" wait_for 10 test -S "$GS"
+echo g > "$S/0/app/src/g.py"
+r=$(gate | tr -d '\r')
+check "the gate answers 200" sh -c "echo '$r' | head -1 | grep -q '^HTTP/1.1 200'"
+check "... after a fresh check" sh -c "echo '$r' | grep -qi '^X-Codeintel-Sync: fresh'"
+check "the change is in the mirror when the answer arrives — no waiting" mirror_has 0/app/src/g.py
+check "the gate pass is logged as such" has 'sync: changed trees=0/app files=.* (gate)'
+n=$(lines)
+check "a second call within the cache window: cached" gate_says cached
+check "... and no scan" sh -c "! tail -n +$((n + 1)) '$LOG' | grep -q 'sync: changed'"
+sleep 2.5
+check "after the window: a fresh check again (nothing changed, nothing logged)" gate_says fresh
+c=0; bp=""; while [ $c -lt 8 ]; do gate >/dev/null & bp="$bp $!"; c=$((c + 1)); done
+for p in $bp; do wait "$p"; done   # not a bare wait: sync.sh is a background child too
+check "a burst of 8 parallel calls: all answered, the gate still serves" gate_says '\(fresh\|cached\)'
+pkill socat
+check "a dead listener is restarted" wait_for 10 has 'sync: gate: listener stopped; restarted'
+check "... and answers again" wait_for 10 gate_says '\(fresh\|cached\)'
+stop
+check "the socket is removed on stop" test ! -e "$GS"
+
+setup; GS="$W/case/gate.sock"
+start SYNC_EVENTS=0 SYNC_SCAN_INTERVAL=600 SYNC_GATE_SOCKET="$GS" SYNC_GATE_CACHE=0 SYNC_GATE_TIMEOUT=0
+wait_for 10 test -S "$GS" || bad "precondition: no socket"
+echo h > "$S/0/app/src/h.py"
+check "timeout 0: the call is answered at once, marked timeout" gate_says timeout
+check "... and the check still finishes in the background" wait_for 10 mirror_has 0/app/src/h.py
+stop
+
+setup; GS="$W/case/gate.sock"
+start SYNC_SCAN_INTERVAL=600 SYNC_DEBOUNCE=60 SYNC_MAX_WAIT=120 SYNC_GATE_SOCKET="$GS" SYNC_GATE_CACHE=0 SYNC_GATE_TIMEOUT=3
+wait_for 10 test -S "$GS" || bad "precondition: no socket"
+echo c > "$S/0/app/src/c.py"; sleep 1   # inotify delivers within a moment; the gate request must come after the event
+gate >/dev/null
+check "events are confirmed by a gate check" wait_for 10 has 'events confirmed on 0/app'
+wait_for 10 sh -c "! tail -1 '$LOG' | grep -q confirmed" ; sleep 1
+echo inplace >> "$S/1/lib/l.py"; sleep 1
+check "with events confirmed, a pending in-place edit is flushed by the gate, not after the debounce" gate_says fresh
+check "... it is in the mirror when the answer arrives" mirror_says 1/lib/l.py inplace
+stop
+
+setup; start SYNC_EVENTS=0
+check "no SYNC_GATE_SOCKET: the gate is off, said in the mode line" has 'gate off'
 stop
 
 rm -rf "$W"

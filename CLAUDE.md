@@ -62,7 +62,8 @@ secrets.env     tokens (mode 600, git-ignored)
 - Tests run in containers only:
   `services/rules/run-tests.sh` (unit + JS page logic + script tests, the widest suite; `--from-archive <ref>`
   runs it on a clean `git archive`), `services/worklog/run-tests.sh`, `services/portal/run-tests.sh` (unit tests + single
-  sign-in on a real Caddy), `services/serena/run-tests.sh` (the mirror sync: events, debounce, full passes), graph:
+  sign-in on a real Caddy), `services/serena/run-tests.sh` (the mirror sync: detector, events, full passes, the sync gate; the gate
+  on a real Caddy, fail-open), graph:
   `docker run --rm --network none -e PYTHONPATH=/opt/graph -v "$PWD/services/graph/server:/srv:ro"
   --entrypoint python codeintel-graph:scip2kuzu-2 -m unittest discover -s /srv/tests`. Real-data tests live in the overlay
   (`$CODEINTEL_PRIVATE_DIR/tests/run-all.sh`).
@@ -133,7 +134,7 @@ pre-release builds. An upgrade is a deliberate change with its own commit, diff 
 ### Data safety
 - All state lives in **named volumes**: `codeintel-graph-{db,scip,src,cache}`, `codeintel-gomod`,
   `codeintel-serena-data`, `codeintel-serena-src*` (mirrors), `codeintel-docs-{data,config,src}`,
-  `codeintel-rules-data`, `codeintel-worklog-data`.
+  `codeintel-rules-data`, `codeintel-worklog-data`. `codeintel-serena-gate` holds only the sync gate's socket.
 - **Never run** `uninstall.sh`, any `services/*/down.sh`, `docker compose down -v`/`--volumes`,
   `docker volume rm` or `docker volume prune`. Several of them delete volumes; none of them is needed for
   development. Restart a service with its `up.sh`.

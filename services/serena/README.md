@@ -12,8 +12,18 @@ parent directory, mounted read-only under the same absolute path. Roots, volumes
 **Correctness never depends on file events.** Whether a host edit produces an inotify event inside a bind mount is
 up to the container runtime, so the sync works without them and uses them only after it has seen them work.
 
-- **Change detector — the baseline, on every runtime.** Every `SYNC_SCAN_INTERVAL` seconds (30), per kept tree: the
-  mtimes of its *directories* (not of its files; pruning `.git`, `node_modules`, `.next`, `.venv` and the other
+- **On demand — the sync gate.** Before every POST to Serena (the MCP calls; the GET of the SSE stream is not
+  asked) `codeintel-serena-caddy` asks `codeintel-serena-sync` by `forward_auth` over a unix socket in the volume
+  `codeintel-serena-gate` (the sync container keeps `network_mode: none`). The gate runs the change detector below,
+  rsyncs the changed trees, flushes trees marked by confirmed events (no debounce), and answers 200 with
+  `X-Codeintel-Sync: fresh|cached|timeout`: at most after `SYNC_GATE_TIMEOUT` seconds (3) — then the call proceeds
+  and the check finishes behind it; a check younger than `SYNC_GATE_CACHE` seconds (3) is reused, so a burst of calls
+  scans once. **Fail-open**: a gate that is down or silent longer than 4 s never stops Serena (Caddyfile,
+  `handle_errors`). The body of a POST is not seen by the gate, so every POST asks, not only `tools/call`; the cache
+  keeps that cheap. Passes it caused are logged `sync: changed … (gate)`.
+- **Change detector — the baseline, on every runtime.** Run by the gate, and also on its own every
+  `SYNC_SCAN_INTERVAL` seconds (compose: 600, the same as the full pass — i.e. not on its own; the script's own
+  default without a gate is 30). Per kept tree: the mtimes of its *directories* (not of its files; pruning `.git`, `node_modules`, `.next`, `.venv` and the other
   excluded directories) and of its git `index` and `HEAD`, against the tree's own stamp. A create, delete or rename
   changes a directory, and so does an atomic save (temp file + rename — IDEs, and the edit tool of Claude Code,
   measured); `git status/add/commit/checkout` touch the index. Only a changed, new or removed tree is rsynced.
@@ -35,13 +45,16 @@ up to the container runtime, so the sync works without them and uses them only a
 | Docker Engine on Linux (plain bind mount) | expected: the container sees the host kernel's inotify — not measured here |
 | Docker Desktop (macOS/Windows), Colima, Rancher Desktop, Podman machine | depend on the file-sharing backend and its version; not measured here — assume none, the detector covers it |
 
-The log says which mode is active: once at start — `sync: mode detector (scan every 30s); full pass every 600s and
-on /tmp/sync-now; events: watching N trees, used once confirmed` (or `events off …`, `events unavailable …`) — and
+The log says which mode is active: once at start — `sync: mode detector (scan every 600s); full pass every 600s and
+on /tmp/sync-now; events: watching N trees, used once confirmed; gate on /run/gate/gate.sock (cache 3s, timeout 3s)`
+(or `events off …`, `events unavailable …`, `gate off`) — and
 again on every change: `sync: mode detector+events (events confirmed on <i/name>)`, `sync: mode detector (events
 lost: watcher stopped)`. Every pass logs one line: `sync: full (<start|interval|trigger|overflow|watcher>) trees=N
 files=X in Ns`, `sync: changed trees=<i/name,…> files=X in Ns (detector)` or `sync: events trees=… files=X in Ns`
-(`files` = what rsync examined). Restart the sync alone: `<core>/up.sh serena-sync`. Tests (both modes):
-`services/serena/run-tests.sh`.
+(`files` = what rsync examined); a gate listener that died is restarted (`sync: gate: listener stopped; restarted`).
+Restart the sync alone: `<core>/up.sh serena-sync` (a changed Caddyfile or caddy mount needs `<core>/up.sh serena`).
+Tests: `services/serena/run-tests.sh` — the sync in both modes with the gate (`sync`), and the real Caddyfile with the
+gate, fail-open included (`caddy`).
 
 Until 20.12.2026 every tree was rsynced every 15 seconds: each pass stat'ed every mirrored file through virtiofs
 (317 thousand with many work trees) and kept the OrbStack helper at 54–68 % CPU.

@@ -17,7 +17,7 @@ O="$(cd "$(dirname "$0")" && pwd)"; export CODEINTEL_DIR="$O"
 . "$O/bin/lib.sh"
 
 LEGACY="codeintel-docs codeintel-graph codeintel-serena codeintel-worklog codeintel-rules"
-FIXED_VOLUMES="codeintel-docs-data codeintel-docs-config codeintel-docs-src codeintel-graph-db codeintel-serena-data codeintel-worklog-data ${RULES_VOLUME:-codeintel-rules-data}"
+FIXED_VOLUMES="codeintel-docs-data codeintel-docs-config codeintel-docs-src codeintel-graph-db codeintel-serena-data codeintel-serena-gate codeintel-worklog-data ${RULES_VOLUME:-codeintel-rules-data}"
 
 compose_services() { case "$1" in
   docs) echo docs ;; graph) echo codeintel-graph ;; worklog) echo codeintel-worklog ;; rules) echo codeintel-rules ;;
