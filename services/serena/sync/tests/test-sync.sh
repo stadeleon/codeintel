@@ -203,6 +203,17 @@ check "timeout 0: the call is answered at once, marked timeout" gate_says timeou
 check "... and the check still finishes in the background" wait_for 10 mirror_has 0/app/src/h.py
 stop
 
+# a client that half-closes after its request (socat, curl --http1.0 …) while the check takes longer than socat's
+# default 0.5 s: measured live 20.12.2026 — the answer was dropped. A big new tree makes the gate pass slow.
+setup; GS="$W/case/gate.sock"
+mkdir -p "$S/0/app/big"; i=0; while [ $i -lt 20000 ]; do : > "$S/0/app/big/f$i"; i=$((i + 1)); done
+start SYNC_EVENTS=0 SYNC_SCAN_INTERVAL=600 SYNC_GATE_SOCKET="$GS" SYNC_GATE_CACHE=0 SYNC_GATE_TIMEOUT=3
+wait_for 30 test -S "$GS" || bad "precondition: no socket"
+rm -rf "$S/0/app/big"; mkdir -p "$S/0/app/big2"; i=0; while [ $i -lt 20000 ]; do : > "$S/0/app/big2/g$i"; i=$((i + 1)); done
+t0=$(date +%s); r=$(gate | tr -d '\r'); t1=$(date +%s)
+check "a half-closing client still gets the answer of a slow check ($((t1 - t0))s)" sh -c "echo '$r' | grep -qi '^X-Codeintel-Sync: \(fresh\|timeout\)'"
+stop
+
 setup; GS="$W/case/gate.sock"
 start SYNC_SCAN_INTERVAL=600 SYNC_DEBOUNCE=60 SYNC_MAX_WAIT=120 SYNC_GATE_SOCKET="$GS" SYNC_GATE_CACHE=0 SYNC_GATE_TIMEOUT=3
 wait_for 10 test -S "$GS" || bad "precondition: no socket"

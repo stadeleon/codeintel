@@ -216,7 +216,10 @@ gate_pass() {   # gate_pass <request id>: a fresh mirror for a Serena call, unle
 
 gate_start() {   # the listener: one handler process per connection (this script with --gate)
   rm -f "$GATE_SOCK"
-  socat "UNIX-LISTEN:$GATE_SOCK,fork,mode=666,unlink-early" "EXEC:sh $SELF --gate" 2>/dev/null &
+  # -t: after the client half-closes, socat waits this long for the handler before dropping it (default 0.5 s —
+  # shorter than a check); the handler answers within GATE_TIMEOUT, so a little more than that is enough
+  socat -t "$((GATE_TIMEOUT + 2))" "UNIX-LISTEN:$GATE_SOCK,fork,mode=666,unlink-early" "EXEC:sh $SELF --gate" \
+    2>/dev/null &
   GPID=$!
 }
 
