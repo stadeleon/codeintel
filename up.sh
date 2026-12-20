@@ -2,7 +2,7 @@
 # Start or update codeintel as ONE compose project (`codeintel`, ./compose.yaml). Idempotent.
 #
 #   ./up.sh                      every service
-#   ./up.sh rules worklog        only the named services (docs graph serena worklog rules portal), recreated
+#   ./up.sh rules worklog        only the named services (docs graph serena serena-sync worklog rules portal), recreated
 #   ./up.sh --generate-only      write the generated files and stop (then `docker compose config` shows the result)
 #
 # Steps: refuse while containers of the old per-service projects (codeintel-docs, -graph, ...) exist; make the proxy
@@ -22,7 +22,8 @@ FIXED_VOLUMES="codeintel-docs-data codeintel-docs-config codeintel-docs-src code
 compose_services() { case "$1" in
   docs) echo docs ;; graph) echo codeintel-graph ;; worklog) echo codeintel-worklog ;; rules) echo codeintel-rules ;;
   serena) echo codeintel-serena codeintel-serena-caddy codeintel-serena-sync ;; portal) echo codeintel-portal ;;
-  *) die "unknown service $1 (docs graph serena worklog rules portal)" ;;
+  serena-sync) echo codeintel-serena-sync ;;   # the mirror sync alone: Serena keeps running, no seeding
+  *) die "unknown service $1 (docs graph serena serena-sync worklog rules portal)" ;;
 esac; }
 
 gen_only=0; names=()

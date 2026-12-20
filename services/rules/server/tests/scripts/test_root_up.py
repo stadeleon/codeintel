@@ -124,6 +124,18 @@ class RootUp(unittest.TestCase):
         self.assertNotIn("seed --force", self.ran())
         self.assertNotEqual(self.up("nope").returncode, 0)
 
+    def test_serena_sync_alone(self):
+        # the mirror sync is rebuilt and recreated on its own: Serena and its caddy keep running, no seeding
+        self.volumes.write_text("\n".join(FIXED) + "\n")
+        r = self.up("serena-sync")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        d = [l.rstrip() for l in self.docker()]
+        self.assertIn(f"docker compose -f {self.core}/compose.yaml up -d --build codeintel-serena-sync", d)
+        self.assertFalse([l for l in d if " up " in l and ("codeintel-serena " in l + " " or "serena-caddy" in l)], d)
+        self.assertFalse([l for l in d if "--force-recreate" in l], d)
+        self.assertNotIn("seed --force", self.ran())
+        self.assert_never_destructive()
+
     def test_portal_by_name_and_its_inputs(self):
         self.volumes.write_text("\n".join(FIXED) + "\n")
         r = self.up("portal")

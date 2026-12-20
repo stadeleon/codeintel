@@ -56,7 +56,7 @@ SHIP_EXTRA_GATES += codeintel-guards
 
 .PHONY: codeintel-help codeintel-images codeintel-copy codeintel-guards codeintel-arch-py \
         codeintel-arch-go codeintel-arch-ts codeintel-semgrep codeintel-semgrep-selftest codeintel-semgrep-all \
-        codeintel-status codeintel-reindex
+        codeintel-status codeintel-reindex codeintel-serena-sync
 
 codeintel-help: ## [оверлей] Цілі «Код-інтелекту»
 	@echo 'codeintel-guards      — усі сторожі (гейт): arch-py arch-go arch-ts semgrep'
@@ -67,6 +67,7 @@ codeintel-help: ## [оверлей] Цілі «Код-інтелекту»
 	@echo 'codeintel-semgrep-all — правила Semgrep разом із WARNING-підказками (не гейт)'
 	@echo 'codeintel-status      — стан сервісів MCP'
 	@echo 'codeintel-reindex     — переіндексувати граф коду: [CODEINTEL_PROJECT=<проєкт>, типово за каталогом] [REF=гілка, типово branch проєкту]'
+	@echo 'codeintel-serena-sync — дзеркало Serena свіже ЗАРАЗ: повний прохід синхронізації й очікування його кінця'
 	@echo 'Дерево: $(CODEINTEL_TREE)   оверлей: $(CODEINTEL_DIR)   приватний: $(CODEINTEL_PRIVATE_DIR)'
 
 codeintel-images: ## [оверлей] Зібрати образи сторожів, якщо їх немає
@@ -189,3 +190,6 @@ codeintel-status: ## [оверлей] Стан сервісів MCP через d
 
 codeintel-reindex: ## [оверлей] Переіндексувати граф коду: make codeintel-reindex [CODEINTEL_PROJECT=<ім'я з codeintel-projects.yaml>] [REF=<ref>]
 	@$(CODEINTEL_DIR)/services/graph/reindex.sh $(if $(CODEINTEL_PROJECT),--project $(CODEINTEL_PROJECT)) $(REF)
+
+codeintel-serena-sync: ## [оверлей] Дзеркало Serena свіже зараз: повний прохід синхронізації (зазвичай — за подіями файлів)
+	@$(CODEINTEL_DIR)/bin/serena-sync-now.sh

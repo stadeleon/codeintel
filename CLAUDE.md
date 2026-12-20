@@ -62,7 +62,7 @@ secrets.env     tokens (mode 600, git-ignored)
 - Tests run in containers only:
   `services/rules/run-tests.sh` (unit + JS page logic + script tests, the widest suite; `--from-archive <ref>`
   runs it on a clean `git archive`), `services/worklog/run-tests.sh`, `services/portal/run-tests.sh` (unit tests + single
-  sign-in on a real Caddy), graph:
+  sign-in on a real Caddy), `services/serena/run-tests.sh` (the mirror sync: events, debounce, full passes), graph:
   `docker run --rm --network none -e PYTHONPATH=/opt/graph -v "$PWD/services/graph/server:/srv:ro"
   --entrypoint python codeintel-graph:scip2kuzu-2 -m unittest discover -s /srv/tests`. Real-data tests live in the overlay
   (`$CODEINTEL_PRIVATE_DIR/tests/run-all.sh`).

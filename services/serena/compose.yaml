@@ -70,10 +70,18 @@ services:
   codeintel-serena-sync:
     build:
       context: ./sync
-    image: codeintel-serena-sync:3.5.2-local
+    image: codeintel-serena-sync:3.5.2-inotify-1
     container_name: codeintel-serena-sync
     environment:
-      SYNC_INTERVAL: "15"
+      # Works on any container runtime (sync/sync.sh, README «When the mirror is refreshed»): every SYNC_SCAN_INTERVAL
+      # seconds a change detector (directory mtimes + git index, per tree) rsyncs only the trees that changed; a full
+      # pass at start, every SYNC_INTERVAL seconds and on demand (make codeintel-serena-sync). File events, when the
+      # runtime delivers them into bind mounts, are an accelerator used only after they were seen working: a changed
+      # tree then follows SYNC_DEBOUNCE quiet seconds after an edit (at most SYNC_MAX_WAIT).
+      SYNC_SCAN_INTERVAL: "30"
+      SYNC_INTERVAL: "600"
+      SYNC_DEBOUNCE: "10"
+      SYNC_MAX_WAIT: "60"
     # Sources (host roots :ro -> /src/<i>) and mirror volumes (/mirror/<i>): added by the override, with
     # SYNC_ROOTS and SYNC_ROOT_<i>_KEEP / _EXCLUDES (projects.py serena-override).
     volumes: []
