@@ -136,5 +136,6 @@ login, cookie flags, `next`, logout and the owner branch. A second Caddy without
 control. Random keys per run, unique container names, nothing live is touched.
 
 Python dependencies: `server/requirements-lock.txt`, compiled with uv 0.9.5 (`uv pip compile requirements.in
---generate-hashes --exclude-newer 2026-11-03 --python-version 3.12 --python-platform linux`). The same versions as the
+--generate-hashes --exclude-newer 2026-12-07 --exclude-newer-package mcp=2026-12-19 --exclude-newer-package
+mcp-types=2026-12-19 --python-version 3.12 --python-platform linux`; mcp 2.4.0 — owner's decision 21.12.2026). The same versions as the
 worklog image, without dulwich and urllib3.

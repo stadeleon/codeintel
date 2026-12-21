@@ -5,11 +5,15 @@ version or deletes data: that is the owner's job, on the page. This module never
 service (DESIGN 13.8), which never overwrites what the owner set."""
 from __future__ import annotations
 
+import functools
+import inspect
 import json
 from typing import Any
 
 import anyio
-from mcp.server.fastmcp import FastMCP
+from mcp import MCPError
+from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
 
 from application.catalogue_queries import CatalogueQueries
 from application.discover import Discover
@@ -22,7 +26,45 @@ _OUT_KEYS = ("run_id", "rule_id", "severity", "severity_source", "path", "line",
              "suite", "branch", "outside_profile")
 
 
-def register_mcp_tools(mcp: FastMCP, *, queries: Queries, catalogue: CatalogueQueries, ingest: RunIngest,
+
+class McpToolServer(MCPServer):
+    """MCPServer whose tools keep the mcp 1.x error contract: the text of the exception a tool raises reaches the
+    caller («Error executing tool <name>: <text>»). SDK 2.x shows only «Error executing tool <name>» unless the tool
+    raised ToolError, and our tools say why with ValueError & co. (e.g. an unknown project lists the projects).
+    MCPError stays a protocol error (top-level JSON-RPC), as the SDK intends."""
+
+    def tool(self, *args: Any, **kwargs: Any) -> Any:
+        register = super().tool(*args, **kwargs)
+
+        def decorate(fn: Any) -> Any:
+            register(_reveal_errors(fn))
+            return fn  # the module keeps the plain function: direct callers (tests) still see its own exceptions
+        return decorate
+
+
+def _reveal_errors(fn: Any) -> Any:
+    if inspect.iscoroutinefunction(fn):
+        @functools.wraps(fn)
+        async def wrapper(*a: Any, **kw: Any) -> Any:
+            try:
+                return await fn(*a, **kw)
+            except (ToolError, MCPError):
+                raise
+            except Exception as exc:
+                raise ToolError(str(exc)) from exc
+    else:
+        @functools.wraps(fn)
+        def wrapper(*a: Any, **kw: Any) -> Any:
+            try:
+                return fn(*a, **kw)
+            except (ToolError, MCPError):
+                raise
+            except Exception as exc:
+                raise ToolError(str(exc)) from exc
+    return wrapper
+
+
+def register_mcp_tools(mcp: MCPServer, *, queries: Queries, catalogue: CatalogueQueries, ingest: RunIngest,
                        mcp_max_bytes: int, discover: Discover | None = None,
                        discovery: DiscoveryQueries | None = None) -> None:
     async def run(fn: Any) -> Any:

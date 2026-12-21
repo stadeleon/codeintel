@@ -2,7 +2,7 @@
 
   docker run --rm --network none -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONPATH=/opt/rules/tests:/opt/rules \
     -v "$PWD/server:/opt/rules" -v "$PWD/../../examples/private/rules/rules.yaml:/rules.yaml:ro" -v "$PWD/discovery:/discovery:ro" -v <guards dir with go/golangci.yml>:/guards:ro -v <semgrep rules dir>:/semgrep:ro \
-    -w /opt/rules --entrypoint python codeintel-rules:0.1.0 tests/js/gen_structure_fixtures.py
+    -w /opt/rules --entrypoint python codeintel-rules:0.2.0 tests/js/gen_structure_fixtures.py
 
 Two scenarios, both through the real routes (no stand-ins except the code graph, a double that answers like codeintel-graph):
 

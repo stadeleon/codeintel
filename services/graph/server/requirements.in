@@ -1,5 +1,9 @@
 kuzu==0.11.3
-mcp==1.30.0
+# mcp 2.4.0 (2026-12-18): MCP spec 2026-07-28 next to the handshake era (initialize, up to 2025-11-25).
+# EXCEPTION to the 14-day hold — owner's decision 21.12.2026: latest MCP SDK/docs regardless of the 14-day cooldown.
+# Compiled with --exclude-newer 2026-12-07 --exclude-newer-package mcp=2026-12-19 --exclude-newer-package
+# mcp-types=2026-12-19: only these two are newer, every other dependency keeps the hold.
+mcp==2.4.0
 grpcio-tools==1.85.0
 # PyYAML: codeintel-projects.yaml (projects.py); same pin and hashes as services/worklog (2026-11-21)
 pyyaml==6.0.3

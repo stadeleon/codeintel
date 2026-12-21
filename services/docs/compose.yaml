@@ -5,8 +5,17 @@ name: codeintel-docs
 
 services:
   docs:
-    # 3.4.1 — реліз 2026-10-25 (GitHub releases), образ зібрано 2026-10-25T17:04Z.
-    image: ghcr.io/arabold/docs-mcp-server:3.4.1@sha256:3176256f0716fae6052b3350795e9117bff36ef3acbe9ef5f46b2b47033f4f41
+    # 3.7.0 — реліз 2026-12-21 (GitHub releases). ВИНЯТОК із 14-денної витримки — owner's decision 21.12.2026: latest
+    # MCP SDK/docs regardless of the 14-day cooldown. Digest — індекс образу (усі архітектури).
+    # 3.7.0 змінює --read-only (PR #714): сховище відкривається лише на читання, міграції лише ПЕРЕВІРЯЮТЬСЯ — сервер
+    # не стартує, поки є незастосована. Тому ../../up.sh перед стартом docs застосовує їх один раз (`list` цим образом,
+    # без мережі). Перевірено на копії індексу 21.12: старий том → відмова й нуль записів; після міграції —
+    # discover 2026-07-28, initialize 2025-11-25, list_libraries, пошук; БД під час роботи побайтово незмінна;
+    # index.sh (scrape/remove через docker exec) поруч із read-only сервером пише, і сервер бачить нове.
+    # Між 3.4.1 і 3.7.0: 3.5.0 мігрує SQLite-сховище в томі codeintel-docs-data (тимчасові файли — там же), потребує
+    # Node ≥ 22.14 (в образі); 3.6.0 — повторне індексування прибирає сторінки, що більше не підпадають під опції,
+    # нові локальні скрапи за замовчуванням поважають .gitignore (наявні бібліотеки — ні). Див. README.md.
+    image: ghcr.io/arabold/docs-mcp-server:3.7.0@sha256:8ff4ba91a9a4b3497da2237f150ac30c1f36ba3bd25f47ae1f2f7cd30fab707a
     container_name: codeintel-docs
     # Типова команда образу: веб-UI + API + MCP (/mcp streamable HTTP, /sse застарілий) на 6280.
     # --read-only: MCP реєструє лише інструменти читання (search_docs, read_page, list_pages,

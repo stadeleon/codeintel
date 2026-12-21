@@ -1,4 +1,4 @@
-"""A fake codeintel-graph for the tests (the real ``mcp`` package, FastMCP, streamable HTTP on loopback; no network).
+"""A fake codeintel-graph for the tests (the real ``mcp`` package, MCPServer, streamable HTTP on loopback; no network).
 
 It answers like the real server: ``graph_info(project)`` and ``cypher(query, limit, project) -> list[dict]`` (a list answer: one text
 block per row plus the structured form), records every call and takes its answers from ``state``.
@@ -9,7 +9,8 @@ import threading
 import time
 
 import uvicorn
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
 
 
 class GraphDouble:
@@ -25,14 +26,14 @@ class GraphDouble:
         self.calls.clear()
         self.state.update(info={"sha": "a" * 40, "stale": False}, refs=[], file_refs=[], fail=None)
 
-    def _build(self) -> FastMCP:
-        mcp = FastMCP("graph-double", host="127.0.0.1", port=self.port)
+    def _build(self) -> MCPServer:
+        mcp = MCPServer("graph-double")
 
         @mcp.tool()
         def graph_info(project: str | None = None) -> dict:
             self.calls.append(("graph_info", {"project": project}))
             if self.state["fail"]:
-                raise ValueError(self.state["fail"])
+                raise ToolError(self.state["fail"])
             return dict(self.state["info"])
 
         @mcp.tool()

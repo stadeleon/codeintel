@@ -65,7 +65,7 @@ secrets.env     tokens (mode 600, git-ignored)
   sign-in on a real Caddy), `services/serena/run-tests.sh` (the mirror sync: detector, events, full passes, the sync gate; the gate
   on a real Caddy, fail-open), graph:
   `docker run --rm --network none -e PYTHONPATH=/opt/graph -v "$PWD/services/graph/server:/srv:ro"
-  --entrypoint python codeintel-graph:scip2kuzu-2 -m unittest discover -s /srv/tests`. Real-data tests live in the overlay
+  --entrypoint python codeintel-graph:scip2kuzu-3 -m unittest discover -s /srv/tests`. Real-data tests live in the overlay
   (`$CODEINTEL_PRIVATE_DIR/tests/run-all.sh`).
 - A change to running code is not live until the image is rebuilt and the container recreated
   (`up.sh`). The code on disk and the code that runs are two different claims.
@@ -130,6 +130,16 @@ timeout.
 Images by exact tag **and** digest, Python from lock files installed with `--no-deps`, npm with a committed
 lock file and `--frozen-lockfile`/`npm ci`. Never `latest`, `next`, a bare name or a major-only tag; no
 pre-release builds. An upgrade is a deliberate change with its own commit, diff and test run.
+
+**«Latest» and «current version» are measured, never remembered.** Before any statement about the latest or
+current version of a dependency, an image or the MCP specification, run `bin/check-updates.sh` (in a project
+`make codeintel-check-updates`) or ask the registry itself; knowledge from training or an earlier session is
+stale by construction. The tool collects every pin of the tree (requirements.in, Serena's lock, npm and
+`go install` pins in Dockerfiles, image references in Dockerfiles, compose files, scripts and `codeintel.mk`)
+and prints «pinned / latest / behind / age» plus the newest MCP spec revision; it only reads, never upgrades.
+New releases are held 14 days before pinning (lock `--exclude-newer` = date − 14 days); a younger one is an
+exception with its reason written next to the pin (e.g. mcp 2.4.0 and Grounded Docs 3.7.0, owner's decision
+21.12.2026); by default the update waits until the hold is over.
 
 ### Data safety
 - All state lives in **named volumes**: `codeintel-graph-{db,scip,src,cache}`, `codeintel-gomod`,

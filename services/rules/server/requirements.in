@@ -1,3 +1,9 @@
-mcp==1.30.0
+# mcp 2.4.0 (2026-12-18): MCP spec 2026-07-28 next to the handshake era (initialize, up to 2025-11-25).
+# EXCEPTION to the 14-day hold — owner's decision 21.12.2026: latest MCP SDK/docs regardless of the 14-day cooldown.
+# Compiled with --exclude-newer 2026-12-07 --exclude-newer-package mcp=2026-12-19 --exclude-newer-package
+# mcp-types=2026-12-19: only these two are newer, every other dependency keeps the hold.
+mcp==2.4.0
+# httpx: our own code/tests (TestClient) import it; mcp 2.x no longer pulls it in (it uses httpx2)
+httpx==0.28.1
 PyYAML==6.0.3
 defusedxml==0.7.1

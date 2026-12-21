@@ -2,7 +2,7 @@
 name: codeintel-graph
 services:
   codeintel-graph:
-    image: codeintel-graph:scip2kuzu-2
+    image: codeintel-graph:scip2kuzu-3
     build: ./server
     container_name: codeintel-graph
     restart: unless-stopped

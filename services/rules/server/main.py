@@ -8,7 +8,6 @@ import logging
 import os
 from typing import Any
 
-from mcp.server.fastmcp import FastMCP
 from mcp.server.transport_security import TransportSecuritySettings
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
@@ -41,7 +40,7 @@ from adapters.driven.tool_exceptions_files import GuardFiles
 from adapters.driven.yaml_catalogue_source import YamlCatalogueSource
 from adapters.driving.auth import TokenGuard
 from adapters.driving.http_api import register_catalogue_routes, register_project_routes
-from adapters.driving.mcp_tools import register_mcp_tools
+from adapters.driving.mcp_tools import McpToolServer, register_mcp_tools
 from adapters.driving.pages import login_page, register_pages
 from application.catalogue_queries import CatalogueQueries
 from application.catalogues import CatalogueCache
@@ -108,15 +107,17 @@ def create_app(*, data_dir: str, registry_path: str, mappings_dir: str, catalogu
     catalogue_store = SqliteCatalogueStore(os.path.join(data_dir, "catalogue.db"))
     catalogue_source = YamlCatalogueSource(GitTree(catalogue_dir))
     hosts = _allowed_hosts()
-    mcp = FastMCP(
+    mcp = McpToolServer(
         "codeintel-rules",
         instructions="Architecture rules catalogue, per-project settings and check results. "
                      "Every tool takes a required `project`; there are no tools that change settings.",
-        host="0.0.0.0", port=PORT, streamable_http_path="/mcp", stateless_http=True, json_response=True,
+    )
+    # transport options (SDK 2.x: on the app); one app serves both protocol eras (MCP-Protocol-Version header)
+    http_options: dict[str, Any] = dict(
+        streamable_http_path="/mcp", stateless_http=True, json_response=True,
         transport_security=TransportSecuritySettings(
             enable_dns_rebinding_protection=True, allowed_hosts=hosts,
-            allowed_origins=[f"http://{h}" for h in hosts]),
-    )
+            allowed_origins=[f"http://{h}" for h in hosts]))
 
     @mcp.custom_route("/healthz", methods=["GET"])
     async def healthz(_: Request) -> Response:
@@ -179,7 +180,7 @@ def create_app(*, data_dir: str, registry_path: str, mappings_dir: str, catalogu
     register_pages(mcp, lambda: {key: ref.title for key, ref in projects.items()})
 
     log.info("projects: %s; raw reports kept %s days", ", ".join(sorted(projects)), cfg.raw_days)
-    guard = TokenGuard(mcp.streamable_http_app(), token, login_page=login_page(), owner_token=owner_token)
+    guard = TokenGuard(mcp.streamable_http_app(**http_options), token, login_page=login_page(), owner_token=owner_token)
     guard.discovery = discover  # type: ignore[attr-defined]  # the poller thread (main) and the tests reach discovery here
     discover.start()  # every project of the registry is counted once; a repeat start is `deduped`
     return guard

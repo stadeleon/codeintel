@@ -3,7 +3,7 @@
 name: codeintel-rules
 services:
   codeintel-rules:
-    image: ${RULES_IMAGE:-codeintel-rules:0.1.0}
+    image: ${RULES_IMAGE:-codeintel-rules:0.2.0}
     build: ./server
     container_name: ${RULES_CONTAINER:-codeintel-rules}
     restart: unless-stopped

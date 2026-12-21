@@ -4,7 +4,7 @@
 # No volume: sessions are signed cookies, the registry is read from the private overlay (read-only).
 services:
   codeintel-portal:
-    image: codeintel-portal:0.1.0
+    image: codeintel-portal:0.2.0
     build: ./server
     container_name: codeintel-portal
     restart: unless-stopped

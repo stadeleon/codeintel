@@ -1,5 +1,6 @@
 # codeintel-worklog: облік робіт (MCP + сторінка + Jira). Python deps лише з хешованого lock,
-# зібраного uv 0.13.6 з --exclude-newer 2026-11-03 (витримка 14 днів); див. ../README.md.
+# зібраного uv 0.9.5 з --exclude-newer 2026-12-07 (витримка 14 днів), крім mcp/mcp-types 2.4.0
+# (--exclude-newer-package …=2026-12-19: рішення замовника 21.12.2026, див. requirements.in); див. ../README.md.
 FROM python:3.12.16-slim-trixie@sha256:962f801b08c870ac2a51b72bf02dae38c9a4162319e5e882ec244e198188d54e
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 WORKDIR /opt/worklog

@@ -77,6 +77,19 @@ for v in $FIXED_VOLUMES $mirrors; do
   docker volume inspect "$v" >/dev/null 2>&1 || { docker volume create --label codeintel=1 "$v" >/dev/null; say "volume $v created"; }
 done
 
+# Grounded Docs 3.7.0+ in --read-only mode only checks the store's migrations and refuses to start while one is pending.
+# So the old server stops, the image of compose applies pending migrations once (`list` opens the store writable; on a
+# migrated store it changes nothing), then compose starts the read-only server. No network for this step.
+if want docs; then
+  docs_img="$(sed -n 's/^ *image: *\(ghcr\.io\/arabold\/docs-mcp-server:[^ ]*\).*/\1/p' "$O/services/docs/compose.yaml")"
+  [ -n "$docs_img" ] || die "no docs image in services/docs/compose.yaml"
+  docker stop codeintel-docs >/dev/null 2>&1 || true
+  say "docs: applying pending migrations of the store (read-only servers cannot)"
+  docker run --rm --network none --mount type=volume,source=codeintel-docs-data,target=/data \
+    -e DOCS_MCP_TELEMETRY=false -e DOCS_MCP_APP_TELEMETRY_ENABLED=false "$docs_img" list >/dev/null \
+    || die "docs: the store migration failed (docker logs of the step above); the read-only server was not started"
+fi
+
 # shellcheck disable=SC2086
 docker compose -f "$O/compose.yaml" up -d --build $targets
 recreate=""; for s in codeintel-rules codeintel-worklog; do want "$s" && recreate="$recreate $s"; done

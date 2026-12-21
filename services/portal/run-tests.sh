@@ -5,7 +5,7 @@
 # Builds the image from this tree when it is missing (the build needs the network once, for pip).
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
-IMG="${PORTAL_TEST_IMAGE:-codeintel-portal:0.1.0}"
+IMG="${PORTAL_TEST_IMAGE:-codeintel-portal:0.2.0}"
 docker image inspect "$IMG" >/dev/null 2>&1 || docker build -q -t "$IMG" "$HERE/server" >/dev/null || exit 1
 rc=0
 docker run --rm --network none -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONPATH=/opt/portal \

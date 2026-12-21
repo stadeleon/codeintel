@@ -8,7 +8,7 @@ set -eu
 O="${CODEINTEL_DIR:-$(cd "$(dirname "$0")/.." && pwd)}"
 PRIV="${CODEINTEL_PRIVATE_DIR:-$([ -d "$O/private" ] && echo "$O/private" || echo "$(cd "$O/.." && pwd)/codeintel-private")}"
 REG="${CODEINTEL_PROJECTS:-$PRIV/codeintel-projects.yaml}"
-IMG="${CODEINTEL_GRAPH_IMAGE:-codeintel-graph:scip2kuzu-2}"
+IMG="${CODEINTEL_GRAPH_IMAGE:-codeintel-graph:scip2kuzu-3}"
 [ -f "$REG" ] || { echo "codeintel-projects: ERROR: no registry $REG (start from examples/private/codeintel-projects.yaml)" >&2; exit 1; }
 run() { # the registry reader: in the graph server image (CODEINTEL_PYRUN in tests: a python with PyYAML)
   if [ -n "${CODEINTEL_PYRUN:-}" ]; then

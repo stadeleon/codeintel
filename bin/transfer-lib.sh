@@ -2,7 +2,7 @@
 # Runtimes run in containers; two seams let tests run them directly:
 #   CODEINTEL_PYRUN  command that runs bin/project_transfer.py (default: python of the graph server image, no network)
 #   CODEINTEL_GIT    git command (default: alpine/git in a container)
-TRANSFER_PY_IMAGE="${CODEINTEL_GRAPH_IMAGE:-codeintel-graph:scip2kuzu-2}"
+TRANSFER_PY_IMAGE="${CODEINTEL_GRAPH_IMAGE:-codeintel-graph:scip2kuzu-3}"
 TRANSFER_GIT_IMAGE="alpine/git:v2.47.2"
 PY_RO=(); PY_RW=()   # directories the helper may read / write (mounted at the same path)
 

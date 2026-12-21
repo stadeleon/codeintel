@@ -239,6 +239,41 @@ def mcp_initialize(client) -> None:
                                    "clientInfo": {"name": "t", "version": "1"}})
 
 
+# ---------------------------------------------------------------- the two protocol eras (MCP spec 2026-07-28)
+# Handshake era (up to 2025-11-25): `initialize`, then requests. Modern era (2026-07-28): no handshake, every request
+# carries the version in the MCP-Protocol-Version header and in params._meta (wire measured with the mcp 2.x client).
+LEGACY_VERSION = "2025-11-25"
+MODERN_VERSION = "2026-07-28"
+
+
+def modern_meta() -> dict:
+    return {"io.modelcontextprotocol/protocolVersion": MODERN_VERSION,
+            "io.modelcontextprotocol/clientInfo": {"name": "t", "version": "1"},
+            "io.modelcontextprotocol/clientCapabilities": {}}
+
+
+def mcp_modern_raw(client, method: str, params: dict | None = None, *, token: bool = True, rid: int = 1):
+    """One stateless 2026-07-28 request as the SDK client sends it; returns the HTTP response."""
+    hdr = {"Accept": MCP_ACCEPT, "MCP-Protocol-Version": MODERN_VERSION, "Mcp-Method": method}
+    if token:
+        hdr.update(Env.H)
+    if method == "tools/call" and params:
+        hdr["Mcp-Name"] = params["name"]
+    p = dict(params or {})
+    p["_meta"] = {**modern_meta(), **p.get("_meta", {})}
+    return client.post("/mcp", headers=hdr, json={"jsonrpc": "2.0", "id": rid, "method": method, "params": p})
+
+
+def mcp_modern(client, method: str, params: dict | None = None, *, rid: int = 1) -> dict:
+    r = mcp_modern_raw(client, method, params, rid=rid)
+    assert r.status_code == 200, r.text
+    text = r.text
+    if "data:" in text:
+        text = next(line[5:].strip() for line in text.splitlines() if line.startswith("data:"))
+        return json.loads(text)
+    return r.json()
+
+
 def mcp_tools(client) -> list[dict]:
     mcp_initialize(client)
     return mcp_rpc(client, "tools/list", rid=2)["result"]["tools"]

@@ -14,8 +14,8 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 RULES="$(cd "$HERE/../../.." && pwd)"
 OVERLAY="${RULES_OVERLAY_DIR:-$(cd "$RULES/../.." && pwd)}"  # overridable to try an older bin/ (the script must fail on it)
 CADDY_IMG="${RULES_CADDY_IMAGE:-caddy:2.11.4-alpine}"
-CLIENT_IMG="codeintel-rules-scripts-test:0.1.0"
-BASE="${RULES_TEST_IMAGE:-codeintel-rules:0.1.0}"
+CLIENT_IMG="codeintel-rules-scripts-test:0.3.0"
+BASE="${RULES_TEST_IMAGE:-codeintel-rules:0.2.0}"
 if ! command -v docker >/dev/null 2>&1 || ! docker image inspect "$CADDY_IMG" >/dev/null 2>&1; then
   echo "SKIP: caddy-redaction — немає docker або локального образу $CADDY_IMG (RULES_CADDY_IMAGE)"; exit 0
 fi

@@ -25,8 +25,8 @@ SERVER="$(cd "$HERE/../.." && pwd)"
 RULES="$(cd "$SERVER/.." && pwd)"
 OVERLAY="${RULES_OVERLAY_DIR:-$(cd "$RULES/../.." && pwd)}"
 CADDY_IMG="${RULES_CADDY_IMAGE:-caddy:2.11.4-alpine}"
-CLIENT_IMG="codeintel-rules-scripts-test:0.1.0"
-BASE="${RULES_TEST_IMAGE:-codeintel-rules:0.1.0}"
+CLIENT_IMG="codeintel-rules-scripts-test:0.3.0"
+BASE="${RULES_TEST_IMAGE:-codeintel-rules:0.2.0}"
 if ! command -v docker >/dev/null 2>&1 || ! docker image inspect "$CADDY_IMG" >/dev/null 2>&1 || ! docker image inspect "$BASE" >/dev/null 2>&1; then
   echo "SKIP: caddy-owner-gate — немає docker або локальних образів $CADDY_IMG / $BASE"; exit 0
 fi

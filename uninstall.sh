@@ -72,7 +72,7 @@ else
 fi
 if [ $purge = 1 ]; then
   docker image rm codeintel-serena:2.1.0-local >/dev/null 2>&1 || true
-  docker image rm codeintel-portal:0.1.0 >/dev/null 2>&1 || true   # no volume: sessions are signed cookies
+  docker image rm codeintel-portal:0.2.0 >/dev/null 2>&1 || true   # no volume: sessions are signed cookies
   docker image rm codeintel-guard-py:importlinter-2.15 codeintel-guard-ts:depcruise-18.7.0 >/dev/null 2>&1 || true
   docker volume rm codeintel-gomod >/dev/null 2>&1 || true
   docker network rm codeintel-net >/dev/null 2>&1 || true

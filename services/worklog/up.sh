@@ -22,7 +22,7 @@ mkdir -p "$HERE/secrets" && chmod 700 "$HERE/secrets"
 docker volume create codeintel-worklog-data >/dev/null
 docker compose -p codeintel-worklog -f "$HERE/compose.yaml" build -q
 pyrun() { docker run --rm --network none -e PYTHONDONTWRITEBYTECODE=1 -v "$HERE/server:/o:ro" \
-  -v "$WORKLOG_PROJECTS_FILE:/p.yaml:ro" -w /o --entrypoint python codeintel-worklog:0.1.0 /o/projects.py /p.yaml "$@"; }
+  -v "$WORKLOG_PROJECTS_FILE:/p.yaml:ro" -w /o --entrypoint python codeintel-worklog:0.2.0 /o/projects.py /p.yaml "$@"; }
 # Закриття днів із комітами: .git проєктів з day_close.git монтується лише для читання, гілка — з реєстру оверлею.
 GIT_IDS="$(pyrun git-projects)" || die "projects.yaml невалідний (див. вище)"
 # Файли секретів у репозиторіях проєктів (jira.repo_env): лише читання, під іменем jira.secrets.

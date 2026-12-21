@@ -8,7 +8,7 @@ from typing import Any
 
 import anyio
 import yaml
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
@@ -30,7 +30,7 @@ def _bad(field: str, message: str, status: int = 422) -> JSONResponse:
     return JSONResponse({"error": message, "field": field}, status_code=status)
 
 
-def register_catalogue_routes(mcp: FastMCP, import_catalogue: Callable[[str, bool], dict[str, Any]]) -> None:
+def register_catalogue_routes(mcp: MCPServer, import_catalogue: Callable[[str, bool], dict[str, Any]]) -> None:
     @mcp.custom_route("/api/catalogue/import", methods=["POST"])
     async def catalogue_import(req: Request) -> Response:
         try:
@@ -89,7 +89,7 @@ async def _respond(work: Callable[[], Any]) -> Response:
     return JSONResponse(result)
 
 
-def register_project_routes(mcp: FastMCP, *, ingest: RunIngest, queries: Queries, admin: ProjectAdmin,
+def register_project_routes(mcp: MCPServer, *, ingest: RunIngest, queries: Queries, admin: ProjectAdmin,
                             catalogue: CatalogueQueries, max_bytes: int, read_raw: Callable[[str, str], bytes | None],
                             raw_exists: Callable[[str, str], bool],
                             project_keys: Callable[[], list[str]], discover: Discover | None = None,

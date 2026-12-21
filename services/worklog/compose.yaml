@@ -2,7 +2,7 @@
 name: codeintel-worklog
 services:
   codeintel-worklog:
-    image: codeintel-worklog:0.1.0
+    image: codeintel-worklog:0.2.0
     build: ./server
     container_name: codeintel-worklog
     restart: unless-stopped

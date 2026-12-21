@@ -5,7 +5,9 @@
 """
 from __future__ import annotations
 
+import functools
 import hmac
+import inspect
 import math
 import logging
 import os
@@ -17,7 +19,9 @@ from typing import Any, Callable
 
 import anyio
 import yaml
-from mcp.server.fastmcp import FastMCP
+from mcp import MCPError
+from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
 from mcp.server.transport_security import TransportSecuritySettings
 from starlette.requests import Request
 from starlette.responses import FileResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
@@ -792,18 +796,55 @@ def instructions_from(path: str) -> str | None:
     return " ".join(v.split()) if isinstance(v, str) and v.strip() else None
 
 
+
+class _Server(MCPServer):
+    """MCPServer whose tools keep the mcp 1.x error contract: the text of the exception a tool raises reaches the
+    caller («Error executing tool <name>: <text>»). SDK 2.x shows only «Error executing tool <name>» unless the tool
+    raised ToolError, and our tools say why with ValueError & co. (e.g. an unknown project lists the projects).
+    MCPError stays a protocol error (top-level JSON-RPC), as the SDK intends."""
+
+    def tool(self, *args: Any, **kwargs: Any) -> Any:
+        register = super().tool(*args, **kwargs)
+
+        def decorate(fn: Any) -> Any:
+            register(_reveal_errors(fn))
+            return fn  # the module keeps the plain function: direct callers (tests) still see its own exceptions
+        return decorate
+
+
+def _reveal_errors(fn: Any) -> Any:
+    if inspect.iscoroutinefunction(fn):
+        @functools.wraps(fn)
+        async def wrapper(*a: Any, **kw: Any) -> Any:
+            try:
+                return await fn(*a, **kw)
+            except (ToolError, MCPError):
+                raise
+            except Exception as exc:
+                raise ToolError(str(exc)) from exc
+    else:
+        @functools.wraps(fn)
+        def wrapper(*a: Any, **kw: Any) -> Any:
+            try:
+                return fn(*a, **kw)
+            except (ToolError, MCPError):
+                raise
+            except Exception as exc:
+                raise ToolError(str(exc)) from exc
+    return wrapper
+
+
 def create_app(hub: Hub, token: str, instructions: str | None = None):
     if not token:
         raise RuntimeError("немає CODEINTEL_PROXY_TOKEN")
     hosts = _allowed_hosts()
-    mcp = FastMCP(
-        "codeintel-worklog",
-        instructions=instructions or DEFAULT_INSTRUCTIONS,
-        host="0.0.0.0", port=8813, streamable_http_path="/mcp", stateless_http=True, json_response=True,
+    mcp = _Server("codeintel-worklog", instructions=instructions or DEFAULT_INSTRUCTIONS)
+    # transport options (SDK 2.x: on the app); one app serves both protocol eras (MCP-Protocol-Version header)
+    http_options: dict[str, Any] = dict(
+        streamable_http_path="/mcp", stateless_http=True, json_response=True,
         transport_security=TransportSecuritySettings(
             enable_dns_rebinding_protection=True, allowed_hosts=hosts,
-            allowed_origins=[f"http://{h}" for h in hosts]),
-    )
+            allowed_origins=[f"http://{h}" for h in hosts]))
 
     async def run(fn, *a, **kw):
         return await anyio.to_thread.run_sync(lambda: fn(*a, **kw))
@@ -1228,7 +1269,7 @@ def create_app(hub: Hub, token: str, instructions: str | None = None):
         rep = await run(svc.commit, str(body.get("schedule_id", "")))
         return JSONResponse(rep, status_code=409 if rep.get("error") else 200)
 
-    return _Guard(mcp.streamable_http_app(), token)
+    return _Guard(mcp.streamable_http_app(**http_options), token)
 
 
 # ---------------------------------------------------------------- запуск

@@ -8,8 +8,8 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 SERVER="$(cd "$HERE/../.." && pwd)"
 RULES="$(cd "$SERVER/.." && pwd)"
 OVERLAY="$(cd "$RULES/../.." && pwd)"
-BASE="${RULES_TEST_IMAGE:-codeintel-rules:0.1.0}"
-IMG="codeintel-rules-scripts-test:0.2.0"
+BASE="${RULES_TEST_IMAGE:-codeintel-rules:0.2.0}"
+IMG="codeintel-rules-scripts-test:0.3.0"
 docker image inspect "$IMG" >/dev/null 2>&1 || docker build -q -t "$IMG" "$HERE" >/dev/null
 rc=0
 docker run --rm --network none -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONPATH=/opt/rules:/opt/rules/tests -e BASE_IMAGE="$BASE" \

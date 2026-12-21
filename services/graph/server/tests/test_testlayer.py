@@ -2,7 +2,7 @@
 
 Run inside the graph image (stdlib unittest, no extra deps):
   docker run --rm --network none -v <overlay>/services/graph/server/tests:/opt/graph/tests:ro \
-    --entrypoint python codeintel-graph:scip2kuzu-2 -m unittest discover -s /opt/graph/tests -v
+    --entrypoint python codeintel-graph:scip2kuzu-3 -m unittest discover -s /opt/graph/tests -v
 """
 from __future__ import annotations
 

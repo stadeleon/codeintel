@@ -5,7 +5,7 @@ Read-only: ``git ls-tree`` and ``git cat-file`` through ``GitCommitTree``; nothi
 and ``[from, to, line, type_only]`` edges (the flag matters: the project allowances of type-only imports match on it).  Run in the service image, the repository's ``.git`` mounted read-only:
 
     docker run --rm --network none -v <server dir>:/opt/rules:ro -v <repo>/.git:/g:ro -v <out dir>:/out -v <rules dir>/discovery:/discovery:ro \
-        -e PYTHONPATH=/opt/rules:/opt/rules/tests --entrypoint python codeintel-rules:0.1.0 \
+        -e PYTHONPATH=/opt/rules:/opt/rules/tests --entrypoint python codeintel-rules:0.2.0 \
         /opt/rules/tests/testdata/discovery/collect_structure.py /g <sha> /out/<name>-structure.json
 """
 from __future__ import annotations

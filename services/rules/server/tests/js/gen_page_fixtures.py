@@ -3,7 +3,7 @@
 Run (from services/rules):
   docker run --rm --network none -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONPATH=/opt/rules/tests:/opt/rules \
     -v "$PWD/server:/opt/rules" -v "$PWD/../../examples/private/rules/rules.yaml:/rules.yaml:ro" -w /opt/rules --entrypoint python \
-    codeintel-rules:0.1.0 tests/js/gen_page_fixtures.py
+    codeintel-rules:0.2.0 tests/js/gen_page_fixtures.py
 
 The fixtures are API responses as the pages read them, so the JS tests run on real shapes.
 ``test_page_fixtures.py`` fails when a fixture drifts from what the service answers now.

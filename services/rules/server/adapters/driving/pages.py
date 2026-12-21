@@ -9,7 +9,7 @@ import os
 import re
 from collections.abc import Callable
 
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 from starlette.requests import Request
 from starlette.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, Response
 
@@ -58,7 +58,7 @@ def _project_head(key: str, title: str, page: str) -> str:
         '</div></div>')
 
 
-def register_pages(mcp: FastMCP, projects: Callable[[], dict[str, str]]) -> None:
+def register_pages(mcp: MCPServer, projects: Callable[[], dict[str, str]]) -> None:
     """``projects`` returns ``{key: title}`` of the registry; a page of an unknown project is a 404."""
     with open(os.path.join(STATIC, "shell.html"), encoding="utf-8") as fh:
         shell = fh.read()

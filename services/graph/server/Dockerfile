@@ -1,6 +1,7 @@
 # codeintel-graph: SCIP -> Kuzu importer (scip2kuzu.py) + read-only MCP server (graph_mcp.py),
 # Streamable HTTP on :8811/mcp. Python deps only from the hashed lock, compiled with
-# uv --exclude-newer 2026-10-29 (14-day hold); see ../README.md.
+# uv 0.9.5 --exclude-newer 2026-12-07 (14-day hold), except mcp/mcp-types 2.4.0 (--exclude-newer-package …=2026-12-19: owner's decision 21.12.2026, see requirements.in);
+# see ../README.md.
 FROM python:3.12.16-slim-trixie@sha256:962f801b08c870ac2a51b72bf02dae38c9a4162319e5e882ec244e198188d54e
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_DISABLE_PIP_VERSION_CHECK=1 \
     CGC_DB_ROOT=/codeintel/db

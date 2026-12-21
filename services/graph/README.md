@@ -14,4 +14,4 @@ project, imported into a Kuzu 0.11.3 graph and served over MCP (`project_list`, 
   registry (`graph.test_layout` or the convention in `projects.py`).
 
 Tests: `docker run --rm --network none -e PYTHONPATH=/opt/graph -v "$PWD/server:/srv:ro" --entrypoint python
-codeintel-graph:scip2kuzu-2 -m unittest discover -s /srv/tests`
+codeintel-graph:scip2kuzu-3 -m unittest discover -s /srv/tests`

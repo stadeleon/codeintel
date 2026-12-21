@@ -4,7 +4,7 @@
 #   ./run-tests.sh -p 'test_jira*' лише вибрані Python-файли (аргументи йдуть у unittest discover; JS не ганяється)
 set -eu
 HERE="$(cd "$(dirname "$0")" && pwd)"
-IMG="${WORKLOG_TEST_IMAGE:-codeintel-worklog:0.1.0}"
+IMG="${WORKLOG_TEST_IMAGE:-codeintel-worklog:0.2.0}"
 NODE_IMG="${WORKLOG_NODE_IMAGE:-node:22.23.4-trixie-slim}"
 # /projects.yaml in the tests is the neutral example the core ships; seeds are fixtures under server/tests/testdata.
 # The real projects.yaml and seed live in the private overlay ($CODEINTEL_PRIVATE_DIR/tests/worklog has their tests).

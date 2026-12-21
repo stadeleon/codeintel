@@ -56,7 +56,7 @@ SHIP_EXTRA_GATES += codeintel-guards
 
 .PHONY: codeintel-help codeintel-images codeintel-copy codeintel-guards codeintel-arch-py \
         codeintel-arch-go codeintel-arch-ts codeintel-semgrep codeintel-semgrep-selftest codeintel-semgrep-all \
-        codeintel-status codeintel-reindex codeintel-serena-sync
+        codeintel-status codeintel-reindex codeintel-serena-sync codeintel-check-updates
 
 codeintel-help: ## [оверлей] Цілі «Код-інтелекту»
 	@echo 'codeintel-guards      — усі сторожі (гейт): arch-py arch-go arch-ts semgrep'
@@ -68,6 +68,7 @@ codeintel-help: ## [оверлей] Цілі «Код-інтелекту»
 	@echo 'codeintel-status      — стан сервісів MCP'
 	@echo 'codeintel-reindex     — переіндексувати граф коду: [CODEINTEL_PROJECT=<проєкт>, типово за каталогом] [REF=гілка, типово branch проєкту]'
 	@echo 'codeintel-serena-sync — дзеркало Serena свіже ЗАРАЗ: повний прохід синхронізації й очікування його кінця'
+	@echo 'codeintel-check-updates — що запінено в ядрі проти найновіших релізів (PyPI, npm, Go, образи, специфікація MCP); лише читання'
 	@echo 'Дерево: $(CODEINTEL_TREE)   оверлей: $(CODEINTEL_DIR)   приватний: $(CODEINTEL_PRIVATE_DIR)'
 
 codeintel-images: ## [оверлей] Зібрати образи сторожів, якщо їх немає
@@ -193,3 +194,6 @@ codeintel-reindex: ## [оверлей] Переіндексувати граф �
 
 codeintel-serena-sync: ## [оверлей] Дзеркало Serena свіже зараз: повний прохід синхронізації (зазвичай — за подіями файлів)
 	@$(CODEINTEL_DIR)/bin/serena-sync-now.sh
+
+codeintel-check-updates: ## [оверлей] Запінене в ядрі проти найновіших релізів; лише читання, нічого не оновлює
+	@$(CODEINTEL_DIR)/bin/check-updates.sh $(ARGS)

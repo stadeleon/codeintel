@@ -7,7 +7,7 @@ dependency names with versions, the names of files that match a content marker a
 Run in the service image (no python on the host), the repository's ``.git`` mounted read-only:
 
     docker run --rm --network none -v <server dir>:/opt/rules:ro -v <repo>/.git:/g:ro -v <out dir>:/out \
-        -e PYTHONPATH=/opt/rules --entrypoint python codeintel-rules:0.1.0 \
+        -e PYTHONPATH=/opt/rules --entrypoint python codeintel-rules:0.2.0 \
         /opt/rules/tests/testdata/discovery/collect_snapshot.py /g <sha> /out/<name>.json <branch> <registry blocks> <overlay>
 
 The snapshot is the contract of ``TreeFacts.from_json`` (see tests/discovery_support.py).  The dependency list keeps only

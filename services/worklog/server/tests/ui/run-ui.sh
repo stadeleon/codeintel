@@ -4,7 +4,7 @@
 # playwright-core is installed once into $PW_CACHE (default ./.pw-cache) by the Playwright image, exact version 1.55.0.
 set -u
 HERE="$(cd "$(dirname "$0")/../../.." && pwd)"      # services/worklog
-IMG="${WORKLOG_TEST_IMAGE:-codeintel-worklog:0.1.0}"
+IMG="${WORKLOG_TEST_IMAGE:-codeintel-worklog:0.2.0}"
 PW_IMG="${WORKLOG_PW_IMAGE:-mcr.microsoft.com/playwright:v1.55.0-noble}"
 OUT="${OUT_DIR:-$HERE/ui-shots}"; CACHE="${PW_CACHE:-$HERE/.pw-cache}"
 "$HERE/server/tests/ui/check-ignore.sh" || exit 1

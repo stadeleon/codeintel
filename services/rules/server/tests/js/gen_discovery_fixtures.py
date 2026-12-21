@@ -2,7 +2,7 @@
 
   docker run --rm --network none -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONPATH=/opt/rules/tests:/opt/rules \
     -v "$PWD/server:/opt/rules" -v "$PWD/../../examples/private/rules/rules.yaml:/rules.yaml:ro" -v "$PWD/discovery:/discovery:ro" -w /opt/rules --entrypoint python \
-    codeintel-rules:0.1.0 tests/js/gen_discovery_fixtures.py
+    codeintel-rules:0.2.0 tests/js/gen_discovery_fixtures.py
 
 Scenario: a Sample-shaped repository, the first discovery sets the settings; the owner saves; a new commit finds a facet
 (``pending``).  Not named ``test*.py``: unittest discovery must not run it.

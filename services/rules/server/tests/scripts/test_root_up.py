@@ -27,6 +27,8 @@ class RootUp(unittest.TestCase):
         for f in ("up.sh", "compose.yaml"):
             shutil.copy(OVERLAY / f, self.core / f)
         shutil.copytree(OVERLAY / "compose", self.core / "compose")
+        (self.core / "services/docs").mkdir(parents=True)   # up.sh reads the docs image from it (store migration)
+        shutil.copy(OVERLAY / "services/docs/compose.yaml", self.core / "services/docs/compose.yaml")
         (self.core / "services/graph/server").mkdir(parents=True)
         shutil.copy(OVERLAY / "services/graph/server/projects.py", self.core / "services/graph/server/projects.py")
         self.log = self.tmp / "ran.log"
@@ -113,6 +115,33 @@ class RootUp(unittest.TestCase):
         self.assertIn(f"docker compose -f {self.core}/compose.yaml up -d --no-deps --force-recreate codeintel-rules codeintel-worklog", d)
         self.assertEqual(self.ran()[-1], "seed --force")
         self.assert_never_destructive()
+
+    def test_docs_store_is_migrated_before_the_read_only_server_starts(self):
+        # Grounded Docs 3.7.0+ in --read-only mode refuses a store with pending migrations (it never applies them):
+        # up.sh stops the old server, applies them once with the image of compose (not read-only, no network), then starts
+        self.volumes.write_text("\n".join(FIXED) + "\n")
+        r = self.up("docs")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        d = [l.rstrip() for l in self.docker()]
+        image = re.search(r"image: (ghcr.io/arabold/docs-mcp-server:\S+)",
+                          (self.core / "services/docs/compose.yaml").read_text()).group(1)
+        mig = [i for i, l in enumerate(d) if l.startswith("docker run --rm") and "source=codeintel-docs-data" in l]
+        self.assertEqual(len(mig), 1, d)
+        line = d[mig[0]]
+        self.assertIn(image, line)
+        self.assertIn("--network none", line)
+        self.assertTrue(line.endswith(" list"), line)   # a read of the store that opens it writable: migrations run
+        self.assertNotIn("--read-only", line)
+        stop = d.index("docker stop codeintel-docs")
+        up = d.index(f"docker compose -f {self.core}/compose.yaml up -d --build docs")
+        self.assertLess(stop, mig[0])
+        self.assertLess(mig[0], up)
+        self.assert_never_destructive()
+
+    def test_no_store_migration_when_docs_is_not_started(self):
+        self.volumes.write_text("\n".join(FIXED) + "\n")
+        self.assertEqual(self.up("rules").returncode, 0)
+        self.assertFalse([l for l in self.docker() if "source=codeintel-docs-data" in l or "stop codeintel-docs" in l])
 
     def test_upgrade_creates_the_sync_gate_volume(self):
         # an install from before the sync gate: only the gate's socket volume (and the mirrors) are created

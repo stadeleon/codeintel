@@ -15,7 +15,7 @@ if [ "${1:-}" = "--from-archive" ]; then
   [ -f "$checker" ] || { echo "run-tests.sh: missing $checker" >&2; exit 2; }
   exec sh "$checker" "$ref"
 fi
-IMG="${RULES_TEST_IMAGE:-codeintel-rules:0.1.0}"
+IMG="${RULES_TEST_IMAGE:-codeintel-rules:0.2.0}"
 NODE_IMG="${RULES_NODE_IMAGE:-node:22.23.4-trixie-slim}"
 rc=0
 # the discovery vocabulary (stack.yaml) is mounted at /discovery once the directory exists (a missing host path would be created by docker)

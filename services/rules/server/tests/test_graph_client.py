@@ -1,6 +1,6 @@
 """The code graph as a source of usage weights (PLAN 2B, Task B6, DESIGN 15.2), through its MCP endpoint.
 
-A fake MCP server (the real ``mcp`` package, FastMCP, streamable HTTP on loopback; no network) answers like codeintel-graph:
+A fake MCP server (the real ``mcp`` package, MCPServer, streamable HTTP on loopback; no network) answers like codeintel-graph:
 ``graph_info(project)`` and ``cypher(query, limit, project) -> list[dict]`` (a list answer: one text block per row plus the
 structured form). It records every call, so the tests can say that EVERY call carries ``project``, that the query folds to
 directories inside the database, that an answer of exactly ``limit`` rows is reported as truncated, and that a graph which does
@@ -12,7 +12,8 @@ import unittest
 import urllib.request
 
 import uvicorn
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
 
 from adapters.driven.graph_mcp_client import McpGraph, file_references_query, references_query
 
@@ -22,14 +23,14 @@ CALLS: list[tuple[str, dict]] = []
 STATE = {"info": {"sha": "a" * 40, "stale": False}, "refs": [], "file_refs": [], "fail": None}
 
 
-def build_server() -> FastMCP:
-    mcp = FastMCP("graph-double", host="127.0.0.1", port=PORT)
+def build_server() -> MCPServer:
+    mcp = MCPServer("graph-double")
 
     @mcp.tool()
     def graph_info(project: str | None = None) -> dict:
         CALLS.append(("graph_info", {"project": project}))
         if STATE["fail"]:
-            raise ValueError(STATE["fail"])
+            raise ToolError(STATE["fail"])
         return dict(STATE["info"])
 
     @mcp.tool()
@@ -239,6 +240,38 @@ class ExplainFailureTest(unittest.TestCase):
 
     def test_the_text_of_a_cause_is_cut_so_a_page_never_shows_a_wall(self):
         self.assertLess(len(self.explain(ValueError("x" * 5000))), 300)
+
+
+class RefusedByTheGraphTest(unittest.TestCase):
+    """End to end: since mcp 2.x an HTTP 403 of the graph reaches the client as an MCPError without the status
+    (-32603); the reason on the page must still say «auth» with the status, as it did with mcp 1.x."""
+
+    def test_a_graph_that_answers_403_is_auth_with_the_status(self):
+        from starlette.applications import Starlette
+        from starlette.responses import PlainTextResponse
+        from starlette.routing import Route
+
+        def refuse(_request):
+            return PlainTextResponse("forbidden", status_code=403)
+
+        port = PORT + 2
+        app = Starlette(routes=[Route("/mcp", refuse, methods=["GET", "POST", "DELETE"])])
+        server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning"))
+        thread = threading.Thread(target=server.run, daemon=True)
+        thread.start()
+        self.addCleanup(thread.join, 10)
+        self.addCleanup(setattr, server, "should_exit", True)
+        deadline = time.monotonic() + 30
+        while not server.started:  # a condition with a bound, not a pause
+            self.assertLess(time.monotonic(), deadline, "the refusing server did not come up")
+            time.sleep(0.02)
+        graph = McpGraph(f"http://127.0.0.1:{port}/mcp")
+        got = graph.uses("sample", 2, 10)
+        self.assertEqual(got.status, "unavailable")
+        self.assertTrue(got.reason.startswith("auth:"), got.reason)
+        self.assertIn("403", got.reason)
+        info = graph.info("sample")
+        self.assertTrue(info.failure.startswith("auth:"), info.failure)
 
 
 class TestFilesAreNoUseTest(GraphCase):

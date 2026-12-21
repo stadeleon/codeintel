@@ -4,7 +4,9 @@ codeintel is a self-hosted overlay that gives AI coding agents (Claude Code, Cod
 facts about your code instead of guesses: a code graph built from SCIP indexes, "which tests does this
 change affect", live language-server navigation, documentation of the exact library versions you use,
 architecture rules with their check results, and a work log. Everything runs locally in Docker and is
-reached over MCP (streamable HTTP) through a local reverse proxy with a token header.
+reached over MCP (streamable HTTP) through a local reverse proxy with a token header. Every server speaks
+MCP specification 2026-07-28 (stateless: the version in the `MCP-Protocol-Version` header, no handshake) and
+still serves clients of the handshake era (`initialize`, up to 2025-11-25) on the same endpoint.
 
 It is an **overlay**: it lives outside your repositories, adds nothing to them except two git-ignored
 symlinks (optional agent instructions) and an optional `-include` line in a Makefile. A developer without

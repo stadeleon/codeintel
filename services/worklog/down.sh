@@ -14,5 +14,5 @@ if [ "${1:-}" = "--purge" ]; then
     echo "[codeintel] копія бази worklog: $O/.cache/worklog-$ts.db (якщо база була)"
   fi
   docker volume rm -f codeintel-worklog-data
-  docker image rm -f codeintel-worklog:0.1.0
+  docker image rm -f codeintel-worklog:0.2.0
 fi

@@ -11,7 +11,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 SERVER="$(cd "$HERE/.." && pwd)"
 CORE="${PORTAL_CORE_DIR:-$(cd "$SERVER/../../.." && pwd)}"
 CADDY_IMG="${PORTAL_CADDY_IMAGE:-caddy:2.11.4-alpine@sha256:6aeddd44c3078b0f9a35206472a11420648a79c184603ef95957d0a20044cb2b}"
-IMG="${PORTAL_TEST_IMAGE:-codeintel-portal:0.1.0}"
+IMG="${PORTAL_TEST_IMAGE:-codeintel-portal:0.2.0}"
 if ! command -v docker >/dev/null 2>&1 || ! docker image inspect "$CADDY_IMG" >/dev/null 2>&1 || ! docker image inspect "$IMG" >/dev/null 2>&1; then
   echo "SKIP: caddy-sso — no docker or no local image $CADDY_IMG / $IMG"; exit 0
 fi

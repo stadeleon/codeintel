@@ -10,5 +10,5 @@ if [ -f "$OV" ]; then docker compose -p codeintel-graph -f "$HERE/compose.yaml" 
 else docker compose -p codeintel-graph -f "$HERE/compose.yaml" down; fi
 if [ "${1:-}" = "--purge" ]; then
   docker volume rm -f codeintel-graph-src codeintel-graph-scip codeintel-graph-db codeintel-graph-cache
-  docker image rm -f codeintel-graph:scip2kuzu-2 codeintel-graph-indexer:py0.6.8-ts0.5.2 codeintel-graph-indexer-go:0.2.9
+  docker image rm -f codeintel-graph:scip2kuzu-3 codeintel-graph-indexer:py0.6.8-ts0.5.2 codeintel-graph-indexer-go:0.2.9
 fi
